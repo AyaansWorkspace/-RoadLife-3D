@@ -40,11 +40,16 @@ func _ready() -> void:
 	progression.set_script(load("res://scripts/progression_manager.gd"))
 	add_child(progression)
 	progression.call("setup", director, garage, world_systems, player)
+	var acquisition := Node.new()
+	acquisition.name = "AcquisitionManager"
+	acquisition.set_script(load("res://scripts/acquisition_manager.gd"))
+	add_child(acquisition)
+	acquisition.call("setup", garage, director, world_systems, player, progression)
 	var frontend := CanvasLayer.new()
 	frontend.name = "GameFrontend"
 	frontend.set_script(load("res://scripts/game_frontend.gd"))
 	add_child(frontend)
-	frontend.call("setup", player, director, garage, settings, audio_manager, progression, world_systems)
+	frontend.call("setup", player, director, garage, settings, audio_manager, progression, world_systems, acquisition)
 
 func _build_environment() -> void:
 	var world_environment := WorldEnvironment.new()
