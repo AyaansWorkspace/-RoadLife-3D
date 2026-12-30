@@ -83,6 +83,13 @@ func get_owned_count() -> int:
 			count += 1
 	return count
 
+func get_owned_showroom_count() -> int:
+	var count := 0
+	for i in range(mini(vehicle_specs.size(), owned.size())):
+		if vehicle_specs[i].showroom_eligible and owned[i]:
+			count += 1
+	return count
+
 func get_vehicle_class() -> String:
 	return vehicle_specs[selected_index].vehicle_class if not vehicle_specs.is_empty() else "Unknown"
 
