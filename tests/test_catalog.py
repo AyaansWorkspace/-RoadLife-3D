@@ -141,3 +141,4 @@ def test_world_streaming_uses_mobile_safe_radius():
     assert "if center == _last_chunk_center:" in world
     assert "StreetLightPole" in world
     assert "BuildingWindow" in world
+    assert "window_material" not in world

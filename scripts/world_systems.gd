@@ -154,15 +154,11 @@ func _make_building(parent: Node3D, x: float, z: float, rng: RandomNumberGenerat
 	var depth := rng.randf_range(7.0, 12.0)
 	_add_box(parent, "IndustrialBuilding", Vector3(width, height, depth), Vector3(x, height * 0.5, z), Color(0.30, 0.34, 0.37), false)
 	_add_box(parent, "BuildingRoof", Vector3(width + 0.35, 0.22, depth + 0.35), Vector3(x, height + 0.1, z), Color(0.18, 0.21, 0.24), false)
-	var window_material := StandardMaterial3D.new()
-	window_material.albedo_color = Color(0.16, 0.24, 0.29)
-	window_material.metallic = 0.25
-	window_material.roughness = 0.28
 	for floor_index in range(maxi(1, int(height / 3.0))):
 		for column in range(3):
 			var wx := x - width * 0.31 + float(column) * width * 0.31
 			var wy := 1.7 + float(floor_index) * 2.7
-			_add_box(parent, "BuildingWindow", Vector3(0.9, 1.15, 0.035), Vector3(wx, wy, z - depth * 0.5 - 0.025), window_material, false)
+			_add_box(parent, "BuildingWindow", Vector3(0.9, 1.15, 0.035), Vector3(wx, wy, z - depth * 0.5 - 0.025), Color(0.16, 0.24, 0.29), false)
 
 func _make_rock(parent: Node3D, x: float, z: float, rng: RandomNumberGenerator) -> void:
 	var size := rng.randf_range(2.0, 7.0)
