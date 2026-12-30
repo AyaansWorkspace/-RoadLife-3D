@@ -303,6 +303,18 @@ func _create_traffic() -> void:
 		add_child(car)
 		_traffic.append(car)
 
+
+func set_traffic_density(count: int) -> void:
+	var target := clampi(count, 3, 12)
+	if target == traffic_count and _traffic.size() == target:
+		return
+	for car in _traffic:
+		if is_instance_valid(car):
+			car.queue_free()
+	_traffic.clear()
+	traffic_count = target
+	_create_traffic()
+
 func _update_traffic(delta: float) -> void:
 	for car in _traffic:
 		if not is_instance_valid(car):
