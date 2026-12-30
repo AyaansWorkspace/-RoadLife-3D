@@ -98,7 +98,8 @@ func _add_car_mesh(car: Node3D) -> void:
 	cabin.mesh = cabin_mesh
 	cabin.position = Vector3(0, 1.12, -0.15)
 	var glass := StandardMaterial3D.new()
-	glass.albedo_color = Color(0.055, 0.09, 0.12)
+	glass.albedo_color = Color(0.055, 0.09, 0.12, 0.34)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	glass.metallic = 0.3
 	glass.roughness = 0.18
 	cabin.material_override = glass
