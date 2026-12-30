@@ -91,6 +91,7 @@ func _build_hud() -> void:
 	_add_button(Vector2(1160, 322), "SOUND", func(): audio_manager.call("toggle_audio") if is_instance_valid(audio_manager) else null)
 	_add_button(Vector2(1080, 422), "LEFT SIG", func(): player.call("set_indicator", -1))
 	_add_button(Vector2(1160, 422), "RIGHT SIG", func(): player.call("set_indicator", 1))
+	_add_button(Vector2(1080, 472), "REPLAY", func(): world_systems.call("play_replay") if is_instance_valid(world_systems) else null)
 	_add_button(Vector2(1160, 472), "PAUSE", func():
 		var frontend := get_parent().get_node_or_null("GameFrontend")
 		if is_instance_valid(frontend): frontend.call("open_pause")
