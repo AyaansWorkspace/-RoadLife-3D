@@ -26,6 +26,8 @@ var _last_distance := 0.0
 var _last_drift := 0
 var _save_clock := 0.0
 var _hidden_tunnel_awarded := false
+var _hidden_garage_awarded := false
+var _lighthouse_awarded := false
 
 func setup(game_director: Node, garage_manager: Node, world_systems: Node, vehicle: Node) -> void:
 	director = game_director
@@ -56,6 +58,14 @@ func _process(delta: float) -> void:
 	_last_drift = drift
 	contract_progress["DRIFT_1500"] = float(total_drift_points)
 	contract_progress["DISCOVER_3"] = float((director.get("discovered_districts") as Array).size())
+	if int(world.call("get_collectible_count")) >= 1 and not _hidden_garage_awarded:
+		_hidden_garage_awarded = true
+		garage.call("acquire_special_vehicle", "LEG-01")
+		notification_requested.emit("Hidden garage discovered: Kuro Skyline R34 unlocked.")
+	if int(world.call("get_collectible_count")) >= 4 and not _lighthouse_awarded:
+		_lighthouse_awarded = true
+		garage.call("acquire_special_vehicle", "MYT-01")
+		notification_requested.emit("Lighthouse vault discovered: Solstice McLaren F1 unlocked.")
 	if int(world.call("get_collectible_count")) >= 8 and not _hidden_tunnel_awarded:
 		_hidden_tunnel_awarded = true
 		garage.call("acquire_special_vehicle", "LEG-07")
@@ -101,8 +111,6 @@ func claim_contract(contract_id: String) -> bool:
 		contract_claimed[contract_id] = true
 		total_contracts_completed += 1
 		director.call("award_credits", int(contract.reward))
-		if contract_id == "DISCOVER_3":
-			garage.call("acquire_special_vehicle", "LEG-01")
 		_save()
 		notification_requested.emit("Contract completed: %s" % str(contract.title))
 		progression_changed.emit()
