@@ -43,7 +43,7 @@ The upgrade catalogue contains exactly 50 major systems and 200 minor upgrades. 
 - Source-level checks are defined in `tests/test_catalog.py`, including catalogue integrity, resource-path existence, balanced GDScript delimiters, cockpit default and streaming budget checks.
 - Godot 4.8 import/parser and scene smoke tests are defined in `tests/smoke_test.gd` and `.github/workflows/validation.yml`.
 - Tests must run against the exact latest commit before they can be reported as passing.
-- No screenshot-based visual review or target-device benchmark has been performed by this source-only update.
+- No screenshot-based visual review or target-device benchmark has been performed by this source-only update. The latest GitHub Actions run is queued; it has not reported a pass or failure yet.
 
 ## Known limitations and next validation priorities
 

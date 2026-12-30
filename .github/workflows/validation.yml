@@ -1,4 +1,7 @@
 name: RoadLife validation
+concurrency:
+  group: roadlife-validation-${{ github.ref }}
+  cancel-in-progress: true
 on:
   push:
     branches: [main, roadlife-175-upgrade-foundation]
@@ -7,6 +10,7 @@ on:
 jobs:
   python-validation:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,6 +22,7 @@ jobs:
           python -m pytest -q
   godot-4-8-smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Install Godot 4.8
