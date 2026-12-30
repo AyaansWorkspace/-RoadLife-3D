@@ -37,6 +37,7 @@ var _collectible_total := 0
 var _car_meet_active := false
 var _car_meet_elapsed := 0.0
 var _car_meet_position := Vector3(34, 0.0, -32)
+var _service_station_positions: Array[Vector3] = [Vector3(25, 0.0, 34), Vector3(260, 0.0, 40), Vector3(-105, 0.0, 355)]
 var _waypoint_active := true
 
 func setup(vehicle: CharacterBody3D, game_director: Node, hud: CanvasLayer) -> void:
@@ -46,6 +47,7 @@ func setup(vehicle: CharacterBody3D, game_director: Node, hud: CanvasLayer) -> v
 	_district_label = hud.get_node_or_null("DistrictLabel") as Label
 	_create_checkpoint()
 	_create_collectibles()
+	_create_service_stations()
 	_create_traffic()
 	_update_chunks()
 
@@ -238,6 +240,27 @@ func _add_box(parent: Node3D, node_name: String, size: Vector3, at: Vector3, col
 		body.position = at
 		body.add_child(shape_node)
 		parent.add_child(body)
+
+
+func _create_service_stations() -> void:
+	for index in range(_service_station_positions.size()):
+		var station := Node3D.new()
+		station.name = "ServiceStation_%02d" % index
+		station.position = _service_station_positions[index]
+		_add_box(station, "ServiceCanopy", Vector3(12, 0.35, 8), Vector3(0, 4.0, 0), Color(0.16, 0.22, 0.28), false)
+		_add_box(station, "ServiceBuilding", Vector3(8, 3.2, 5), Vector3(0, 1.6, -7), Color(0.38, 0.42, 0.44), false)
+		for pump_x in [-3.5, 0.0, 3.5]:
+			_add_box(station, "FuelPump", Vector3(0.8, 1.8, 0.8), Vector3(pump_x, 0.9, 1.0), Color(0.76, 0.78, 0.78), false)
+			_add_box(station, "FuelPumpScreen", Vector3(0.48, 0.35, 0.04), Vector3(pump_x, 1.25, 0.58), Color(0.04, 0.10, 0.12), false)
+		add_child(station)
+
+func is_near_service_station() -> bool:
+	if not is_instance_valid(player):
+		return false
+	for station_position in _service_station_positions:
+		if player.global_position.distance_to(station_position) <= 22.0:
+			return true
+	return false
 
 func _create_traffic() -> void:
 	for i in range(traffic_count):
