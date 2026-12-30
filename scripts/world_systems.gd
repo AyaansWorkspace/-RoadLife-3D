@@ -41,7 +41,7 @@ var _collected_ids: Array[int] = []
 var _car_meet_active := false
 var _car_meet_elapsed := 0.0
 var _car_meet_position := Vector3(245, 0.0, 30)
-var _service_station_positions: Array[Vector3] = [Vector3(25, 0.0, 34), Vector3(260, 0.0, 40), Vector3(-105, 0.0, 355), Vector3(25, 0.0, -330)]
+var _service_station_positions: Array[Vector3] = [Vector3(18, 0.0, 18), Vector3(260, 0.0, 40), Vector3(-105, 0.0, 355), Vector3(25, 0.0, -330)]
 var _waypoint_active := true
 
 func setup(vehicle: CharacterBody3D, game_director: Node, hud: CanvasLayer) -> void:
