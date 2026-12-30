@@ -26,13 +26,13 @@
       "id": "garage",
       "name": "Garage",
       "priority": 4,
-      "status": "foundation_active"
+      "status": "initialized_queued"
     },
     {
       "id": "customization",
       "name": "Customization",
       "priority": 5,
-      "status": "foundation_active"
+      "status": "initialized_queued"
     },
     {
       "id": "open_world",
@@ -74,25 +74,25 @@
       "id": "progression",
       "name": "Progression",
       "priority": 12,
-      "status": "initialized_queued"
+      "status": "foundation_active"
     },
     {
       "id": "fuel_service",
       "name": "Fuel and service",
       "priority": 13,
-      "status": "initialized_queued"
+      "status": "foundation_active"
     },
     {
       "id": "weather",
       "name": "Weather",
       "priority": 14,
-      "status": "initialized_queued"
+      "status": "foundation_active"
     },
     {
       "id": "time_cycle",
       "name": "Day and night",
       "priority": 15,
-      "status": "initialized_queued"
+      "status": "foundation_active"
     },
     {
       "id": "lighting_audio",
@@ -104,13 +104,13 @@
       "id": "interface",
       "name": "Interface",
       "priority": 17,
-      "status": "initialized_queued"
+      "status": "foundation_active"
     },
     {
       "id": "mobile_input",
       "name": "Mobile input",
       "priority": 18,
-      "status": "initialized_queued"
+      "status": "foundation_active"
     },
     {
       "id": "performance",
@@ -128,7 +128,7 @@
       "id": "damage",
       "name": "Vehicle damage",
       "priority": 21,
-      "status": "initialized_queued"
+      "status": "foundation_active"
     },
     {
       "id": "navigation",
@@ -146,13 +146,13 @@
       "id": "discovery",
       "name": "Discovery",
       "priority": 24,
-      "status": "initialized_queued"
+      "status": "foundation_active"
     },
     {
       "id": "settings_save",
       "name": "Settings and saves",
       "priority": 25,
-      "status": "initialized_queued"
+      "status": "foundation_active"
     }
   ],
   "minor_upgrades": [
@@ -1024,37 +1024,37 @@
       "id": "settings_save_01",
       "major_id": "settings_save",
       "name": "Autosave interval",
-      "status": "initialized_queued"
+      "status": "foundation_setting_or_hook"
     },
     {
       "id": "settings_save_02",
       "major_id": "settings_save",
       "name": "Profile slots",
-      "status": "initialized_queued"
+      "status": "foundation_setting_or_hook"
     },
     {
       "id": "settings_save_03",
       "major_id": "settings_save",
       "name": "Reset settings",
-      "status": "initialized_queued"
+      "status": "foundation_setting_or_hook"
     },
     {
       "id": "settings_save_04",
       "major_id": "settings_save",
       "name": "Schema version",
-      "status": "initialized_queued"
+      "status": "foundation_setting_or_hook"
     },
     {
       "id": "settings_save_05",
       "major_id": "settings_save",
       "name": "Last vehicle save",
-      "status": "initialized_queued"
+      "status": "foundation_setting_or_hook"
     },
     {
       "id": "settings_save_06",
       "major_id": "settings_save",
       "name": "Last district save",
-      "status": "initialized_queued"
+      "status": "foundation_setting_or_hook"
     }
   ]
 }
