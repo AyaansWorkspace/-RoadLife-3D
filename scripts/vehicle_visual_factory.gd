@@ -164,7 +164,59 @@ static func build(car: Node3D, spec: RoadLifeVehicleSpec = null, paint_color: Co
 		hub.mesh = hub_mesh
 		hub.scale = Vector3(1.0, 1.0, 0.55)
 		hub.material_override = dark_trim
-		tyre.add_child(hub)
+			tyre.add_child(hub)
+	_add_vehicle_identity_details(car, vehicle_class, spec, paint, dark_trim, alloy, headlamp, tail_lamp)
+
+static func _add_vehicle_identity_details(car: Node3D, vehicle_class: String, spec: RoadLifeVehicleSpec, paint: Material, dark_trim: Material, alloy: Material, headlamp: Material, tail_lamp: Material) -> void:
+	## Class-specific visual families; these are not bespoke production meshes.
+	var length := spec.body_length_m if spec != null else 4.24
+	var width := spec.body_width_m if spec != null else 1.88
+	var roof_y := spec.cabin_height_m if spec != null else 1.43
+	var wheelbase := spec.wheelbase_m if spec != null else 2.62
+	var side_offset := width * 0.38
+	if vehicle_class.contains("suv") or vehicle_class.contains("off-road"):
+		for side in [-1.0, 1.0]:
+			_add_box(car, "RoofRail", Vector3(0.075, 0.075, length * 0.38), Vector3(side * side_offset, roof_y + 0.12, 0.05), alloy)
+			_add_box(car, "WheelArchCladding", Vector3(0.13, 0.22, 0.86), Vector3(side * width * 0.49, 0.48, -wheelbase * 0.5), dark_trim)
+			_add_box(car, "RearWheelArchCladding", Vector3(0.13, 0.22, 0.86), Vector3(side * width * 0.49, 0.48, wheelbase * 0.5), dark_trim)
+		_add_box(car, "FrontSkidPlate", Vector3(width * 0.72, 0.09, 0.30), Vector3(0, 0.28, -length * 0.47), alloy)
+	elif vehicle_class.contains("wagon"):
+		_add_box(car, "WagonRearRoofExtension", Vector3(width * 0.72, 0.10, length * 0.19), Vector3(0, roof_y + 0.025, length * 0.25), paint)
+		for side in [-1.0, 1.0]:
+			_add_box(car, "WagonRoofRail", Vector3(0.06, 0.07, length * 0.43), Vector3(side * side_offset, roof_y + 0.13, 0.08), alloy)
+	elif vehicle_class.contains("muscle"):
+		_add_box(car, "MuscleHoodScoop", Vector3(width * 0.24, 0.13, 0.62), Vector3(0, 0.88, -length * 0.28), dark_trim)
+		for side in [-1.0, 1.0]:
+			_add_box(car, "MuscleSideVent", Vector3(0.035, 0.14, 0.36), Vector3(side * width * 0.49, 0.67, -0.20), alloy)
+	elif vehicle_class.contains("hyper") or vehicle_class.contains("supercar") or vehicle_class.contains("track"):
+		for side in [-1.0, 1.0]:
+			_add_box(car, "AerodynamicSideIntake", Vector3(0.07, 0.30, 0.66), Vector3(side * width * 0.48, 0.70, length * 0.13), dark_trim)
+			_add_box(car, "FrontAeroCanard", Vector3(0.34, 0.055, 0.22), Vector3(side * width * 0.40, 0.34, -length * 0.46), dark_trim)
+		_add_box(car, "TrackRearWing", Vector3(width * 0.78, 0.075, 0.30), Vector3(0, roof_y * 0.91, length * 0.43), paint)
+		for side in [-1.0, 1.0]:
+			_add_box(car, "TrackWingMount", Vector3(0.065, 0.28, 0.09), Vector3(side * width * 0.24, roof_y * 0.80, length * 0.40), alloy)
+	elif vehicle_class.contains("rally"):
+		_add_box(car, "RallyRoofScoop", Vector3(0.40, 0.15, 0.58), Vector3(0, roof_y + 0.08, -0.04), dark_trim)
+		for side in [-1.0, 1.0]:
+			_add_box(car, "RallyMudFlapFront", Vector3(0.28, 0.28, 0.055), Vector3(side * width * 0.43, 0.30, -wheelbase * 0.5 - 0.34), dark_trim)
+			_add_box(car, "RallyMudFlapRear", Vector3(0.28, 0.28, 0.055), Vector3(side * width * 0.43, 0.30, wheelbase * 0.5 + 0.34), dark_trim)
+	elif vehicle_class.contains("classic"):
+		for side in [-1.0, 1.0]:
+			_add_torus(car, "ClassicHeadlampBezel", 0.13, 0.17, Vector3(side * width * 0.31, 0.68, -length * 0.49), alloy, Vector3(90, 0, 0))
+		_add_box(car, "ClassicChromeBumper", Vector3(width * 0.82, 0.075, 0.10), Vector3(0, 0.43, -length * 0.49), alloy)
+	elif vehicle_class.contains("electric"):
+		_add_box(car, "EVFrontLightBar", Vector3(width * 0.70, 0.075, 0.045), Vector3(0, 0.72, -length * 0.49), headlamp)
+		_add_box(car, "EVClosedFrontPanel", Vector3(width * 0.36, 0.24, 0.045), Vector3(0, 0.49, -length * 0.49), paint)
+		_add_box(car, "ChargePort", Vector3(0.09, 0.13, 0.035), Vector3(width * 0.49, 0.78, 0.58), alloy)
+	elif vehicle_class.contains("luxury") or vehicle_class.contains("sedan"):
+		for side in [-1.0, 1.0]:
+			_add_box(car, "LuxuryBeltlineTrim", Vector3(0.025, 0.035, length * 0.43), Vector3(side * width * 0.49, 0.78, 0.02), alloy)
+		_add_box(car, "LuxuryGrilleBar", Vector3(width * 0.27, 0.035, 0.035), Vector3(0, 0.53, -length * 0.49), alloy)
+	elif vehicle_class.contains("roadster"):
+		for side in [-1.0, 1.0]:
+			_add_box(car, "RoadsterRollHoop", Vector3(0.10, 0.34, 0.12), Vector3(side * width * 0.25, roof_y * 0.78, length * 0.18), alloy)
+	else:
+		_add_box(car, "HoodCenterCrease", Vector3(0.035, 0.025, length * 0.23), Vector3(0, 0.86, -length * 0.29), alloy)
 
 static func _add_shell(parent: Node3D, node_name: String, stations: Array[Dictionary], material: Material) -> void:
 	var tool := SurfaceTool.new()

@@ -5,9 +5,9 @@ RoadLife 3D is an Android-first, offline open-world driving simulator built with
 ## Current integrated foundation
 
 - 50 major development systems and 200 supporting upgrades are catalogued in `data/upgrade_catalog.json`. The catalogue is a roadmap, not a claim that all 250 features are finished.
-- Procedural chunk loading/unloading, regional prop generation, highway markings, guardrails, street-light geometry, and distinct coastal/industrial/mountain ground palettes.
+- Procedural chunk loading/unloading, highway markings, guardrails, street-light geometry, regional coastal water/shore silhouettes, mountain rock-face/guard-wall silhouettes, industrial service-yard/loading-dock landmarks and distinct ground palettes.
 - Asphalt and terrain surface shaders add procedural grain and colour variation.
-- A procedural vehicle visual factory now builds a shaped multi-section body shell, glazed cabin, roof, pillars, bumpers, splitter, grille, lamps, mirrors, door handles, side skirts, interior dashboard, steering wheel, seats, and alloy wheel assemblies. Traffic vehicles use the same visual factory.
+- A procedural vehicle visual factory builds a shaped multi-section body shell, glazed cabin, roof, pillars, bumpers, lamps, mirrors, basic cockpit and wheel assemblies. Class-specific visual families now add SUV cladding/roof rails, wagon roof extensions, muscle-car hood details, track/hypercar aero cues, rally equipment, classic bezels, EV light signatures, luxury trim and roadster roll hoops. These are still procedural design families, not bespoke artist-authored production meshes.
 - Five data-driven original vehicle tuning resources, garage selection/unlock purchases, capped performance upgrades, repair and refuelling services.
 - CharacterBody3D vehicle handling foundation with speed-sensitive steering, torque/mass response approximation, lateral grip, handbrake slip, impact speed loss, collision damage scalar, wheel animation, engine toggle, lights and indicator flashing.
 - Six camera viewpoints, basic cockpit view, checkpoint/drift events, district discovery, distance rewards, waypoint distance, photo framing and rolling replay transform capture.
@@ -15,7 +15,7 @@ RoadLife 3D is an Android-first, offline open-world driving simulator built with
 
 ## Visual quality and physics honesty
 
-The procedural vehicle mesh is a substantial silhouette/detail improvement over the previous primitive boxes, but it is not photogrammetry or a hand-authored production asset. Different classes have some body-detail variation, but the current fleet does not yet have five fully unique, manufacturer-quality mesh designs. Realistic car appearance still needs artist-authored vehicle meshes, UV maps, normal/roughness/metallic textures, manufacturer-specific interiors, proper wheel-arch topology and visual review from rendered screenshots.
+The procedural vehicle mesh is a substantial silhouette/detail improvement over the previous primitive boxes, but it is not photogrammetry or a hand-authored production asset. Different classes have some body-detail variation, but the current fleet does not yet have five fully unique, manufacturer-quality mesh designs. Realistic car appearance still needs artist-authored vehicle meshes, UV maps, normal/roughness/metallic textures, manufacturer-specific interiors, proper wheel-arch topology, unique front/rear light signatures and visual review from rendered screenshots. The 70-car final roster is not yet represented by 70 finished production models.
 
 The current vehicle still uses a `CharacterBody3D` movement approximation. It is not a validated tyre-force/suspension solver and does not yet simulate full weight transfer, suspension travel, differential torque, individual wheel contact patches, true automatic/manual gearboxes or vehicle-specific drivetrain forces. The new torque/mass response is an approximation, not measured engineering data.
 

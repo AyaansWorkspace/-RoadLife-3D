@@ -80,6 +80,7 @@ func _build_chunk(key: Vector2i) -> Node3D:
 	add_child(chunk)
 	var ground_color := _region_ground_color(key)
 	_add_box(chunk, "Terrain", Vector3(chunk_size, 0.8, chunk_size), Vector3(0, -0.48, 0), ground_color, true)
+	_build_regional_landmark(chunk, key)
 	if key.x == 0:
 		_add_box(chunk, "Highway", Vector3(16, 0.12, chunk_size), Vector3(0, 0.06, 0), Color(0.055, 0.06, 0.07), true)
 		for dash in range(5):
@@ -102,8 +103,22 @@ func _build_chunk(key: Vector2i) -> Node3D:
 	_build_region_props(chunk, key)
 	return chunk
 
-func _region_ground_color(key: Vector2i) -> Color:
+func _build_regional_landmark(chunk: Node3D, key: Vector2i) -> void:
+	## Low-cost regional silhouettes give streamed chunks a stronger sense of place.
 	if key.y < -2:
+		_add_box(chunk, "CoastalWater", Vector3(46, 0.10, chunk_size), Vector3(-39, -0.12, 0), Color(0.035, 0.22, 0.31), false)
+		_add_box(chunk, "CoastalShore", Vector3(9, 0.12, chunk_size), Vector3(-12, -0.08, 0), Color(0.62, 0.53, 0.36), false)
+		for marker in range(3):
+			_add_box(chunk, "CoastalBreakwater", Vector3(1.2, 0.65, 8.0), Vector3(-19.0 - float(marker) * 2.2, 0.18, -38.0 + float(marker) * 38.0), Color(0.35, 0.38, 0.39), false)
+	elif key.y > 2:
+		for side in [-1.0, 1.0]:
+			_add_box(chunk, "MountainGuardWall", Vector3(0.45, 1.0, chunk_size * 0.72), Vector3(side * 19.0, 0.45, 0), Color(0.36, 0.39, 0.39), false)
+			_add_box(chunk, "MountainRockFace", Vector3(8.0, 10.0, chunk_size * 0.55), Vector3(side * 43.0, 4.5, 0), Color(0.29, 0.32, 0.33), false)
+	elif key.x > 1:
+		_add_box(chunk, "IndustrialServiceYard", Vector3(28, 0.08, 24), Vector3(-24, -0.02, 18), Color(0.12, 0.13, 0.14), false)
+		_add_box(chunk, "WarehouseLoadingDock", Vector3(12, 1.4, 1.0), Vector3(24, 0.7, -18), Color(0.39, 0.42, 0.43), false)
+
+func _region_ground_color(key: Vector2i) -> Color:	if key.y < -2:
 		return Color(0.16, 0.25, 0.19)
 	if key.x > 1:
 		return Color(0.25, 0.27, 0.25)
