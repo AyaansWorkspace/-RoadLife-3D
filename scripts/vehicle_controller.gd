@@ -31,6 +31,9 @@ var traction_control_enabled := true
 var abs_enabled := true
 var launch_control_enabled := false
 var panels_open := false
+var paint_color := Color(0.58, 0.055, 0.035)
+var custom_paint_enabled := false
+var livery_style := 0
 var final_drive_ratio := 3.35
 var gear_ratios := [3.15, 2.18, 1.62, 1.28, 1.02, 0.82]
 var indicator_mode := 0
@@ -91,7 +94,7 @@ func _rebuild_vehicle_visuals() -> void:
 		if child is MeshInstance3D or child_name.begins_with("Wheel") or child_name.ends_with("Pivot"):
 			child.free()
 	var factory: Script = load("res://scripts/vehicle_visual_factory.gd")
-	factory.build(self, vehicle_spec)
+	factory.build(self, vehicle_spec, paint_color, custom_paint_enabled, livery_style)
 	_cache_vehicle_visuals()
 
 func bind_hud(speed: Label, gear_text: Label, rpm_text: Label, fuel_text: Label) -> void:
@@ -257,6 +260,13 @@ func toggle_camera() -> void:
 	_camera.position = positions[camera_mode]
 	_camera.rotation_degrees = Vector3(pitches[camera_mode], 0.0, 0.0)
 	_camera.fov = 82.0 if camera_mode == 3 else 75.0
+
+
+func set_vehicle_customization(new_paint: Color, new_livery_style: int, use_custom_paint: bool = true) -> void:
+	paint_color = new_paint
+	livery_style = clampi(new_livery_style, 0, 3)
+	custom_paint_enabled = use_custom_paint
+	_rebuild_vehicle_visuals()
 
 func toggle_vehicle_panels() -> void:
 	panels_open = not panels_open
