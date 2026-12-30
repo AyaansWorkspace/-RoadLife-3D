@@ -97,6 +97,7 @@ func _build_hud() -> void:
 	_add_button(Vector2(920, 522), "TCS", func(): player.call("toggle_traction_control"))
 	_add_button(Vector2(1000, 522), "ABS", func(): player.call("toggle_abs"))
 	_add_button(Vector2(1080, 522), "PANELS", func(): player.call("toggle_vehicle_panels"))
+	_add_button(Vector2(1160, 522), "LAUNCH", func(): player.call("toggle_launch_control"))
 	_add_button(Vector2(1160, 472), "PAUSE", func():
 		var frontend := get_parent().get_node_or_null("GameFrontend")
 		if is_instance_valid(frontend): frontend.call("open_pause")
