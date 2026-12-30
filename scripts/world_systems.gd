@@ -28,6 +28,12 @@ var _waypoint_label: Label
 var _district_label: Label
 var _last_district := ""
 var _last_chunk_center := Vector2i(2147483647, 2147483647)
+var _collectibles: Array[Node3D] = []
+var _collectible_total := 0
+var _car_meet_active := false
+var _car_meet_elapsed := 0.0
+var _car_meet_position := Vector3(34, 0.0, -32)
+var _waypoint_active := true
 
 func setup(vehicle: CharacterBody3D, game_director: Node, hud: CanvasLayer) -> void:
 	player = vehicle
@@ -35,6 +41,7 @@ func setup(vehicle: CharacterBody3D, game_director: Node, hud: CanvasLayer) -> v
 	_waypoint_label = hud.get_node_or_null("WaypointLabel") as Label
 	_district_label = hud.get_node_or_null("DistrictLabel") as Label
 	_create_checkpoint()
+	_create_collectibles()
 	_create_traffic()
 	_update_chunks()
 
@@ -46,6 +53,8 @@ func _process(delta: float) -> void:
 	_update_district()
 	_update_drift(delta)
 	_update_event(delta)
+	_update_collectibles()
+	_update_car_meet(delta)
 	_record_replay(delta)
 	if is_instance_valid(_waypoint_label):
 		var distance := player.global_position.distance_to(_checkpoint_position)
@@ -260,6 +269,93 @@ func _update_district() -> void:
 			_district_label.text = district.to_upper()
 		if is_instance_valid(director) and director.has_method("discover_district"):
 			director.call("discover_district", district)
+
+
+func _create_collectibles() -> void:
+	var positions := [
+		Vector3(-18, 1.2, -255), Vector3(28, 1.2, -390),
+		Vector3(-34, 1.2, 285), Vector3(156, 1.2, 72),
+		Vector3(276, 1.2, 245), Vector3(-145, 1.2, 405),
+		Vector3(410, 1.2, -135), Vector3(-260, 1.2, -310)
+	]
+	for index in range(positions.size()):
+		var pickup := Node3D.new()
+		pickup.name = "RoadLifeCollectible_%02d" % index
+		pickup.position = positions[index]
+		var ring_node := MeshInstance3D.new()
+		var ring := TorusMesh.new()
+		ring.inner_radius = 0.48
+		ring.outer_radius = 0.62
+		ring_node.mesh = ring
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Color(0.95, 0.67, 0.16)
+		material.emission_enabled = true
+		material.emission = Color(0.9, 0.35, 0.04)
+		ring_node.material_override = material
+		pickup.add_child(ring_node)
+		add_child(pickup)
+		_collectibles.append(pickup)
+
+func _update_collectibles() -> void:
+	for pickup in _collectibles:
+		if not is_instance_valid(pickup) or not pickup.visible:
+			continue
+		if player.global_position.distance_to(pickup.global_position) < 5.0:
+			pickup.visible = false
+			_collectible_total += 1
+			if is_instance_valid(director):
+				director.call("award_credits", 350)
+				if director.has_method("discover_district"):
+					director.call("discover_district", "Hidden Roadside Find %02d" % _collectible_total)
+
+func set_waypoint(target: Vector3) -> void:
+	_checkpoint_position = target
+	_checkpoint.global_position = target
+	_checkpoint.visible = true
+	_waypoint_active = true
+
+func fast_travel_to(destination_id: String) -> bool:
+	var destinations := {
+		"sakura_coast": Vector3(0, 1.0, -330),
+		"harbor_city": Vector3(245, 1.0, 30),
+		"mountain_pass": Vector3(-115, 1.0, 360),
+		"industrial_district": Vector3(330, 1.0, 250),
+		"coastal_highway": Vector3(0, 1.0, 0)
+	}
+	if not destinations.has(destination_id):
+		return false
+	player.global_position = destinations[destination_id]
+	player.velocity = Vector3.ZERO
+	player.set("forward_speed", 0.0)
+	_update_chunks()
+	return true
+
+func start_car_meet() -> bool:
+	if player.global_position.distance_to(_car_meet_position) > 45.0:
+		return false
+	_car_meet_active = true
+	_car_meet_elapsed = 0.0
+	return true
+
+func _update_car_meet(delta: float) -> void:
+	if not _car_meet_active:
+		return
+	_car_meet_elapsed += delta
+	if _car_meet_elapsed >= 25.0:
+		_car_meet_active = false
+		if is_instance_valid(director):
+			director.call("award_credits", 650)
+			if director.has_method("discover_district"):
+				director.call("discover_district", "Harbor Car Meet")
+
+func get_collectible_count() -> int:
+	return _collectible_total
+
+func get_collectible_total() -> int:
+	return _collectibles.size()
+
+func get_car_meet_distance() -> int:
+	return int(player.global_position.distance_to(_car_meet_position)) if is_instance_valid(player) else 0
 
 func _create_checkpoint() -> void:
 	_checkpoint = MeshInstance3D.new()
