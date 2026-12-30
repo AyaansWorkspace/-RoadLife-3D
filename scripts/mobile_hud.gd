@@ -92,6 +92,10 @@ func _build_hud() -> void:
 	_add_button(Vector2(1080, 422), "LEFT SIG", func(): player.call("set_indicator", -1))
 	_add_button(Vector2(1160, 422), "RIGHT SIG", func(): player.call("set_indicator", 1))
 	_add_button(Vector2(1080, 472), "REPLAY", func(): world_systems.call("play_replay") if is_instance_valid(world_systems) else null)
+	_add_button(Vector2(760, 522), "SHIFT +", func(): player.call("shift_up"))
+	_add_button(Vector2(840, 522), "SHIFT -", func(): player.call("shift_down"))
+	_add_button(Vector2(920, 522), "TCS", func(): player.call("toggle_traction_control"))
+	_add_button(Vector2(1000, 522), "ABS", func(): player.call("toggle_abs"))
 	_add_button(Vector2(1160, 472), "PAUSE", func():
 		var frontend := get_parent().get_node_or_null("GameFrontend")
 		if is_instance_valid(frontend): frontend.call("open_pause")
