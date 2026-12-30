@@ -97,7 +97,8 @@ func _requirement_text(id: String) -> String:
 		return "Auction listing — fixed bid: %d CR" % int(AUCTION_PRICES[id])
 	match id:
 		"LEG-01": return "Discover the hidden Sakura Coast garage."
-		"LEG-02": return "Discover the remote mountain barn."
+		"LEG-02": return "Discover the Sakura Coast district."
+		"MYT-01": return "Find the hidden lighthouse vault."
 		"LEG-07": return "Find the hidden coastal tunnel workshop."
 		"LEG-04": return "Drive 20 km."
 		"MYT-04": return "Earn 3,000 drift points."
