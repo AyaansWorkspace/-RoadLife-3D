@@ -24,6 +24,7 @@ var contract_claimed: Dictionary = {}
 var _last_distance := 0.0
 var _last_drift := 0
 var _save_clock := 0.0
+var _hidden_tunnel_awarded := false
 
 func setup(game_director: Node, garage_manager: Node, world_systems: Node, vehicle: Node) -> void:
 	director = game_director
@@ -52,6 +53,10 @@ func _process(delta: float) -> void:
 	_last_drift = drift
 	contract_progress["DRIFT_1500"] = float(total_drift_points)
 	contract_progress["DISCOVER_3"] = float((director.get("discovered_districts") as Array).size())
+	if int(world.call("get_collectible_count")) >= 8 and not _hidden_tunnel_awarded:
+		_hidden_tunnel_awarded = true
+		garage.call("acquire_special_vehicle", "LEG-07")
+		notification_requested.emit("Hidden workshop discovered: Yamato NSX-R GT unlocked.")
 	_check_achievements(distance)
 	_save_clock += delta
 	if _save_clock >= 30.0:
