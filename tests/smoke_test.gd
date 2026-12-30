@@ -26,7 +26,7 @@ func _run_smoke() -> void:
 	if instance.get_node_or_null("ProgressionManager") == null: failures += 1
 	if instance.get_node_or_null("AcquisitionManager") == null: failures += 1
 	if instance.get_node_or_null("GameFrontend") == null: failures += 1
-	if instance.get_node_or_null("GameFrontend") != null and not get_tree().paused: failures += 1
+	if instance.get_node_or_null("GameFrontend") != null and not paused: failures += 1
 	var garage := instance.get_node_or_null("GarageManager")
 	if garage != null and int(garage.call("get_vehicle_count")) != 70: failures += 1
 	if failures > 0:
