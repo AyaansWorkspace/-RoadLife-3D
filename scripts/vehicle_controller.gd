@@ -1,3 +1,20 @@
+
+func toggle_vehicle_panels() -> void:
+	panels_open = not panels_open
+	var door_angle := 0.72 if panels_open else 0.0
+	var hood_angle := -0.42 if panels_open else 0.0
+	var trunk_angle := 0.48 if panels_open else 0.0
+	var roof_angle := 0.35 if panels_open else 0.0
+	var left_door := get_node_or_null("DoorLeftPivot") as Node3D
+	var right_door := get_node_or_null("DoorRightPivot") as Node3D
+	var hood := get_node_or_null("HoodPivot") as Node3D
+	var trunk := get_node_or_null("TrunkPivot") as Node3D
+	var sunroof := get_node_or_null("SunroofPivot") as Node3D
+	if is_instance_valid(left_door): left_door.rotation.y = -door_angle
+	if is_instance_valid(right_door): right_door.rotation.y = door_angle
+	if is_instance_valid(hood): hood.rotation.x = hood_angle
+	if is_instance_valid(trunk): trunk.rotation.x = trunk_angle
+	if is_instance_valid(sunroof): sunroof.rotation.x = roof_angle
 extends CharacterBody3D
 
 @export_group("Vehicle data")
@@ -29,6 +46,7 @@ var manual_shift_mode := false
 var traction_control_enabled := true
 var abs_enabled := true
 var launch_control_enabled := false
+var panels_open := false
 var final_drive_ratio := 3.35
 var gear_ratios := [3.15, 2.18, 1.62, 1.28, 1.02, 0.82]
 var indicator_mode := 0
@@ -77,7 +95,8 @@ func _cache_vehicle_visuals() -> void:
 
 func _rebuild_vehicle_visuals() -> void:
 	for child in get_children():
-		if child is MeshInstance3D or str(child.name).begins_with("Wheel"):
+		var child_name := str(child.name)
+		if child is MeshInstance3D or child_name.begins_with("Wheel") or child_name.ends_with("Pivot"):
 			child.free()
 	var factory: Script = load("res://scripts/vehicle_visual_factory.gd")
 	factory.build(self, vehicle_spec)
