@@ -36,6 +36,8 @@ func setup(vehicle: Node, game_director: Node, garage_manager: Node, settings_ma
 		progression.notification_requested.connect(_show_notice)
 	if acquisition.has_signal("acquisition_notice"):
 		acquisition.acquisition_notice.connect(_show_notice)
+	if world.has_signal("event_completed"):
+		world.event_completed.connect(_on_event_completed)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
@@ -300,6 +302,10 @@ func _show_pause_or_main() -> void:
 		_show_main_menu() if director.get("total_distance_km") == 0.0 else open_pause()
 	else:
 		resume_game()
+
+
+func _on_event_completed(event_name: String, score: int, won: bool) -> void:
+	_show_notice("%s %s | Score %d" % [event_name.to_upper(), "WON" if won else "FINISHED", score])
 
 func _show_notice(message: String) -> void:
 	_notice.text = message
