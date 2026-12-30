@@ -18,6 +18,11 @@ func _ready() -> void:
 	world_systems.set_script(load("res://scripts/world_systems.gd"))
 	add_child(world_systems)
 	world_systems.call("setup", player, director, hud)
+	var weather_effects := Node3D.new()
+	weather_effects.name = "WeatherEffects"
+	weather_effects.set_script(load("res://scripts/weather_effects.gd"))
+	add_child(weather_effects)
+	weather_effects.call("setup", player, director)
 	var garage := Node.new()
 	garage.name = "GarageManager"
 	garage.set_script(load("res://scripts/garage_manager.gd"))
