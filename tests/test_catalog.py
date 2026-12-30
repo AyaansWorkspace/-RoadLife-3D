@@ -62,6 +62,8 @@ def test_vehicle_controller_and_model_quality_hooks():
     assert "impact_speed_before" in controller
     assert "_update_indicators" in controller
     assert "SurfaceTool.new()" in factory
+    assert "_station_points" in factory
+    assert "range(8)" in factory or "pa.size()" in factory
     assert "wheel := Node3D.new()" in factory
     assert "rim.rotation_degrees.x = 90" in factory
     assert "_rebuild_vehicle_visuals()" in controller

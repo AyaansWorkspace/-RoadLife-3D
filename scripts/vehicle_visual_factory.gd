@@ -144,34 +144,23 @@ static func _add_shell(parent: Node3D, node_name: String, stations: Array[Dictio
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in range(stations.size() - 1):
-		var a: Dictionary = stations[i]
-		var b: Dictionary = stations[i + 1]
-		var pa := [
-			Vector3(-float(a.w), float(a.lo), float(a.z)),
-			Vector3(float(a.w), float(a.lo), float(a.z)),
-			Vector3(float(a.w), float(a.hi), float(a.z)),
-			Vector3(-float(a.w), float(a.hi), float(a.z))
-		]
-		var pb := [
-			Vector3(-float(b.w), float(b.lo), float(b.z)),
-			Vector3(float(b.w), float(b.lo), float(b.z)),
-			Vector3(float(b.w), float(b.hi), float(b.z)),
-			Vector3(-float(b.w), float(b.hi), float(b.z))
-		]
-		for side in range(4):
-			var next := (side + 1) % 4
+		var pa := _station_points(stations[i])
+		var pb := _station_points(stations[i + 1])
+		for side in range(pa.size()):
+			var next := (side + 1) % pa.size()
 			_add_quad(tool, pa[side], pb[side], pb[next], pa[next])
-	_add_quad(tool,
-		Vector3(-float(stations[0].w), float(stations[0].lo), float(stations[0].z)),
-		Vector3(float(stations[0].w), float(stations[0].lo), float(stations[0].z)),
-		Vector3(float(stations[0].w), float(stations[0].hi), float(stations[0].z)),
-		Vector3(-float(stations[0].w), float(stations[0].hi), float(stations[0].z)))
+	var first: Dictionary = stations[0]
+	var first_points := _station_points(first)
+	var first_center := Vector3(0.0, (float(first.lo) + float(first.hi)) * 0.5, float(first.z))
+	for i in range(first_points.size()):
+		var next := (i + 1) % first_points.size()
+		_add_triangle(tool, first_center, first_points[next], first_points[i])
 	var last: Dictionary = stations[stations.size() - 1]
-	_add_quad_reversed(tool,
-		Vector3(-float(last.w), float(last.lo), float(last.z)),
-		Vector3(float(last.w), float(last.lo), float(last.z)),
-		Vector3(float(last.w), float(last.hi), float(last.z)),
-		Vector3(-float(last.w), float(last.hi), float(last.z)))
+	var last_points := _station_points(last)
+	var last_center := Vector3(0.0, (float(last.lo) + float(last.hi)) * 0.5, float(last.z))
+	for i in range(last_points.size()):
+		var next := (i + 1) % last_points.size()
+		_add_triangle(tool, last_center, last_points[i], last_points[next])
 	tool.generate_normals()
 	var instance := MeshInstance3D.new()
 	instance.name = node_name
@@ -179,13 +168,28 @@ static func _add_shell(parent: Node3D, node_name: String, stations: Array[Dictio
 	instance.material_override = material
 	parent.add_child(instance)
 
-static func _add_quad_reversed(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+static func _station_points(station: Dictionary) -> Array[Vector3]:
+	var width := float(station.w)
+	var bottom := float(station.lo)
+	var top := float(station.hi)
+	var z := float(station.z)
+	var bevel := minf(0.14, maxf(0.025, (top - bottom) * 0.18))
+	var points: Array[Vector3] = [
+		Vector3(-width + bevel, bottom, z),
+		Vector3(width - bevel, bottom, z),
+		Vector3(width, bottom + bevel, z),
+		Vector3(width, top - bevel, z),
+		Vector3(width - bevel, top, z),
+		Vector3(-width + bevel, top, z),
+		Vector3(-width, top - bevel, z),
+		Vector3(-width, bottom + bevel, z)
+	]
+	return points
+
+static func _add_triangle(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
 	tool.add_vertex(a)
 	tool.add_vertex(b)
 	tool.add_vertex(c)
-	tool.add_vertex(a)
-	tool.add_vertex(c)
-	tool.add_vertex(d)
 
 static func _add_quad(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
 	tool.add_vertex(a)
