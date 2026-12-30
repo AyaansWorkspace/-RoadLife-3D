@@ -168,6 +168,36 @@ static func build(car: Node3D, spec: RoadLifeVehicleSpec = null, paint_color: Co
 	_add_vehicle_identity_details(car, vehicle_class, spec, paint, dark_trim, alloy, headlamp, tail_lamp)
 	_add_surface_detail_pass(car, spec, paint, dark_trim, alloy, headlamp, tail_lamp)
 
+	_add_openable_panels(car, spec, paint, dark_trim, alloy)
+
+static func _add_openable_panels(car: Node3D, spec: RoadLifeVehicleSpec, paint: Material, dark_trim: Material, alloy: Material) -> void:
+	var length := spec.body_length_m if spec != null else 4.24
+	var width := spec.body_width_m if spec != null else 1.88
+	var cabin_height := spec.cabin_height_m if spec != null else 1.43
+	for side in [-1.0, 1.0]:
+		var door_pivot := Node3D.new()
+		door_pivot.name = "DoorLeftPivot" if side < 0.0 else "DoorRightPivot"
+		door_pivot.position = Vector3(side * width * 0.47, 0.72, 0.08)
+		car.add_child(door_pivot)
+		_add_box(door_pivot, "DoorPanel", Vector3(0.075, 0.39, length * 0.23), Vector3(0, 0, length * 0.075), paint)
+		_add_box(door_pivot, "DoorLowerTrim", Vector3(0.08, 0.055, length * 0.21), Vector3(side * 0.005, -0.14, length * 0.075), dark_trim)
+		_add_box(door_pivot, "DoorHandleDetail", Vector3(0.025, 0.045, 0.18), Vector3(side * 0.045, 0.12, length * 0.075), alloy)
+	var hood_pivot := Node3D.new()
+	hood_pivot.name = "HoodPivot"
+	hood_pivot.position = Vector3(0, 0.82, -length * 0.30)
+	car.add_child(hood_pivot)
+	_add_box(hood_pivot, "HoodPanel", Vector3(width * 0.72, 0.055, length * 0.29), Vector3(0, 0, -length * 0.13), paint)
+	var trunk_pivot := Node3D.new()
+	trunk_pivot.name = "TrunkPivot"
+	trunk_pivot.position = Vector3(0, 0.78, length * 0.35)
+	car.add_child(trunk_pivot)
+	_add_box(trunk_pivot, "TrunkPanel", Vector3(width * 0.68, 0.055, length * 0.20), Vector3(0, 0, length * 0.09), paint)
+	var sunroof_pivot := Node3D.new()
+	sunroof_pivot.name = "SunroofPivot"
+	sunroof_pivot.position = Vector3(0, cabin_height + 0.015, 0.0)
+	car.add_child(sunroof_pivot)
+	_add_box(sunroof_pivot, "SunroofPanel", Vector3(width * 0.34, 0.045, length * 0.16), Vector3(0, 0, 0), dark_trim)
+
 static func _add_vehicle_identity_details(car: Node3D, vehicle_class: String, spec: RoadLifeVehicleSpec, paint: Material, dark_trim: Material, alloy: Material, headlamp: Material, tail_lamp: Material) -> void:
 	## Class-specific visual families; these are not bespoke production meshes.
 	var length := spec.body_length_m if spec != null else 4.24
