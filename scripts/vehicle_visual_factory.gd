@@ -3,12 +3,12 @@ extends RefCounted
 ## Procedural production-style vehicle blockout replacement.
 ## Builds a shaped body shell, glazed cabin, trim, lamps, interior and detailed wheel assemblies.
 
-static func build(car: Node3D, spec: RoadLifeVehicleSpec = null, paint_color: Color = Color(0.58, 0.055, 0.035)) -> void:
+static func build(car: Node3D, spec: RoadLifeVehicleSpec = null, paint_color: Color = Color(0.58, 0.055, 0.035), use_exact_paint: bool = false, livery_style: int = 0) -> void:
 	var paint := _material(paint_color, 0.78, 0.22)
 	paint.clearcoat_enabled = true
 	paint.clearcoat = 0.8
 	paint.clearcoat_roughness = 0.12
-	if spec != null:
+	if spec != null and not use_exact_paint:
 		var palette := [Color(0.58, 0.055, 0.035), Color(0.06, 0.22, 0.42), Color(0.72, 0.72, 0.68), Color(0.12, 0.20, 0.16), Color(0.34, 0.08, 0.38)]
 		paint.albedo_color = palette[spec.display_name.length() % palette.size()]
 	var glass := _material(Color(0.025, 0.055, 0.075, 0.72), 0.48, 0.12)
@@ -194,6 +194,24 @@ static func build(car: Node3D, spec: RoadLifeVehicleSpec = null, paint_color: Co
 	_add_surface_detail_pass(car, spec, paint, dark_trim, alloy, headlamp, tail_lamp)
 
 	_add_openable_panels(car, spec, paint, dark_trim, alloy)
+	_add_livery_details(car, spec, livery_style, alloy)
+
+
+static func _add_livery_details(car: Node3D, spec: RoadLifeVehicleSpec, style: int, accent_material: Material) -> void:
+	if style <= 0:
+		return
+	var length := spec.body_length_m if spec != null else 4.24
+	var width := spec.body_width_m if spec != null else 1.88
+	if style == 1:
+		for side in [-1.0, 1.0]:
+			_add_box(car, "LiveryHoodStripe", Vector3(0.055, 0.025, length * 0.24), Vector3(side * 0.11, 0.885, -length * 0.29), accent_material)
+			_add_box(car, "LiveryRoofStripe", Vector3(0.055, 0.025, length * 0.20), Vector3(side * 0.11, 1.52, 0.0), accent_material)
+	elif style == 2:
+		for side in [-1.0, 1.0]:
+			_add_box(car, "LiverySideStripe", Vector3(0.035, 0.065, length * 0.48), Vector3(side * width * 0.49, 0.73, 0.02), accent_material)
+	elif style == 3:
+		_add_box(car, "LiveryCenterHoodPanel", Vector3(width * 0.48, 0.025, length * 0.25), Vector3(0, 0.89, -length * 0.27), accent_material)
+		_add_box(car, "LiveryRearPanel", Vector3(width * 0.42, 0.025, length * 0.12), Vector3(0, 0.84, length * 0.35), accent_material)
 
 static func _add_openable_panels(car: Node3D, spec: RoadLifeVehicleSpec, paint: Material, dark_trim: Material, alloy: Material) -> void:
 	var length := spec.body_length_m if spec != null else 4.24
