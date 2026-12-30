@@ -197,6 +197,33 @@ static func build(car: Node3D, spec: RoadLifeVehicleSpec = null, paint_color: Co
 	_add_livery_details(car, spec, livery_style, alloy)
 
 
+
+static func build_traffic_lod(car: Node3D, paint_color: Color) -> void:
+	var paint := _material(paint_color, 0.58, 0.32)
+	var glass := _material(Color(0.025, 0.055, 0.075), 0.25, 0.22)
+	var rubber := _material(Color(0.018, 0.02, 0.023), 0.0, 0.94)
+	var alloy := _material(Color(0.52, 0.56, 0.60), 0.75, 0.3)
+	var lamp := _material(Color(0.75, 0.88, 1.0), 0.1, 0.15)
+	_add_box(car, "TrafficBody", Vector3(1.82, 0.58, 4.05), Vector3(0, 0.62, 0), paint)
+	_add_box(car, "TrafficCabin", Vector3(1.42, 0.58, 1.95), Vector3(0, 1.18, 0.05), glass)
+	_add_box(car, "TrafficFrontGlass", Vector3(1.30, 0.035, 0.62), Vector3(0, 1.34, -0.82), glass)
+	_add_box(car, "TrafficRearGlass", Vector3(1.28, 0.035, 0.48), Vector3(0, 1.34, 0.92), glass)
+	for side in [-1.0, 1.0]:
+		for z in [-1.28, 1.28]:
+			var wheel := MeshInstance3D.new()
+			wheel.name = "TrafficWheel"
+			var wheel_mesh := CylinderMesh.new()
+			wheel_mesh.top_radius = 0.34
+			wheel_mesh.bottom_radius = 0.34
+			wheel_mesh.height = 0.22
+			wheel.mesh = wheel_mesh
+			wheel.position = Vector3(side * 0.91, 0.35, z)
+			wheel.rotation_degrees.z = 90
+			wheel.material_override = rubber
+			car.add_child(wheel)
+		_add_box(car, "TrafficHeadlamp", Vector3(0.28, 0.10, 0.035), Vector3(side * 0.62, 0.72, -2.04), lamp)
+		_add_box(car, "TrafficTailLamp", Vector3(0.28, 0.10, 0.035), Vector3(side * 0.62, 0.72, 2.04), _material(Color(0.72, 0.02, 0.01), 0.1, 0.2))
+
 static func _add_livery_details(car: Node3D, spec: RoadLifeVehicleSpec, style: int, accent_material: Material) -> void:
 	if style <= 0:
 		return
