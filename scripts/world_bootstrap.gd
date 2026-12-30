@@ -1,7 +1,6 @@
 extends Node3D
 func _ready() -> void:
 	_build_environment()
-	_build_world()
 	var player := _build_vehicle()
 	var director := Node.new()
 	director.name = "GameDirector"
