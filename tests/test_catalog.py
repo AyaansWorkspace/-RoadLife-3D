@@ -30,3 +30,23 @@ def test_vehicle_controller_has_integrated_features():
 	assert "_update_wheel_visuals" in source
 	assert "get_vehicle_stats" in source
 	assert "impact_speed_before" in source
+
+
+def test_integrated_gameplay_systems_are_connected():
+	root_script = (ROOT / "scripts/world_bootstrap.gd").read_text()
+	for script in ["world_systems.gd", "garage_manager.gd", "audio_manager.gd", "settings_manager.gd"]:
+		assert f"res://scripts/{script}" in root_script
+	systems = (ROOT / "scripts/world_systems.gd").read_text()
+	for feature in ["_update_chunks", "_create_traffic", "_update_drift", "start_checkpoint_event", "toggle_photo_mode", "_record_replay"]:
+		assert feature in systems
+	garage = (ROOT / "scripts/garage_manager.gd").read_text()
+	for feature in ["purchase_next_vehicle", "purchase_performance_upgrade", "service_repair", "service_refuel"]:
+		assert feature in garage
+	controller = (ROOT / "scripts/vehicle_controller.gd").read_text()
+	assert "apply_vehicle_spec" in controller
+	assert "% 6" in controller
+	assert "set_photo_mode" in controller
+
+def test_vehicle_roster_resources_exist():
+	for vehicle in ["kitsune_gt.tres", "komori_sport.tres", "akari_rally.tres", "harbor_touring.tres", "tsukiyo_hyper.tres"]:
+		assert (ROOT / "data/vehicles" / vehicle).is_file()
