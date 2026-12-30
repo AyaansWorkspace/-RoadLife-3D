@@ -10,6 +10,7 @@ var garage_label: Label
 var waypoint_label: Label
 var district_label: Label
 var fps_label: Label
+var telemetry_label: Label
 var _hud_panel: ColorRect
 var world_systems: Node
 var garage: Node
@@ -48,6 +49,7 @@ func _process(_delta: float) -> void:
 	if is_instance_valid(garage):
 		var stats: Dictionary = player.call("get_vehicle_stats")
 		garage_label.text = "%s | %d HP | %d Nm | %d km/h" % [str(stats.get("name", "Vehicle")), int(stats.get("horsepower", 0)), int(stats.get("torque_nm", 0)), int(stats.get("max_speed_kmh", 0))]
+		telemetry_label.text = "G %.2f | DAMAGE %d%% | DRIFT %d" % [float(stats.get("g_force", 0.0)), int(float(stats.get("damage", 0.0)) * 100.0), int(world_systems.call("get_drift_score")) if is_instance_valid(world_systems) else 0]
 
 func _build_hud() -> void:
 	_hud_panel = ColorRect.new()
@@ -68,6 +70,7 @@ func _build_hud() -> void:
 	garage_label.name = "GarageLabel"
 	fps_label = _label("FPS 60", Vector2(980, 22), 14)
 	fps_label.visible = false
+	telemetry_label = _label("G 0.00 | DAMAGE 0% | DRIFT 0", Vector2(350, 130), 14)
 	_add_action_button("ACCEL", Vector2(1090, 570), Vector2(150, 90), "accelerate")
 	_add_action_button("BRAKE / REV", Vector2(920, 570), Vector2(150, 90), "brake")
 	_add_action_button("LEFT", Vector2(26, 570), Vector2(110, 90), "steer_left")
