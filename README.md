@@ -23,7 +23,7 @@ The world remains procedural blockout scenery with procedural surface shading. I
 
 ## Full-game systems added in the current development branch
 
-The current branch now also includes a title/pause interface, fast travel and GPS waypoint selection, daily check-ins, career contracts, achievements, special-vehicle auctions and mastery unlocks, persistent hidden collectibles, service stations, a Harbor car meet, sprint/speed-trap/drift/checkpoint events, replay ghost playback, rain and Sakura petal effects, cockpit panel/gear-lever animations, driver assists, telemetry, per-vehicle upgrades, and expanded audio/settings.
+The current branch now also includes a title/pause interface, fast travel and GPS waypoint selection, daily check-ins, career contracts, achievements, special-vehicle auctions and mastery unlocks, persistent hidden collectibles, service stations, a Harbor car meet, sprint/speed-trap/drift/checkpoint events, replay ghost playback, rain and Sakura petal effects, cockpit panel/gear-lever animations, driver assists, telemetry, per-vehicle upgrades, saved paint/livery customization, traffic personality/spacing logic, and expanded audio/settings.
 
 See [FULL_GAME_DEVELOPMENT_STATUS.md](docs/FULL_GAME_DEVELOPMENT_STATUS.md) for the implementation record and the explicit list of unfinished production work. These systems are code foundations and require Godot 4.8 runtime and Android verification before they can be called release-ready.
 
