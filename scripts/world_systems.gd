@@ -23,6 +23,9 @@ var _event_mode := ""
 var _drift_score := 0
 var _replay_frames: Array[Transform3D] = []
 var _replay_timer := 0.0
+var _replay_playing := false
+var _replay_index := 0
+var _replay_ghost: Node3D
 var _photo_mode := false
 var _waypoint_label: Label
 var _district_label: Label
@@ -56,6 +59,7 @@ func _process(delta: float) -> void:
 	_update_collectibles()
 	_update_car_meet(delta)
 	_record_replay(delta)
+	_update_replay_playback(delta)
 	if is_instance_valid(_waypoint_label):
 		var distance := player.global_position.distance_to(_checkpoint_position)
 		_waypoint_label.text = "NEXT CHECKPOINT  %dm" % int(distance)
@@ -431,6 +435,41 @@ func _record_replay(delta: float) -> void:
 	_replay_frames.append(player.global_transform)
 	if _replay_frames.size() > 300:
 		_replay_frames.pop_front()
+
+
+func play_replay() -> bool:
+	if _replay_frames.size() < 2 or _replay_playing:
+		return false
+	_replay_ghost = Node3D.new()
+	_replay_ghost.name = "ReplayGhostVehicle"
+	var factory: Script = load("res://scripts/vehicle_visual_factory.gd")
+	factory.build(_replay_ghost, player.get("vehicle_spec"), Color(0.08, 0.72, 0.88))
+	add_child(_replay_ghost)
+	_replay_index = 0
+	_replay_timer = 0.0
+	_replay_playing = true
+	return true
+
+func _update_replay_playback(delta: float) -> void:
+	if not _replay_playing or not is_instance_valid(_replay_ghost):
+		return
+	_replay_timer += delta
+	if _replay_timer < 0.1:
+		return
+	_replay_timer = 0.0
+	if _replay_index >= _replay_frames.size():
+		_replay_playing = false
+		_replay_ghost.queue_free()
+		_replay_ghost = null
+		return
+	_replay_ghost.global_transform = _replay_frames[_replay_index]
+	_replay_index += 1
+
+func stop_replay() -> void:
+	_replay_playing = false
+	if is_instance_valid(_replay_ghost):
+		_replay_ghost.queue_free()
+	_replay_ghost = null
 
 func toggle_photo_mode() -> void:
 	_photo_mode = not _photo_mode
