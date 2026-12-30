@@ -2,7 +2,7 @@ class_name RoadLifeSpecialVehicleRegistry
 extends RefCounted
 ## Approved special-vehicle acquisition registry for the bespoke Legendary, Mythical,
 ## and One-of-One collection. This registry is separate from the 30-car starter roster.
-## Vehicle visuals and gameplay unlock logic must consume these stable IDs.
+## Includes 19 rarity-based exclusives and one final completion-reward vehicle.
 
 const VEHICLES: Array[Dictionary] = [
 	# Legendary — hidden discoveries
@@ -29,7 +29,8 @@ const VEHICLES: Array[Dictionary] = [
 	{"id":"OOO-03","name":"Phantom Jesko RS","rarity":"One-of-One","difficulty":10,"acquisition":"SpeedRecordTrials","inspiration":"Koenigsegg Jesko Absolut","class":"Low-drag Hypercar","exclusive":true,"one_of_one":true},
 	{"id":"OOO-04","name":"Imperial Droptail Nocturne","rarity":"One-of-One","difficulty":10,"acquisition":"LuxuryCraftsmanshipSeries","inspiration":"Rolls-Royce Droptail","class":"Coachbuilt Roadster","exclusive":true,"one_of_one":true},
 	{"id":"OOO-05","name":"Obsidian Centodieci","rarity":"One-of-One","difficulty":10,"acquisition":"CollectorLegacyChallenge","inspiration":"Bugatti Centodieci","class":"Limited Hypercar","exclusive":true,"one_of_one":true},
-	{"id":"OOO-06","name":"Aurelion Zonda One","rarity":"One-of-One","difficulty":10,"acquisition":"PrecisionDrivingMastery","inspiration":"Pagani Zonda","class":"V12 Hypercar","exclusive":true,"one_of_one":true}
+	{"id":"OOO-06","name":"Aurelion Zonda One","rarity":"One-of-One","difficulty":10,"acquisition":"PrecisionDrivingMastery","inspiration":"Pagani Zonda","class":"V12 Hypercar","exclusive":true,"one_of_one":true},
+	{"id":"FIN-01","name":"Eternal Crown X","rarity":"Completion Reward","difficulty":10,"acquisition":"TheEternalAutomotiveLegend","inspiration":"Original RoadLife ultimate hypercar","class":"Ultimate Hypercar","exclusive":true,"completion_reward":true}
 ]
 
 static func all_vehicles() -> Array[Dictionary]:
