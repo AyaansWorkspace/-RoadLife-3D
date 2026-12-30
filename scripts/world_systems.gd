@@ -288,7 +288,10 @@ func _create_traffic() -> void:
 		car.name = "TrafficVehicle_%02d" % i
 		var lane := -4.3 if i % 2 == 0 else 4.3
 		car.set_meta("lane", lane)
-		car.set_meta("speed", lerpf(traffic_min_speed, traffic_max_speed, float(i) / maxf(1.0, float(traffic_count - 1))))
+		var personality := i % 3 # 0 cautious, 1 steady, 2 assertive
+		var personality_speed := [0.78, 1.0, 1.18][personality]
+		car.set_meta("personality", personality)
+		car.set_meta("speed", lerpf(traffic_min_speed, traffic_max_speed, float(i) / maxf(1.0, float(traffic_count - 1))) * personality_speed)
 		car.set_meta("offset", float(i) * 38.0 + 35.0)
 		var traffic_factory: Script = load("res://scripts/vehicle_visual_factory.gd")
 		traffic_factory.build(car, null, [Color(0.15, 0.32, 0.62), Color(0.65, 0.65, 0.68), Color(0.62, 0.18, 0.10), Color(0.12, 0.14, 0.16)][i % 4])
@@ -302,6 +305,16 @@ func _update_traffic(delta: float) -> void:
 		var lane := float(car.get_meta("lane"))
 		var speed := float(car.get_meta("speed"))
 		var direction := -1.0 if lane < 0.0 else 1.0
+		var target_speed := speed
+		for other in _traffic:
+			if other == car or not is_instance_valid(other):
+				continue
+			if absf(float(other.get_meta("lane")) - lane) < 0.5:
+				var gap := fposmod((other.global_position.z - car.global_position.z) * direction, 440.0)
+				if gap > 0.5 and gap < 18.0:
+					target_speed = minf(target_speed, float(other.get_meta("speed")) * 0.82)
+		speed = move_toward(speed, target_speed, delta * 3.0)
+		car.set_meta("speed", speed)
 		var offset := float(car.get_meta("offset")) + speed * delta * direction
 		if offset > 220.0:
 			offset -= 440.0
