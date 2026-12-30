@@ -24,6 +24,8 @@ var last_daily_date := ""
 var total_drift_points := 0
 var total_contracts_completed := 0
 var highest_speed_kmh := 0.0
+var earned_title := ""
+var title_reward_claimed := false
 var claimed_achievements: Array[String] = []
 var contract_progress: Dictionary = {}
 var contract_claimed: Dictionary = {}
@@ -151,6 +153,12 @@ func _check_achievements(distance: float) -> void:
 		_unlock_achievement("DRIFT_MASTER", "Drift Specialist")
 	if is_instance_valid(garage) and int(garage.call("get_owned_count")) >= 50:
 		_unlock_achievement("COLLECTOR_50", "Showroom Collector")
+	if is_instance_valid(garage) and int(garage.call("get_owned_count")) >= 70 and not title_reward_claimed:
+		title_reward_claimed = true
+		earned_title = "The Eternal Automotive Legend"
+		director.call("award_credits", 10000000)
+		notification_requested.emit("THE ETERNAL AUTOMOTIVE LEGEND — 100% COLLECTION COMPLETE. +10,000,000 CR")
+		_save()
 
 func _unlock_achievement(key: String, title: String) -> void:
 	if claimed_achievements.has(key):
@@ -175,6 +183,8 @@ func _save() -> void:
 	cfg.set_value("career", "total_drift_points", total_drift_points)
 	cfg.set_value("career", "total_contracts_completed", total_contracts_completed)
 	cfg.set_value("career", "highest_speed_kmh", highest_speed_kmh)
+	cfg.set_value("career", "earned_title", earned_title)
+	cfg.set_value("career", "title_reward_claimed", title_reward_claimed)
 	cfg.set_value("career", "claimed_achievements", claimed_achievements)
 	cfg.set_value("career", "contract_progress", contract_progress)
 	cfg.set_value("career", "contract_claimed", contract_claimed)
@@ -189,6 +199,8 @@ func _load() -> void:
 	total_drift_points = maxi(0, int(cfg.get_value("career", "total_drift_points", 0)))
 	total_contracts_completed = maxi(0, int(cfg.get_value("career", "total_contracts_completed", 0)))
 	highest_speed_kmh = maxf(0.0, float(cfg.get_value("career", "highest_speed_kmh", 0.0)))
+	earned_title = str(cfg.get_value("career", "earned_title", ""))
+	title_reward_claimed = bool(cfg.get_value("career", "title_reward_claimed", false))
 	claimed_achievements.assign(cfg.get_value("career", "claimed_achievements", []))
 	contract_progress = cfg.get_value("career", "contract_progress", {})
 	contract_claimed = cfg.get_value("career", "contract_claimed", {})
