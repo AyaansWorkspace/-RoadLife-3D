@@ -15,3 +15,16 @@ extends Resource
 @export var fuel_capacity_l := 60.0
 @export var drivetrain := "RWD"
 @export var transmission := "Automatic"
+
+@export_group("Vehicle design profile")
+@export_range(1, 30) var design_id := 1
+@export_range(3.4, 5.4, 0.01) var body_length_m := 4.24
+@export_range(1.55, 2.15, 0.01) var body_width_m := 1.88
+@export_range(1.15, 2.05, 0.01) var body_height_m := 1.34
+@export_range(2.2, 3.25, 0.01) var wheelbase_m := 2.62
+@export_range(1.45, 1.85, 0.01) var track_width_m := 1.62
+@export_range(0.29, 0.48, 0.01) var wheel_radius_m := 0.36
+@export_range(1.65, 2.35, 0.01) var cabin_length_m := 2.07
+@export_range(1.05, 1.75, 0.01) var cabin_height_m := 1.43
+@export var front_design := "sport"
+@export var rear_design := "sport"

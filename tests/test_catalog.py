@@ -30,8 +30,10 @@ def test_project_entry_points_and_vehicle_resources():
     assert 'res://data/vehicles/kitsune_gt.tres' in (ROOT / "scripts/world_bootstrap.gd").read_text()
     assert (ROOT / "scripts/vehicle_spec.gd").is_file()
     assert (ROOT / "data/vehicles/kitsune_gt.tres").is_file()
-    for vehicle in ["kitsune_gt.tres", "komori_sport.tres", "akari_rally.tres", "harbor_touring.tres", "tsukiyo_hyper.tres"]:
-        assert (ROOT / "data/vehicles" / vehicle).is_file()
+    assert (ROOT / "scripts/vehicle_roster.gd").is_file()
+    roster = (ROOT / "scripts/vehicle_roster.gd").read_text()
+    assert roster.count('"name":') == 30
+    assert "RoadLifeVehicleRoster.build()" in (ROOT / "scripts/garage_manager.gd").read_text()
 
 
 def test_integrated_scripts_are_referenced_and_present():
@@ -65,6 +67,9 @@ def test_vehicle_controller_and_model_quality_hooks():
     assert "_station_points" in factory
     assert "range(8)" in factory or "pa.size()" in factory
     assert "wheel := Node3D.new()" in factory
+    assert "spec.wheelbase_m" in factory
+    assert "spec.track_width_m" in factory
+    assert "spec.design_id" in factory
     assert "rim.rotation_degrees.x = 90" in factory
     assert "_rebuild_vehicle_visuals()" in controller
     assert "BodyShell" in factory and "GlazedCabin" in factory

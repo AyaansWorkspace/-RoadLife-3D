@@ -39,6 +39,19 @@ static func build(car: Node3D, spec: RoadLifeVehicleSpec = null, paint_color: Co
 		{"z": 1.45, "w": 0.98, "lo": 0.31, "hi": 0.78},
 		{"z": 2.12, "w": 0.82, "lo": 0.35, "hi": 0.66}
 	]
+	var design_id := spec.design_id if spec != null else 0
+	var length_scale := spec.body_length_m / 4.24 if spec != null else 1.0
+	var width_scale := spec.body_width_m / 1.88 if spec != null else 1.0
+	var height_scale := spec.body_height_m / 1.34 if spec != null else 1.0
+	for i in range(body_stations.size()):
+		var station: Dictionary = body_stations[i]
+		var phase := float(design_id) * 0.71 + float(i) * 1.17
+		station["z"] = float(station.z) * length_scale
+		station["w"] = float(station.w) * width_scale * (1.0 + sin(phase) * 0.035)
+		station["lo"] = 0.31 + (float(station.lo) - 0.31) * height_scale
+		station["hi"] = 0.31 + (float(station.hi) - 0.31) * height_scale
+	body_stations[0]["hi"] = float(body_stations[0].hi) * (0.94 + float(design_id % 5) * 0.025)
+	body_stations[body_stations.size() - 1]["hi"] = float(body_stations[body_stations.size() - 1].hi) * (0.94 + float((design_id + 2) % 5) * 0.025)
 	_add_shell(car, "BodyShell", body_stations, paint)
 	_add_box(car, "FrontBumper", Vector3(1.78, 0.20, 0.22), Vector3(0, 0.39, -2.08), dark_trim)
 	_add_box(car, "RearBumper", Vector3(1.78, 0.20, 0.22), Vector3(0, 0.40, 2.08), dark_trim)
@@ -61,6 +74,14 @@ static func build(car: Node3D, spec: RoadLifeVehicleSpec = null, paint_color: Co
 		for station in cabin_stations:
 			station["hi"] = float(station["hi"]) - 0.08
 			station["w"] = float(station["w"]) * 0.96
+	var cabin_length_scale := spec.cabin_length_m / 2.07 if spec != null else 1.0
+	var cabin_height_scale := spec.cabin_height_m / 1.43 if spec != null else 1.0
+	for i in range(cabin_stations.size()):
+		var station: Dictionary = cabin_stations[i]
+		station["z"] = float(station.z) * cabin_length_scale * length_scale
+		station["w"] = float(station.w) * width_scale * (0.96 + float(design_id % 4) * 0.018)
+		station["lo"] = 0.77 + (float(station.lo) - 0.77) * cabin_height_scale
+		station["hi"] = 0.77 + (float(station.hi) - 0.77) * cabin_height_scale
 	_add_shell(car, "GlazedCabin", cabin_stations, glass)
 	_add_box(car, "RoofPanel", Vector3(1.30, 0.105, 1.0), Vector3(0, 1.45, -0.02), paint)
 	_add_box(car, "RoofRearSpoiler", Vector3(1.25, 0.08, 0.25), Vector3(0, 1.04, 1.83), paint)
@@ -103,42 +124,47 @@ static func build(car: Node3D, spec: RoadLifeVehicleSpec = null, paint_color: Co
 		_add_box(car, "HeadRest", Vector3(0.25, 0.20, 0.16), Vector3(seat_x, 1.34, 0.69), dark_trim)
 	_add_box(car, "InstrumentCluster", Vector3(0.56, 0.12, 0.16), Vector3(0, 1.08, -0.99), alloy)
 
-	var wheel_index := 0
-	for x in [-0.96, 0.96]:
-		for z in [-1.36, 1.36]:
-			var wheel := Node3D.new()
-			wheel.name = ["WheelRL", "WheelFL", "WheelRR", "WheelFR"][wheel_index]
-			wheel_index += 1
-			wheel.position = Vector3(x, 0.38, z)
-			car.add_child(wheel)
-			var tyre := MeshInstance3D.new()
-			tyre.name = "Tyre"
-			var tyre_mesh := CylinderMesh.new()
-			var tyre_radius := 0.41 if vehicle_class == "rally" else (0.36 if vehicle_class == "hyper" else 0.38)
-			tyre_mesh.top_radius = tyre_radius
-			tyre_mesh.bottom_radius = tyre_radius
-			tyre_mesh.height = 0.27
-			tyre.mesh = tyre_mesh
-			tyre.rotation_degrees.z = 90
-			tyre.material_override = rubber
-			wheel.add_child(tyre)
-			var rim := MeshInstance3D.new()
-			rim.name = "AlloyRim"
-			var rim_mesh := TorusMesh.new()
-			rim_mesh.inner_radius = 0.235
-			rim_mesh.outer_radius = 0.285
-			rim.mesh = rim_mesh
-			rim.rotation_degrees.x = 90
-			rim.material_override = alloy
-			tyre.add_child(rim)
-			var hub := MeshInstance3D.new()
-			var hub_mesh := SphereMesh.new()
-			hub_mesh.radius = 0.105
-			hub_mesh.height = 0.13
-			hub.mesh = hub_mesh
-			hub.scale = Vector3(1.0, 1.0, 0.55)
-			hub.material_override = dark_trim
-			tyre.add_child(hub)
+	var wheelbase := spec.wheelbase_m if spec != null else 2.72
+	var track := spec.track_width_m if spec != null else 1.92
+	var tyre_radius := spec.wheel_radius_m if spec != null else 0.38
+	var wheel_layout: Array[Dictionary] = [
+		{"name": "WheelFL", "x": -track * 0.5, "z": -wheelbase * 0.5},
+		{"name": "WheelFR", "x": track * 0.5, "z": -wheelbase * 0.5},
+		{"name": "WheelRL", "x": -track * 0.5, "z": wheelbase * 0.5},
+		{"name": "WheelRR", "x": track * 0.5, "z": wheelbase * 0.5}
+	]
+	for wheel_data in wheel_layout:
+		var wheel := Node3D.new()
+		wheel.name = str(wheel_data.name)
+		wheel.position = Vector3(float(wheel_data.x), tyre_radius, float(wheel_data.z))
+		car.add_child(wheel)
+		var tyre := MeshInstance3D.new()
+		tyre.name = "Tyre"
+		var tyre_mesh := CylinderMesh.new()
+		tyre_mesh.top_radius = tyre_radius
+		tyre_mesh.bottom_radius = tyre_radius
+		tyre_mesh.height = 0.27
+		tyre.mesh = tyre_mesh
+		tyre.rotation_degrees.z = 90
+		tyre.material_override = rubber
+		wheel.add_child(tyre)
+		var rim := MeshInstance3D.new()
+		rim.name = "AlloyRim"
+		var rim_mesh := TorusMesh.new()
+		rim_mesh.inner_radius = tyre_radius * 0.61
+		rim_mesh.outer_radius = tyre_radius * 0.74
+		rim.mesh = rim_mesh
+		rim.rotation_degrees.x = 90
+		rim.material_override = alloy
+		tyre.add_child(rim)
+		var hub := MeshInstance3D.new()
+		var hub_mesh := SphereMesh.new()
+		hub_mesh.radius = tyre_radius * 0.27
+		hub_mesh.height = tyre_radius * 0.34
+		hub.mesh = hub_mesh
+		hub.scale = Vector3(1.0, 1.0, 0.55)
+		hub.material_override = dark_trim
+		tyre.add_child(hub)
 
 static func _add_shell(parent: Node3D, node_name: String, stations: Array[Dictionary], material: Material) -> void:
 	var tool := SurfaceTool.new()

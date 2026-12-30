@@ -1,27 +1,24 @@
 extends Node
 ## Local garage, vehicle selection and simple non-pay-to-win tuning.
 signal vehicle_changed(vehicle_name: String)
+var vehicle_specs: Array[RoadLifeVehicleSpec] = []
+var selected_index := 0
+var owned: Array[bool] = []
+var upgrade_level := 0
 var player: CharacterBody3D
 var director: Node
-var vehicle_paths := [
-	"res://data/vehicles/kitsune_gt.tres",
-	"res://data/vehicles/komori_sport.tres",
-	"res://data/vehicles/akari_rally.tres",
-	"res://data/vehicles/harbor_touring.tres",
-	"res://data/vehicles/tsukiyo_hyper.tres"
-]
-var selected_index := 0
-var owned := [true, false, false, false, false]
-var upgrade_level := 0
 
 func setup(vehicle: CharacterBody3D, game_director: Node) -> void:
 	player = vehicle
 	director = game_director
+	vehicle_specs = RoadLifeVehicleRoster.build()
+	owned.resize(vehicle_specs.size())
+	owned.fill(false)
+	owned[0] = true
 	var cfg := ConfigFile.new()
 	if cfg.load("user://roadlife_garage.cfg") == OK:
-		selected_index = clampi(int(cfg.get_value("garage", "selected", 0)), 0, vehicle_paths.size() - 1)
+		selected_index = clampi(int(cfg.get_value("garage", "selected", 0)), 0, vehicle_specs.size() - 1)
 		var loaded_owned: Array = cfg.get_value("garage", "owned", owned)
-		owned = [true, false, false, false, false]
 		for i in range(mini(owned.size(), loaded_owned.size())):
 			owned[i] = bool(loaded_owned[i])
 		owned[0] = true
@@ -31,17 +28,17 @@ func setup(vehicle: CharacterBody3D, game_director: Node) -> void:
 	_apply_selected()
 
 func next_vehicle() -> void:
-	for step in range(1, vehicle_paths.size() + 1):
-		var candidate := (selected_index + step) % vehicle_paths.size()
+	for step in range(1, vehicle_specs.size() + 1):
+		var candidate := (selected_index + step) % vehicle_specs.size()
 		if owned[candidate]:
 			selected_index = candidate
 			_apply_selected()
 			return
 
 func purchase_next_vehicle() -> bool:
-	for i in range(vehicle_paths.size()):
+	for i in range(vehicle_specs.size()):
 		if not owned[i]:
-			var price := 1800 + i * 2400
+			var price := 1800 + i * 1200
 			if int(director.get("credits")) < price:
 				return false
 			director.call("spend_credits", price)
@@ -52,22 +49,29 @@ func purchase_next_vehicle() -> bool:
 	return false
 
 func get_selected_name() -> String:
-	var spec := load(vehicle_paths[selected_index]) as RoadLifeVehicleSpec
-	return spec.display_name if spec != null else "Unknown vehicle"
+	return vehicle_specs[selected_index].display_name if not vehicle_specs.is_empty() else "Unknown vehicle"
+
+func get_vehicle_count() -> int:
+	return vehicle_specs.size()
+
+func get_owned_count() -> int:
+	var count := 0
+	for is_owned in owned:
+		if is_owned:
+			count += 1
+	return count
+
+func get_vehicle_class() -> String:
+	return vehicle_specs[selected_index].vehicle_class if not vehicle_specs.is_empty() else "Unknown"
 
 func service_repair() -> bool:
-	var damage_value := float(player.get("damage"))
-	if damage_value <= 0.0:
-		return false
-	if not director.call("spend_credits", 150):
+	if float(player.get("damage")) <= 0.0 or not director.call("spend_credits", 150):
 		return false
 	player.call("repair")
 	return true
 
 func service_refuel() -> bool:
-	var current_fuel := float(player.get("fuel"))
-	var capacity := float(player.get("fuel_capacity"))
-	var cost := int(ceil(maxf(0.0, capacity - current_fuel) * 3.0))
+	var cost := int(ceil(maxf(0.0, float(player.get("fuel_capacity")) - float(player.get("fuel"))) * 3.0))
 	if cost <= 0 or not director.call("spend_credits", cost):
 		return false
 	player.call("refuel")
@@ -85,13 +89,14 @@ func purchase_performance_upgrade() -> bool:
 	return true
 
 func _apply_selected() -> void:
-	var spec := load(vehicle_paths[selected_index]) as RoadLifeVehicleSpec
-	if is_instance_valid(player) and spec != null:
-		player.call("apply_vehicle_spec", spec)
-		for level in range(upgrade_level):
-			player.set("acceleration", float(player.get("acceleration")) * 1.06)
-			player.set("max_speed", float(player.get("max_speed")) * 1.025)
-		vehicle_changed.emit(spec.display_name)
+	if not is_instance_valid(player) or vehicle_specs.is_empty():
+		return
+	var spec := vehicle_specs[selected_index]
+	player.call("apply_vehicle_spec", spec)
+	for level in range(upgrade_level):
+		player.set("acceleration", float(player.get("acceleration")) * 1.06)
+		player.set("max_speed", float(player.get("max_speed")) * 1.025)
+	vehicle_changed.emit(spec.display_name)
 	_save()
 
 func _save() -> void:
