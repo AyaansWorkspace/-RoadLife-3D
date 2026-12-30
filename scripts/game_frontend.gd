@@ -129,6 +129,7 @@ func open_pause() -> void:
 	_heading("PAUSED", "Take a moment before the next drive.")
 	_button("RESUME", Callable(self, "resume_game"))
 	_button("GARAGE", Callable(self, "_show_garage"))
+	_button("70-VEHICLE REGISTRY", Callable(self, "_show_vehicle_registry"))
 	_button("FAST TRAVEL & GPS", Callable(self, "_show_travel"))
 	_button("SPECIAL COLLECTION & AUCTIONS", Callable(self, "_show_special_collection"))
 	_button("EVENTS & CHALLENGES", Callable(self, "_show_events"))
