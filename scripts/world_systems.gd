@@ -301,12 +301,15 @@ func _update_traffic(delta: float) -> void:
 			continue
 		var lane := float(car.get_meta("lane"))
 		var speed := float(car.get_meta("speed"))
-		var offset := float(car.get_meta("offset")) + speed * delta
+		var direction := -1.0 if lane < 0.0 else 1.0
+		var offset := float(car.get_meta("offset")) + speed * delta * direction
 		if offset > 220.0:
 			offset -= 440.0
+		elif offset < -220.0:
+			offset += 440.0
 		car.set_meta("offset", offset)
-		car.global_position = Vector3(lane, 0.15, player.global_position.z - offset)
-		car.rotation.y = PI if lane > 0.0 else 0.0
+		car.global_position = Vector3(lane, 0.15, player.global_position.z + offset)
+		car.rotation.y = 0.0 if lane < 0.0 else PI
 
 func _update_district() -> void:
 	var z := player.global_position.z
