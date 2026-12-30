@@ -108,7 +108,7 @@ func _add_car_mesh(car: Node3D) -> void:
 	for x in [-0.94, 0.94]:
 		for z in [-1.35, 1.35]:
 			var wheel := MeshInstance3D.new()
-			wheel.name = ["WheelFL", "WheelRL", "WheelFR", "WheelRR"][wheel_index]
+			wheel.name = ["WheelRL", "WheelFL", "WheelRR", "WheelFR"][wheel_index]
 			wheel_index += 1
 			var wheel_mesh := CylinderMesh.new()
 			wheel_mesh.top_radius = 0.38

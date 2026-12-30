@@ -103,13 +103,7 @@ func _apply_motion(delta: float) -> void:
 	if get_slide_collision_count() > 0:
 		var impact_speed_after := Vector2(velocity.x, velocity.z).length()
 		var lost_speed := maxf(0.0, impact_speed_before - impact_speed_after)
-		var wall_impact := false
-		for collision_index in get_slide_collision_count():
-			var collision := get_slide_collision(collision_index)
-			if collision.get_normal().dot(Vector3.UP) < 0.65:
-				wall_impact = true
-				break
-		if wall_impact and impact_speed_before > 8.0 and lost_speed > 2.5:
+		if impact_speed_before > 8.0 and lost_speed > 2.5:
 			damage = clampf(damage + minf(lost_speed * 0.0015, 0.08), 0.0, 1.0)
 
 func _update_powertrain(delta: float) -> void:
