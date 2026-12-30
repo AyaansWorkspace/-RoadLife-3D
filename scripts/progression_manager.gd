@@ -8,7 +8,12 @@ const DAILY_REWARDS := [500, 750, 1000, 1250, 1500, 2000, 3000]
 const CONTRACTS := [
 	{"id":"DISTANCE_5","title":"Open Road","description":"Drive 5 kilometres.","kind":"distance","target":5.0,"reward":1200},
 	{"id":"DRIFT_1500","title":"Controlled Angle","description":"Earn 1,500 drift points.","kind":"drift","target":1500.0,"reward":900},
-	{"id":"DISCOVER_3","title":"Explorer","description":"Discover three districts.","kind":"districts","target":3.0,"reward":1500}
+	{"id":"DISCOVER_3","title":"Explorer","description":"Discover three districts and roadside finds.","kind":"districts","target":3.0,"reward":1500},
+	{"id":"EVENT_1","title":"First Start","description":"Complete a driving event.","kind":"events","target":1.0,"reward":1000},
+	{"id":"HIDDEN_4","title":"Treasure Hunter","description":"Find four hidden collectibles.","kind":"collectibles","target":4.0,"reward":1800},
+	{"id":"SPEED_300","title":"Velocity","description":"Record a speed of 300 km/h.","kind":"speed","target":300.0,"reward":2200},
+	{"id":"SHOWROOM_10","title":"Growing Collection","description":"Own ten showroom vehicles.","kind":"showroom","target":10.0,"reward":2000},
+	{"id":"MEET_1","title":"Meet the Community","description":"Attend a Harbor City car meet.","kind":"meets","target":1.0,"reward":1300}
 ]
 var director: Node
 var garage: Node
@@ -58,6 +63,11 @@ func _process(delta: float) -> void:
 	_last_drift = drift
 	contract_progress["DRIFT_1500"] = float(total_drift_points)
 	contract_progress["DISCOVER_3"] = float((director.get("discovered_districts") as Array).size())
+	contract_progress["EVENT_1"] = float(world.call("get_events_completed"))
+	contract_progress["HIDDEN_4"] = float(world.call("get_collectible_count"))
+	contract_progress["SPEED_300"] = highest_speed_kmh
+	contract_progress["SHOWROOM_10"] = float(garage.call("get_owned_showroom_count"))
+	contract_progress["MEET_1"] = float(world.call("get_car_meets_completed"))
 	if int(world.call("get_collectible_count")) >= 1 and not _hidden_garage_awarded:
 		_hidden_garage_awarded = true
 		garage.call("acquire_special_vehicle", "LEG-01")
