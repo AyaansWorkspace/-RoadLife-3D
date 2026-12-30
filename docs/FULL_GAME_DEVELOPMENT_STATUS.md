@@ -44,6 +44,7 @@ This document distinguishes implemented code from features that still require pr
 - Added achievement tracking and rewards.
 - Expanded contracts to include event completion, hidden exploration, top speed, showroom collection and car-meet attendance.
 - Added deterministic auction listings with fixed in-game credit prices.
+- Added the final 70-car completion trigger for The Eternal Automotive Legend title and 10,000,000-credit reward.
 - Added acquisition requirements for manufacturer challenges, One-of-One mastery and the final completion vehicle.
 - Added hidden unlock triggers for the first, second and final hidden-location vehicles.
 - Added lifetime top-speed tracking for the Jesko mastery requirement.
