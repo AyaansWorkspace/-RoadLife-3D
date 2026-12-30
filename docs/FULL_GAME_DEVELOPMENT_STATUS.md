@@ -20,6 +20,7 @@ This document distinguishes implemented code from features that still require pr
 - Added openable door, hood, trunk and sunroof geometry with pivot animation.
 - Added cockpit gear lever and driver-arm geometry with a basic shift animation.
 - Added saved per-vehicle paint and three procedural livery styles, with credit-priced garage controls.
+- Added a scrollable 70-vehicle registry screen and individual vehicle acquisition status.
 - Added live G-force, damage and drift telemetry.
 - Improved procedural engine, road, tyre and shift audio response.
 
@@ -32,7 +33,9 @@ This document distinguishes implemented code from features that still require pr
 - Added four visible service-station locations; repairs and refuelling require proximity to a station.
 - Added a Harbor City car-meet venue and a stay-at-location car-meet activity.
 - Added sprint and speed-trap event modes alongside checkpoint and drift events.
+- Added a simple AI rival to sprint events, win/loss resolution and event-result notifications.
 - Added cautious, steady and assertive traffic speed profiles with simple same-lane spacing behaviour.
+- Added a lightweight traffic vehicle LOD and quality-preset-driven traffic/particle budgets for mobile devices.
 - Added ghost-car replay playback from the captured transform buffer.
 
 ### Progression and collection
