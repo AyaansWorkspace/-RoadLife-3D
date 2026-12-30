@@ -20,6 +20,7 @@ var _event_active := false
 var _event_elapsed := 0.0
 var _event_score := 0
 var _event_mode := ""
+var _event_best_speed := 0.0
 var _drift_score := 0
 var _replay_frames: Array[Transform3D] = []
 var _replay_timer := 0.0
@@ -409,6 +410,20 @@ func start_checkpoint_event() -> void:
 	_checkpoint.global_position = _checkpoint_position
 	_checkpoint.visible = true
 
+
+func start_speed_trap_event() -> void:
+	_event_active = true
+	_event_elapsed = 30.0
+	_event_score = 0
+	_event_best_speed = 0.0
+	_event_mode = "speed_trap"
+	_checkpoint.visible = false
+
+func start_sprint_event() -> void:
+	start_checkpoint_event()
+	_event_mode = "sprint"
+	_event_elapsed = 0.0
+
 func start_drift_event() -> void:
 	_event_active = true
 	_event_elapsed = 60.0
@@ -425,6 +440,12 @@ func _update_event(delta: float) -> void:
 			_complete_event()
 	elif _event_mode == "drift":
 		_event_elapsed -= delta
+		if _event_elapsed <= 0.0:
+			_complete_event()
+	elif _event_mode == "speed_trap":
+		_event_elapsed -= delta
+		_event_best_speed = maxf(_event_best_speed, absf(float(player.get("forward_speed"))) * 3.6)
+		_event_score = int(_event_best_speed * 8.0)
 		if _event_elapsed <= 0.0:
 			_complete_event()
 
