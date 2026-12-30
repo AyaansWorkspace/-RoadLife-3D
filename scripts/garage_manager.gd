@@ -24,6 +24,9 @@ func setup(vehicle: CharacterBody3D, game_director: Node) -> void:
 		owned = [true, false, false, false, false]
 		for i in range(mini(owned.size(), loaded_owned.size())):
 			owned[i] = bool(loaded_owned[i])
+		owned[0] = true
+		if not owned[selected_index]:
+			selected_index = 0
 		upgrade_level = clampi(int(cfg.get_value("garage", "upgrade_level", 0)), 0, 5)
 	_apply_selected()
 
@@ -45,7 +48,6 @@ func purchase_next_vehicle() -> bool:
 			owned[i] = true
 			selected_index = i
 			_apply_selected()
-			_save()
 			return true
 	return false
 
@@ -79,15 +81,16 @@ func purchase_performance_upgrade() -> bool:
 		return false
 	director.call("spend_credits", price)
 	upgrade_level += 1
-	player.set("acceleration", float(player.get("acceleration")) * 1.06)
-	player.set("max_speed", float(player.get("max_speed")) * 1.025)
-	_save()
+	_apply_selected()
 	return true
 
 func _apply_selected() -> void:
 	var spec := load(vehicle_paths[selected_index]) as RoadLifeVehicleSpec
 	if is_instance_valid(player) and spec != null:
 		player.call("apply_vehicle_spec", spec)
+		for level in range(upgrade_level):
+			player.set("acceleration", float(player.get("acceleration")) * 1.06)
+			player.set("max_speed", float(player.get("max_speed")) * 1.025)
 		vehicle_changed.emit(spec.display_name)
 	_save()
 

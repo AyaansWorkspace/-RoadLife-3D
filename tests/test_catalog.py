@@ -62,6 +62,9 @@ def test_vehicle_controller_and_model_quality_hooks():
     assert "impact_speed_before" in controller
     assert "_update_indicators" in controller
     assert "SurfaceTool.new()" in factory
+    assert "wheel := Node3D.new()" in factory
+    assert "rim.rotation_degrees.x = 90" in factory
+    assert "_rebuild_vehicle_visuals()" in controller
     assert "BodyShell" in factory and "GlazedCabin" in factory
     assert "AlloyRim" in factory and "Headlamp" in factory and "TailLamp" in factory
 
@@ -73,6 +76,8 @@ def test_world_and_gameplay_features_are_connected():
     garage = (ROOT / "scripts/garage_manager.gd").read_text()
     for feature in ["purchase_next_vehicle", "purchase_performance_upgrade", "service_repair", "service_refuel"]:
         assert feature in garage
+    assert "owned[0] = true" in garage
+    assert "for level in range(upgrade_level)" in garage
     bootstrap = (ROOT / "scripts/world_bootstrap.gd").read_text()
     assert "vehicle_visual_factory.gd" in bootstrap
     assert "glow_enabled" in bootstrap

@@ -28,7 +28,7 @@ var indicator_mode := 0
 var _photo_mode := false
 var _camera: Camera3D
 var _headlights: Array[SpotLight3D] = []
-var _wheels: Array[MeshInstance3D] = []
+var _wheels: Array[Node3D] = []
 var _speed_label: Label
 var _gear_label: Label
 var _rpm_label: Label
@@ -57,6 +57,24 @@ func _ready() -> void:
 		_wheels.append(node as MeshInstance3D)
 	for node in find_children("Indicator*", "MeshInstance3D", true, false):
 		_indicator_lights.append(node as MeshInstance3D)
+
+func _cache_vehicle_visuals() -> void:
+	_wheels.clear()
+	_indicator_lights.clear()
+	for node in find_children("Wheel*", "Node3D", true, false):
+		_wheels.append(node as Node3D)
+	for node in find_children("Indicator*", "MeshInstance3D", true, false):
+		_indicator_lights.append(node as MeshInstance3D)
+	_body_visual = get_node_or_null("BodyShell") as MeshInstance3D
+	_steering_wheel = get_node_or_null("SteeringWheel") as MeshInstance3D
+
+func _rebuild_vehicle_visuals() -> void:
+	for child in get_children():
+		if child is MeshInstance3D or str(child.name).begins_with("Wheel"):
+			child.free()
+	var factory: Script = load("res://scripts/vehicle_visual_factory.gd")
+	factory.build(self, vehicle_spec)
+	_cache_vehicle_visuals()
 
 func bind_hud(speed: Label, gear_text: Label, rpm_text: Label, fuel_text: Label) -> void:
 	_speed_label = speed
@@ -148,7 +166,9 @@ func _update_wheel_visuals(delta: float) -> void:
 	for wheel in _wheels:
 		if not is_instance_valid(wheel):
 			continue
-		wheel.rotate_object_local(Vector3.RIGHT, spin)
+		var tyre := wheel.get_node_or_null("Tyre") as MeshInstance3D
+		if is_instance_valid(tyre):
+			tyre.rotate_object_local(Vector3.UP, spin)
 		if wheel.name == "WheelFL" or wheel.name == "WheelFR":
 			wheel.rotation.y = steering_input * 0.32
 
@@ -184,6 +204,7 @@ func apply_vehicle_spec(spec: RoadLifeVehicleSpec) -> void:
 	handbrake_grip = spec.handbrake_grip
 	fuel_capacity = spec.fuel_capacity_l
 	fuel = minf(fuel, fuel_capacity)
+	_rebuild_vehicle_visuals()
 
 func toggle_engine() -> void:
 	engine_on = not engine_on

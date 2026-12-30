@@ -106,28 +106,31 @@ static func build(car: Node3D, spec: RoadLifeVehicleSpec = null, paint_color: Co
 	var wheel_index := 0
 	for x in [-0.96, 0.96]:
 		for z in [-1.36, 1.36]:
-			var wheel := MeshInstance3D.new()
+			var wheel := Node3D.new()
 			wheel.name = ["WheelRL", "WheelFL", "WheelRR", "WheelFR"][wheel_index]
 			wheel_index += 1
-			var tyre := CylinderMesh.new()
-			var tyre_radius := 0.41 if vehicle_class == "rally" else (0.36 if vehicle_class == "hyper" else 0.38)
-			tyre.top_radius = tyre_radius
-			tyre.bottom_radius = tyre_radius
-			tyre.height = 0.27
-			wheel.mesh = tyre
 			wheel.position = Vector3(x, 0.38, z)
-			wheel.rotation_degrees.z = 90
-			wheel.material_override = rubber
 			car.add_child(wheel)
+			var tyre := MeshInstance3D.new()
+			tyre.name = "Tyre"
+			var tyre_mesh := CylinderMesh.new()
+			var tyre_radius := 0.41 if vehicle_class == "rally" else (0.36 if vehicle_class == "hyper" else 0.38)
+			tyre_mesh.top_radius = tyre_radius
+			tyre_mesh.bottom_radius = tyre_radius
+			tyre_mesh.height = 0.27
+			tyre.mesh = tyre_mesh
+			tyre.rotation_degrees.z = 90
+			tyre.material_override = rubber
+			wheel.add_child(tyre)
 			var rim := MeshInstance3D.new()
 			rim.name = "AlloyRim"
 			var rim_mesh := TorusMesh.new()
 			rim_mesh.inner_radius = 0.235
 			rim_mesh.outer_radius = 0.285
 			rim.mesh = rim_mesh
-			rim.rotation_degrees.y = 90
+			rim.rotation_degrees.x = 90
 			rim.material_override = alloy
-			wheel.add_child(rim)
+			tyre.add_child(rim)
 			var hub := MeshInstance3D.new()
 			var hub_mesh := SphereMesh.new()
 			hub_mesh.radius = 0.105
@@ -135,7 +138,7 @@ static func build(car: Node3D, spec: RoadLifeVehicleSpec = null, paint_color: Co
 			hub.mesh = hub_mesh
 			hub.scale = Vector3(1.0, 1.0, 0.55)
 			hub.material_override = dark_trim
-			wheel.add_child(hub)
+			tyre.add_child(hub)
 
 static func _add_shell(parent: Node3D, node_name: String, stations: Array[Dictionary], material: Material) -> void:
 	var tool := SurfaceTool.new()
