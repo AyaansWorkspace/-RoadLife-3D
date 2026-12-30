@@ -46,6 +46,10 @@ var _indicator_lights: Array[MeshInstance3D] = []
 var _indicator_timer := 0.0
 var _body_visual: MeshInstance3D
 var _steering_wheel: MeshInstance3D
+var _gear_lever: Node3D
+var _driver_right_arm: Node3D
+var _last_gear := 1
+var _gear_animation_timer := 0.0
 
 func _ready() -> void:
 	if vehicle_spec != null:
@@ -76,6 +80,8 @@ func _cache_vehicle_visuals() -> void:
 		_indicator_lights.append(node as MeshInstance3D)
 	_body_visual = get_node_or_null("BodyShell") as MeshInstance3D
 	_steering_wheel = get_node_or_null("SteeringWheel") as MeshInstance3D
+	_gear_lever = get_node_or_null("GearLeverPivot") as Node3D
+	_driver_right_arm = get_node_or_null("DriverRightArmPivot") as Node3D
 
 func _rebuild_vehicle_visuals() -> void:
 	for child in get_children():
@@ -210,6 +216,14 @@ func _update_wheel_visuals(delta: float) -> void:
 		_body_visual.rotation.z = lerpf(_body_visual.rotation.z, -steering_input * speed_factor * 0.035, delta * 4.0)
 	if is_instance_valid(_steering_wheel):
 		_steering_wheel.rotation.z = lerpf(_steering_wheel.rotation.z, -steering_input * 2.1, delta * 9.0)
+	if gear != _last_gear:
+		_last_gear = gear
+		_gear_animation_timer = 0.28
+	_gear_animation_timer = maxf(0.0, _gear_animation_timer - delta)
+	if is_instance_valid(_gear_lever):
+		_gear_lever.rotation.x = lerpf(_gear_lever.rotation.x, -0.35 if _gear_animation_timer > 0.0 else 0.0, delta * 12.0)
+	if is_instance_valid(_driver_right_arm):
+		_driver_right_arm.rotation.y = lerpf(_driver_right_arm.rotation.y, 0.35 if _gear_animation_timer > 0.0 else 0.0, delta * 8.0)
 	for wheel in _wheels:
 		if not is_instance_valid(wheel):
 			continue
@@ -261,6 +275,7 @@ func apply_vehicle_spec(spec: RoadLifeVehicleSpec) -> void:
 	if spec == null:
 		return
 	vehicle_spec = spec
+	panels_open = false
 	manual_shift_mode = spec.transmission == "Manual" or spec.transmission == "Sequential"
 	gear = 1
 	acceleration = spec.acceleration_mps2
