@@ -274,7 +274,7 @@ func _show_career() -> void:
 	_body.add_child(daily)
 	_button("CLAIM DAILY CHECK-IN", Callable(self, "_claim_daily"))
 	var career_summary := Label.new()
-	career_summary.text = "Achievements: %d | Contracts completed: %d | Lifetime drift: %d" % [(progression.get("claimed_achievements") as Array).size(), int(progression.get("total_contracts_completed")), int(progression.get("total_drift_points"))]
+	career_summary.text = "Achievements: %d | Contracts completed: %d | Lifetime drift: %d\nTitle: %s" % [(progression.get("claimed_achievements") as Array).size(), int(progression.get("total_contracts_completed")), int(progression.get("total_drift_points")), str(progression.get("earned_title")) if str(progression.get("earned_title")) != "" else "Not yet earned"]
 	career_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_body.add_child(career_summary)
 	for contract in progression.call("get_contracts"):
