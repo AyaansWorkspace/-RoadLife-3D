@@ -108,6 +108,7 @@ func _show_main_menu() -> void:
 	_button("FAST TRAVEL & GPS", Callable(self, "_show_travel"))
 	_button("SPECIAL COLLECTION & AUCTIONS", Callable(self, "_show_special_collection"))
 	_button("DAILY CHECK-IN", Callable(self, "_claim_daily"))
+	_button("EVENTS & CHALLENGES", Callable(self, "_show_events"))
 	_button("CAREER & CONTRACTS", Callable(self, "_show_career"))
 	_button("SETTINGS", Callable(self, "_show_settings"))
 	_button("QUIT TO DESKTOP", Callable(self, "_quit_game"))
@@ -218,6 +219,18 @@ func _show_settings() -> void:
 	_button("FPS COUNTER: " + ("ON" if bool(settings.get("show_fps")) else "OFF"), func(): settings.call("toggle_fps"); _show_settings())
 	_button("MASTER VOLUME +", func(): settings.call("adjust_master_volume", 0.1); _show_settings())
 	_button("MASTER VOLUME -", func(): settings.call("adjust_master_volume", -0.1); _show_settings())
+	_button("BACK", Callable(self, "_show_pause_or_main"))
+
+
+func _show_events() -> void:
+	_screen = "events"
+	_root.visible = true
+	_clear_body()
+	_heading("EVENTS", "Choose a driving challenge.")
+	_button("CHECKPOINT RUN", func(): world.call("start_checkpoint_event"); resume_game())
+	_button("SPRINT", func(): world.call("start_sprint_event"); resume_game())
+	_button("DRIFT CHALLENGE", func(): world.call("start_drift_event"); resume_game())
+	_button("SPEED TRAP", func(): world.call("start_speed_trap_event"); resume_game())
 	_button("BACK", Callable(self, "_show_pause_or_main"))
 
 func _show_career() -> void:
