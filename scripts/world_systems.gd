@@ -299,7 +299,7 @@ func _create_traffic() -> void:
 		car.set_meta("speed", cruise_speed)
 		car.set_meta("offset", float(i) * 38.0 + 35.0)
 		var traffic_factory: Script = load("res://scripts/vehicle_visual_factory.gd")
-		traffic_factory.build(car, null, [Color(0.15, 0.32, 0.62), Color(0.65, 0.65, 0.68), Color(0.62, 0.18, 0.10), Color(0.12, 0.14, 0.16)][i % 4])
+		traffic_factory.build_traffic_lod(car, [Color(0.15, 0.32, 0.62), Color(0.65, 0.65, 0.68), Color(0.62, 0.18, 0.10), Color(0.12, 0.14, 0.16)][i % 4])
 		add_child(car)
 		_traffic.append(car)
 
