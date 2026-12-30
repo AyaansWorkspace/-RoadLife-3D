@@ -97,6 +97,7 @@ func _show_main_menu() -> void:
 	_heading("ROADLIFE", "THE OPEN ROAD IS YOURS")
 	_button("PLAY", Callable(self, "resume_game"))
 	_button("GARAGE", Callable(self, "_show_garage"))
+	_button("FAST TRAVEL & GPS", Callable(self, "_show_travel"))
 	_button("DAILY CHECK-IN", Callable(self, "_claim_daily"))
 	_button("CAREER & CONTRACTS", Callable(self, "_show_career"))
 	_button("SETTINGS", Callable(self, "_show_settings"))
@@ -114,6 +115,7 @@ func open_pause() -> void:
 	_heading("PAUSED", "Take a moment before the next drive.")
 	_button("RESUME", Callable(self, "resume_game"))
 	_button("GARAGE", Callable(self, "_show_garage"))
+	_button("FAST TRAVEL & GPS", Callable(self, "_show_travel"))
 	_button("CAREER & CONTRACTS", Callable(self, "_show_career"))
 	_button("SETTINGS", Callable(self, "_show_settings"))
 	_button("MAIN MENU", Callable(self, "_show_main_menu"))
@@ -138,6 +140,33 @@ func _show_garage() -> void:
 	_button("PERFORMANCE UPGRADE", func(): _show_notice("Upgrade installed." if garage.call("purchase_performance_upgrade") else "Upgrade unavailable."); _show_garage())
 	_button("REPAIR VEHICLE", func(): _show_notice("Repair complete." if garage.call("service_repair") else "Repair unavailable."); _show_garage())
 	_button("REFUEL", func(): _show_notice("Refuelled." if garage.call("service_refuel") else "Refuel unavailable."); _show_garage())
+	_button("BACK", Callable(self, "_show_pause_or_main"))
+
+
+func _show_travel() -> void:
+	_screen = "travel"
+	_root.visible = true
+	_clear_body()
+	_heading("WORLD MAP", "Choose a discovered destination for fast travel.")
+	var destinations := [
+		["Sakura Coast", "sakura_coast"],
+		["Harbor City", "harbor_city"],
+		["Mountain Pass", "mountain_pass"],
+		["Industrial District", "industrial_district"],
+		["Coastal Highway", "coastal_highway"]
+	]
+	for destination in destinations:
+		var destination_name := str(destination[0])
+		var destination_id := str(destination[1])
+		_button(destination_name, func():
+			if world.call("fast_travel_to", destination_id):
+				_show_notice("Travelled to " + destination_name)
+				resume_game()
+			else:
+				_show_notice("Destination unavailable.")
+		)
+	_button("SET GPS TO NEXT CHECKPOINT", func(): world.call("set_waypoint", player.global_position + Vector3(0, 0, -180)); _show_notice("GPS waypoint updated."))
+	_button("CAR MEET", func(): _show_notice("Car meet started." if world.call("start_car_meet") else "Drive closer to the Harbor City meet location."))
 	_button("BACK", Callable(self, "_show_pause_or_main"))
 
 func _show_settings() -> void:
