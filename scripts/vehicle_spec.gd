@@ -17,7 +17,7 @@ extends Resource
 @export var transmission := "Automatic"
 
 @export_group("Vehicle design profile")
-@export_range(1, 30) var design_id := 1
+@export_range(1, 50) var design_id := 1
 @export_range(3.4, 5.4, 0.01) var body_length_m := 4.24
 @export_range(1.55, 2.15, 0.01) var body_width_m := 1.88
 @export_range(1.15, 2.05, 0.01) var body_height_m := 1.34
