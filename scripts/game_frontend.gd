@@ -153,6 +153,8 @@ func _show_garage() -> void:
 	_button("NEXT OWNED VEHICLE", func(): garage.call("next_vehicle"); _show_garage())
 	_button("BUY NEXT SHOWROOM VEHICLE", func(): _show_notice("Purchase successful." if garage.call("purchase_next_vehicle") else "Not enough credits or showroom complete."); _show_garage())
 	_button("PERFORMANCE UPGRADE", func(): _show_notice("Upgrade installed." if garage.call("purchase_performance_upgrade") else "Upgrade unavailable."); _show_garage())
+	_button("CHANGE PAINT — 2,500 CR", func(): _show_notice("Paint applied." if garage.call("cycle_selected_paint") else "Not enough credits."); _show_garage())
+	_button("CHANGE LIVERY — 3,500 CR", func(): _show_notice("Livery applied." if garage.call("cycle_selected_livery") else "Not enough credits."); _show_garage())
 	_button("REPAIR VEHICLE", func(): _show_notice("Repair complete." if garage.call("service_repair") else "Visit a service station and have credits available."); _show_garage())
 	_button("REFUEL", func(): _show_notice("Refuelled." if garage.call("service_refuel") else "Visit a service station and have credits available."); _show_garage())
 	_button("BACK", Callable(self, "_show_pause_or_main"))
