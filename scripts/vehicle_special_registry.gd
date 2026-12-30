@@ -10,10 +10,12 @@ const VEHICLES: Array[Dictionary] = [
 	{"id":"LEG-02","name":"Frostbite Delta Integrale","rarity":"Legendary","difficulty":9,"acquisition":"HiddenLocation","inspiration":"Lancia Delta HF Integrale","class":"Rally","exclusive":true},
 	# Mythical — hidden discovery
 	{"id":"MYT-01","name":"Solstice McLaren F1","rarity":"Mythical","difficulty":10,"acquisition":"HiddenLocation","inspiration":"McLaren F1","class":"Hypercar","exclusive":true},
+	{"id":"LEG-07","name":"Yamato NSX-R GT","rarity":"Legendary","difficulty":9,"acquisition":"HiddenLocation","inspiration":"Honda NSX-R GT","class":"JDM Supercar","exclusive":true},
 	# Legendary / Mythical — limited auctions
 	{"id":"LEG-03","name":"Aether LFA Nür","rarity":"Legendary","difficulty":8,"acquisition":"LimitedAuction","inspiration":"Lexus LFA Nürburgring Package","class":"Supercar","exclusive":true},
 	{"id":"MYT-02","name":"Valiant CLK GTR","rarity":"Mythical","difficulty":9,"acquisition":"LimitedAuction","inspiration":"Mercedes-Benz CLK GTR","class":"Homologation GT","exclusive":true},
 	{"id":"MYT-03","name":"Rosso 250 GTO","rarity":"Mythical","difficulty":10,"acquisition":"LimitedAuction","inspiration":"Ferrari 250 GTO","class":"Classic GT","exclusive":true},
+	{"id":"MYT-06","name":"Vesper F40 Competizione","rarity":"Mythical","difficulty":10,"acquisition":"LimitedAuction","inspiration":"Ferrari F40","class":"Classic Supercar","exclusive":true},
 	# Legendary / Mythical — manufacturer contracts
 	{"id":"LEG-04","name":"Silhouette Speedtail","rarity":"Legendary","difficulty":9,"acquisition":"ManufacturerContract","inspiration":"McLaren Speedtail","class":"Hyper GT","exclusive":true},
 	{"id":"MYT-04","name":"Carbon Sesto Elemento","rarity":"Mythical","difficulty":10,"acquisition":"ManufacturerContract","inspiration":"Lamborghini Sesto Elemento","class":"Track Hypercar","exclusive":true},
