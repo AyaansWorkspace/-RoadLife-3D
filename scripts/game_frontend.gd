@@ -54,6 +54,7 @@ func _build() -> void:
 	_root.add_child(_shade)
 	_panel = PanelContainer.new()
 	_panel.custom_minimum_size = Vector2(440, 420)
+	_panel.size = Vector2(440, 420)
 	_panel.set_anchors_preset(Control.PRESET_CENTER)
 	_panel.position = Vector2(-220, -210)
 	_root.add_child(_panel)
@@ -98,6 +99,7 @@ func _show_main_menu() -> void:
 	_screen = "main"
 	_root.visible = true
 	_panel.custom_minimum_size = Vector2(440, 500)
+	_panel.size = Vector2(440, 500)
 	_panel.position = Vector2(-220, -250)
 	_clear_body()
 	_heading("ROADLIFE", "THE OPEN ROAD IS YOURS")
@@ -117,6 +119,7 @@ func open_pause() -> void:
 	_screen = "pause"
 	_root.visible = true
 	_panel.custom_minimum_size = Vector2(420, 420)
+	_panel.size = Vector2(420, 420)
 	_panel.position = Vector2(-210, -210)
 	_clear_body()
 	_heading("PAUSED", "Take a moment before the next drive.")
@@ -146,8 +149,8 @@ func _show_garage() -> void:
 	_button("NEXT OWNED VEHICLE", func(): garage.call("next_vehicle"); _show_garage())
 	_button("BUY NEXT SHOWROOM VEHICLE", func(): _show_notice("Purchase successful." if garage.call("purchase_next_vehicle") else "Not enough credits or showroom complete."); _show_garage())
 	_button("PERFORMANCE UPGRADE", func(): _show_notice("Upgrade installed." if garage.call("purchase_performance_upgrade") else "Upgrade unavailable."); _show_garage())
-	_button("REPAIR VEHICLE", func(): _show_notice("Repair complete." if garage.call("service_repair") else "Repair unavailable."); _show_garage())
-	_button("REFUEL", func(): _show_notice("Refuelled." if garage.call("service_refuel") else "Refuel unavailable."); _show_garage())
+	_button("REPAIR VEHICLE", func(): _show_notice("Repair complete." if garage.call("service_repair") else "Visit a service station and have credits available."); _show_garage())
+	_button("REFUEL", func(): _show_notice("Refuelled." if garage.call("service_refuel") else "Visit a service station and have credits available."); _show_garage())
 	_button("BACK", Callable(self, "_show_pause_or_main"))
 
 
@@ -157,6 +160,7 @@ func _show_special_collection() -> void:
 	_root.visible = true
 	_clear_body()
 	_panel.custom_minimum_size = Vector2(560, 560)
+	_panel.size = Vector2(560, 560)
 	_panel.position = Vector2(-280, -280)
 	_heading("SPECIAL COLLECTION", "Hidden discoveries, fixed-price auctions and mastery challenges")
 	for row in acquisition.call("get_board"):
