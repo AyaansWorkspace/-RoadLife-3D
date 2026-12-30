@@ -70,7 +70,7 @@ func _is_eligible(row: Dictionary) -> bool:
 	var districts := (director.get("discovered_districts") as Array).size()
 	var drift := int(progression.get("total_drift_points"))
 	var collectibles := int(world.call("get_collectible_count"))
-	var speed := absf(float(player.get("forward_speed"))) * 3.6
+	var speed := float(progression.get("highest_speed_kmh"))
 	var owned_count := int(garage.call("get_owned_count"))
 	if AUCTION_PRICES.has(id):
 		return true
