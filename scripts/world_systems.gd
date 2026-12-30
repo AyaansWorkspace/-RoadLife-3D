@@ -25,6 +25,7 @@ var _replay_frames: Array[Transform3D] = []
 var _replay_timer := 0.0
 var _replay_playing := false
 var _replay_index := 0
+var _replay_playback_timer := 0.0
 var _replay_ghost: Node3D
 var _photo_mode := false
 var _waypoint_label: Label
@@ -446,17 +447,17 @@ func play_replay() -> bool:
 	factory.build(_replay_ghost, player.get("vehicle_spec"), Color(0.08, 0.72, 0.88))
 	add_child(_replay_ghost)
 	_replay_index = 0
-	_replay_timer = 0.0
+	_replay_playback_timer = 0.0
 	_replay_playing = true
 	return true
 
 func _update_replay_playback(delta: float) -> void:
 	if not _replay_playing or not is_instance_valid(_replay_ghost):
 		return
-	_replay_timer += delta
-	if _replay_timer < 0.1:
+	_replay_playback_timer += delta
+	if _replay_playback_timer < 0.1:
 		return
-	_replay_timer = 0.0
+	_replay_playback_timer = 0.0
 	if _replay_index >= _replay_frames.size():
 		_replay_playing = false
 		_replay_ghost.queue_free()
