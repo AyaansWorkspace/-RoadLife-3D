@@ -91,7 +91,7 @@ func _cache_vehicle_visuals() -> void:
 func _rebuild_vehicle_visuals() -> void:
 	for child in get_children():
 		var child_name := str(child.name)
-		if child is MeshInstance3D or child_name.begins_with("Wheel") or child_name.ends_with("Pivot"):
+		if child is MeshInstance3D or child_name.begins_with("Wheel") or child_name in ["DoorLeftPivot", "DoorRightPivot", "HoodPivot", "TrunkPivot", "SunroofPivot", "GearLeverPivot", "DriverLeftArmPivot", "DriverRightArmPivot"]:
 			child.free()
 	var factory: Script = load("res://scripts/vehicle_visual_factory.gd")
 	factory.build(self, vehicle_spec, paint_color, custom_paint_enabled, livery_style)
