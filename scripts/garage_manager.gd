@@ -6,6 +6,7 @@ var selected_index := 0
 var owned: Array[bool] = []
 var upgrade_level := 0
 var upgrade_levels: Dictionary = {}
+var vehicle_customizations: Dictionary = {}
 var player: CharacterBody3D
 var director: Node
 var world_systems: Node
@@ -29,6 +30,7 @@ func setup(vehicle: CharacterBody3D, game_director: Node, world: Node = null) ->
 			selected_index = 0
 		upgrade_level = clampi(int(cfg.get_value("garage", "upgrade_level", 0)), 0, 5)
 		upgrade_levels = cfg.get_value("garage", "upgrade_levels", {})
+		vehicle_customizations = cfg.get_value("garage", "vehicle_customizations", {})
 	_apply_selected()
 
 func next_vehicle() -> void:
@@ -112,6 +114,48 @@ func service_refuel() -> bool:
 	player.call("refuel")
 	return true
 
+
+func cycle_selected_paint() -> bool:
+	if vehicle_specs.is_empty():
+		return false
+	var colors := [
+		Color(0.82, 0.035, 0.025),
+		Color(0.025, 0.13, 0.48),
+		Color(0.68, 0.70, 0.72),
+		Color(0.025, 0.03, 0.04),
+		Color(0.72, 0.48, 0.12),
+		Color(0.92, 0.91, 0.84),
+		Color(0.035, 0.34, 0.22)
+	]
+	var key := vehicle_specs[selected_index].registry_id
+	var data: Dictionary = vehicle_customizations.get(key, {})
+	var next_index := (int(data.get("paint_index", -1)) + 1) % colors.size()
+	if not director.call("spend_credits", 2500):
+		return false
+	data["paint_index"] = next_index
+	data["paint"] = colors[next_index]
+	data["livery"] = int(data.get("livery", 0))
+	vehicle_customizations[key] = data
+	player.call("set_vehicle_customization", colors[next_index], int(data["livery"]), true)
+	_save()
+	return true
+
+func cycle_selected_livery() -> bool:
+	if vehicle_specs.is_empty():
+		return false
+	var key := vehicle_specs[selected_index].registry_id
+	var data: Dictionary = vehicle_customizations.get(key, {})
+	var next_style := (int(data.get("livery", 0)) + 1) % 4
+	if not director.call("spend_credits", 3500):
+		return false
+	data["paint_index"] = int(data.get("paint_index", -1))
+	data["paint"] = data.get("paint", Color(0.58, 0.055, 0.035))
+	data["livery"] = next_style
+	vehicle_customizations[key] = data
+	player.call("set_vehicle_customization", data["paint"], next_style, bool(data.has("paint_index") and int(data["paint_index"]) >= 0))
+	_save()
+	return true
+
 func purchase_performance_upgrade() -> bool:
 	if vehicle_specs.is_empty() or not RoadLifeSpecialVehicleRegistry.can_be_upgraded(vehicle_specs[selected_index].registry_id) and not vehicle_specs[selected_index].showroom_eligible:
 		return false
@@ -133,6 +177,9 @@ func _apply_selected() -> void:
 		return
 	var spec := vehicle_specs[selected_index]
 	player.call("apply_vehicle_spec", spec)
+	var customization: Dictionary = vehicle_customizations.get(spec.registry_id, {})
+	var saved_paint: Color = customization.get("paint", Color(0.58, 0.055, 0.035))
+	player.call("set_vehicle_customization", saved_paint, int(customization.get("livery", 0)), bool(customization.has("paint_index") and int(customization.get("paint_index", -1)) >= 0))
 	upgrade_level = clampi(int(upgrade_levels.get(spec.registry_id, 0)), 0, 5)
 	for level in range(upgrade_level):
 		player.set("acceleration", float(player.get("acceleration")) * 1.06)
@@ -146,4 +193,5 @@ func _save() -> void:
 	cfg.set_value("garage", "owned", owned)
 	cfg.set_value("garage", "upgrade_level", upgrade_level)
 	cfg.set_value("garage", "upgrade_levels", upgrade_levels)
+	cfg.set_value("garage", "vehicle_customizations", vehicle_customizations)
 	cfg.save("user://roadlife_garage.cfg")
