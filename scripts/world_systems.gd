@@ -49,6 +49,7 @@ func setup(vehicle: CharacterBody3D, game_director: Node, hud: CanvasLayer) -> v
 	_create_checkpoint()
 	_create_collectibles()
 	_create_service_stations()
+	_create_car_meet_location()
 	_create_traffic()
 	_update_chunks()
 
@@ -242,6 +243,23 @@ func _add_box(parent: Node3D, node_name: String, size: Vector3, at: Vector3, col
 		body.add_child(shape_node)
 		parent.add_child(body)
 
+
+
+func _create_car_meet_location() -> void:
+	var venue := Node3D.new()
+	venue.name = "HarborCarMeet"
+	venue.position = _car_meet_position
+	_add_box(venue, "MeetDisplayPad", Vector3(38, 0.16, 26), Vector3(0, 0.08, 0), Color(0.075, 0.085, 0.10), false)
+	_add_box(venue, "MeetNeonSign", Vector3(10, 0.35, 0.22), Vector3(0, 4.2, -12), Color(0.04, 0.55, 0.72), false)
+	for i in range(3):
+		var display_car := Node3D.new()
+		display_car.name = "MeetDisplayCar_%02d" % i
+		display_car.position = Vector3(-11.0 + float(i) * 11.0, 0.2, 2.5)
+		display_car.rotation.y = PI
+		var factory: Script = load("res://scripts/vehicle_visual_factory.gd")
+		factory.build(display_car, null, [Color(0.68, 0.07, 0.035), Color(0.04, 0.24, 0.44), Color(0.66, 0.67, 0.68)][i])
+		venue.add_child(display_car)
+	add_child(venue)
 
 func _create_service_stations() -> void:
 	for index in range(_service_station_positions.size()):
