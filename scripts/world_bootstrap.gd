@@ -7,7 +7,7 @@ func _ready() -> void:
 	director.name = "GameDirector"
 	director.set_script(load("res://scripts/game_director.gd"))
 	add_child(director)
-	director.call("setup", get_node("WorldEnvironment").environment, get_node("Sun"), player)
+	director.call("setup", (get_node("WorldEnvironment") as WorldEnvironment).environment, get_node("Sun") as DirectionalLight3D, player)
 	var hud := CanvasLayer.new()
 	hud.name = "MobileHUD"
 	hud.set_script(load("res://scripts/mobile_hud.gd"))
