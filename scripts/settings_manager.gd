@@ -13,6 +13,7 @@ var units := "kmh"
 
 func _ready() -> void:
     load_settings()
+    apply_audio()
 
 func apply_quality(root: Node) -> void:
     var viewport := root.get_viewport()
@@ -26,6 +27,32 @@ func apply_quality(root: Node) -> void:
         _:
             viewport.msaa_3d = Viewport.MSAA_DISABLED
             viewport.scaling_3d_scale = 0.9
+
+func apply_audio() -> void:
+	var master_bus := AudioServer.get_bus_index("Master")
+	if master_bus >= 0:
+		AudioServer.set_bus_volume_db(master_bus, linear_to_db(maxf(master_volume, 0.001)))
+
+func cycle_units() -> void:
+	units = "mph" if units == "kmh" else "kmh"
+	save_settings()
+
+func toggle_fps() -> void:
+	show_fps = not show_fps
+	save_settings()
+
+func adjust_master_volume(step: float) -> void:
+	master_volume = clampf(master_volume + step, 0.0, 1.0)
+	apply_audio()
+	save_settings()
+
+func set_hud_scale(value: float) -> void:
+	hud_scale = clampf(value, 0.7, 1.4)
+	save_settings()
+
+func set_hud_opacity(value: float) -> void:
+	hud_opacity = clampf(value, 0.25, 1.0)
+	save_settings()
 
 func cycle_quality(root: Node) -> void:
     var presets := ["Performance", "Balanced", "High"]
