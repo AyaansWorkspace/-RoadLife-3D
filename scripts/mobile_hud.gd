@@ -31,7 +31,9 @@ func bind_systems(world: Node, garage_service: Node, settings_service: Node, aud
 func _process(_delta: float) -> void:
 	if not is_instance_valid(player): return
 	var distance := player.global_position.distance_to(_last_position)
-	if is_instance_valid(director): director.call("add_distance", distance)
+	# Ignore teleports/recovery jumps so they cannot grant distance rewards.
+	if distance < 25.0 and is_instance_valid(director):
+		director.call("add_distance", distance)
 	_last_position = player.global_position
 	status_label.text = "%s | %02d:%02d | CR %d" % [str(director.get("weather")), int(director.get("clock_hours")), int(fposmod(float(director.get("clock_hours")) * 60.0, 60.0)), int(director.get("credits"))]
 	if is_instance_valid(garage):

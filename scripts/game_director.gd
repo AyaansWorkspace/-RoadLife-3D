@@ -20,6 +20,7 @@ func setup(environment: Environment, sun: DirectionalLight3D, player: CharacterB
 	_sun = sun
 	_player = player
 	load_profile()
+	_apply_weather()
 
 func _process(delta: float) -> void:
 	clock_hours = fposmod(clock_hours + delta * time_scale, 24.0)
@@ -35,11 +36,15 @@ func _process(delta: float) -> void:
 func cycle_weather() -> void:
 	var options := ["Clear", "Rain", "Fog"]
 	weather = options[(options.find(weather) + 1) % options.size()]
-	if is_instance_valid(_environment):
-		_environment.ambient_light_energy = 0.52 if weather == "Rain" else (0.42 if weather == "Fog" else 0.7)
-		_environment.fog_enabled = weather == "Fog"
-		_environment.fog_density = 0.012 if weather == "Fog" else 0.0
+	_apply_weather()
 	weather_changed.emit(weather)
+
+func _apply_weather() -> void:
+	if not is_instance_valid(_environment):
+		return
+	_environment.ambient_light_energy = 0.52 if weather == "Rain" else (0.42 if weather == "Fog" else 0.7)
+	_environment.fog_enabled = weather == "Fog"
+	_environment.fog_density = 0.012 if weather == "Fog" else 0.0
 
 func _check_district() -> void:
 	var z := _player.global_position.z
@@ -81,6 +86,9 @@ func save_profile() -> void:
 	cfg.set_value("settings", "weather", weather)
 	cfg.set_value("settings", "quality", quality_preset)
 	cfg.save("user://roadlife_profile.cfg")
+
+func _exit_tree() -> void:
+	save_profile()
 
 func load_profile() -> void:
 	var cfg := ConfigFile.new()
