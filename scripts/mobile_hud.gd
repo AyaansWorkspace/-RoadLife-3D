@@ -41,8 +41,17 @@ func _process(_delta: float) -> void:
 	status_label.text = "%s | %02d:%02d | CR %d" % [str(director.get("weather")), int(director.get("clock_hours")), int(fposmod(float(director.get("clock_hours")) * 60.0, 60.0)), int(director.get("credits"))]
 	if is_instance_valid(settings):
 		player.set("speed_unit", str(settings.get("units")))
+		var current_spec: RoadLifeVehicleSpec = player.get("vehicle_spec")
+		if current_spec != null:
+			player.set("steering_rate", current_spec.steering_response * float(settings.get("steering_sensitivity")))
+		var hud_scale := float(settings.get("hud_scale"))
+		for child in get_children():
+			if child is Control:
+				child.scale = Vector2(hud_scale, hud_scale)
 		if is_instance_valid(_hud_panel):
-			_hud_panel.color.a = float(settings.get("hud_opacity"))
+			var panel_color := _hud_panel.color
+			panel_color.a = float(settings.get("hud_opacity"))
+			_hud_panel.color = panel_color
 		if is_instance_valid(fps_label):
 			fps_label.visible = bool(settings.get("show_fps"))
 			fps_label.text = "FPS %d" % Engine.get_frames_per_second()
