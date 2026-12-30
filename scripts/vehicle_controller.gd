@@ -25,6 +25,12 @@ var headlights_on := false
 var camera_mode := 0
 var engine_on := true
 var speed_unit := "kmh"
+var manual_shift_mode := false
+var traction_control_enabled := true
+var abs_enabled := true
+var launch_control_enabled := false
+var final_drive_ratio := 3.35
+var gear_ratios := [3.15, 2.18, 1.62, 1.28, 1.02, 0.82]
 var indicator_mode := 0
 var _photo_mode := false
 var _camera: Camera3D
@@ -110,11 +116,18 @@ func _read_controls(delta: float) -> void:
 	var damage_factor := 1.0 - clampf(damage * 0.25, 0.0, 0.25)
 	var speed_ratio := clampf(absf(forward_speed) / maxf(max_speed, 0.1), 0.0, 1.0)
 	var torque_factor := 1.18 - 0.42 * speed_ratio
+	var gear_factor := 1.0
+	if vehicle_spec != null and vehicle_spec.transmission != "Single Speed":
+		gear_factor = float(gear_ratios[clampi(gear - 1, 0, gear_ratios.size() - 1)]) / float(gear_ratios[0])
+	if traction_control_enabled:
+		var lateral_slip := absf(velocity.dot(global_transform.basis.x))
+		if lateral_slip > 2.2:
+			throttle *= clampf(1.0 - (lateral_slip - 2.2) * 0.12, 0.42, 1.0)
 	var mass_factor := 1.0
 	if vehicle_spec != null:
 		mass_factor = clampf(1420.0 / maxf(vehicle_spec.mass_kg, 500.0), 0.72, 1.3)
 	if throttle > 0.0 and fuel > 0.0:
-		forward_speed = move_toward(forward_speed, max_speed * damage_factor, acceleration * torque_factor * mass_factor * throttle * delta)
+		forward_speed = move_toward(forward_speed, max_speed * damage_factor, acceleration * torque_factor * gear_factor * mass_factor * throttle * delta)
 	elif brake_input > 0.0:
 		if forward_speed > 0.35:
 			forward_speed = move_toward(forward_speed, 0.0, braking * brake_input * delta)
@@ -152,10 +165,39 @@ func _apply_motion(delta: float) -> void:
 
 func _update_powertrain(delta: float) -> void:
 	var speed_kmh := absf(forward_speed) * 3.6
-	gear = 1 if speed_kmh < 35.0 else (2 if speed_kmh < 70.0 else (3 if speed_kmh < 110.0 else (4 if speed_kmh < 160.0 else 5)))
-	rpm = clampf(850.0 + speed_kmh * 36.0 / float(gear), 850.0, 7200.0)
+	var single_speed := vehicle_spec != null and vehicle_spec.transmission == "Single Speed"
+	if not single_speed and not manual_shift_mode:
+		if rpm > 6900.0 and gear < gear_ratios.size():
+			gear += 1
+		elif rpm < 2500.0 and gear > 1:
+			gear -= 1
+	var wheel_radius := vehicle_spec.wheel_radius_m if vehicle_spec != null else 0.36
+	var ratio := 1.0 if single_speed else float(gear_ratios[clampi(gear - 1, 0, gear_ratios.size() - 1)])
+	var wheel_revolutions := speed_kmh / 3.6 / maxf(TAU * wheel_radius, 0.1)
+	var calculated_rpm := wheel_revolutions * ratio * final_drive_ratio * 60.0
+	rpm = clampf(maxf(850.0, calculated_rpm), 850.0, 8200.0) if engine_on else 0.0
 	if forward_speed > 0.0 and fuel > 0.0 and engine_on:
-		fuel = maxf(0.0, fuel - delta * (0.00035 + Input.get_action_strength("accelerate") * 0.0012))
+		var load := Input.get_action_strength("accelerate")
+		fuel = maxf(0.0, fuel - delta * (0.00028 + load * (0.00075 + rpm / 9000000.0)))
+	if launch_control_enabled and absf(forward_speed) < 2.0 and Input.is_action_pressed("accelerate"):
+		forward_speed = minf(forward_speed, 4.5)
+
+func shift_up() -> void:
+	if manual_shift_mode and gear < gear_ratios.size():
+		gear += 1
+
+func shift_down() -> void:
+	if manual_shift_mode and gear > 1:
+		gear -= 1
+
+func toggle_traction_control() -> void:
+	traction_control_enabled = not traction_control_enabled
+
+func toggle_abs() -> void:
+	abs_enabled = not abs_enabled
+
+func toggle_launch_control() -> void:
+	launch_control_enabled = not launch_control_enabled
 
 func _update_wheel_visuals(delta: float) -> void:
 	var spin := forward_speed * delta / 0.38
@@ -198,6 +240,8 @@ func apply_vehicle_spec(spec: RoadLifeVehicleSpec) -> void:
 	if spec == null:
 		return
 	vehicle_spec = spec
+	manual_shift_mode = spec.transmission == "Manual" or spec.transmission == "Sequential"
+	gear = 1
 	acceleration = spec.acceleration_mps2
 	braking = spec.braking_mps2
 	max_speed = spec.max_speed_kmh / 3.6
