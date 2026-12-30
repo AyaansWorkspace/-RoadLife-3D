@@ -50,8 +50,8 @@ static func find_by_id(vehicle_id: String) -> Dictionary:
 	return {}
 
 static func can_be_purchased(vehicle_id: String) -> bool:
-	var vehicle := find_by_id(vehicle_id)
-	return not vehicle.is_empty() and not bool(vehicle.get("one_of_one", false))
+	# This registry contains only exclusive vehicles; all use their dedicated acquisition path.
+	return false
 
 static func can_be_auctioned(vehicle_id: String) -> bool:
 	var vehicle := find_by_id(vehicle_id)
