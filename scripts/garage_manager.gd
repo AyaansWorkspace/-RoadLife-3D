@@ -11,7 +11,7 @@ var director: Node
 func setup(vehicle: CharacterBody3D, game_director: Node) -> void:
 	player = vehicle
 	director = game_director
-	vehicle_specs = RoadLifeVehicleRoster.build()
+	vehicle_specs = RoadLifeVehicleCollection.build_all()
 	owned.resize(vehicle_specs.size())
 	owned.fill(false)
 	owned[0] = true
@@ -36,8 +36,8 @@ func next_vehicle() -> void:
 			return
 
 func purchase_next_vehicle() -> bool:
-	for i in range(vehicle_specs.size()):
-		if not owned[i]:
+	for i in range(mini(RoadLifeVehicleCollection.showroom_count(), vehicle_specs.size())):
+		if not owned[i] and vehicle_specs[i].showroom_eligible:
 			var price := 1800 + i * 1200
 			if int(director.get("credits")) < price:
 				return false
@@ -47,6 +47,26 @@ func purchase_next_vehicle() -> bool:
 			_apply_selected()
 			return true
 	return false
+
+
+func acquire_special_vehicle(registry_id: String) -> bool:
+	for i in range(vehicle_specs.size()):
+		if vehicle_specs[i].registry_id == registry_id and not owned[i]:
+			owned[i] = true
+			selected_index = i
+			_apply_selected()
+			return true
+	return false
+
+func get_collection_count() -> int:
+	return vehicle_specs.size()
+
+func get_locked_special_count() -> int:
+	var count := 0
+	for i in range(vehicle_specs.size()):
+		if not vehicle_specs[i].showroom_eligible and not owned[i]:
+			count += 1
+	return count
 
 func get_selected_name() -> String:
 	return vehicle_specs[selected_index].display_name if not vehicle_specs.is_empty() else "Unknown vehicle"
