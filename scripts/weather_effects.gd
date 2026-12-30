@@ -23,7 +23,7 @@ func _process(_delta: float) -> void:
 func _build_particles() -> void:
 	rain = GPUParticles3D.new()
 	rain.name = "LocalRain"
-	rain.amount = 420
+	rain.amount = 260
 	rain.lifetime = 1.25
 	rain.explosiveness = 0.0
 	rain.emitting = false
@@ -47,7 +47,7 @@ func _build_particles() -> void:
 	add_child(rain)
 	petals = GPUParticles3D.new()
 	petals.name = "SakuraPetals"
-	petals.amount = 100
+	petals.amount = 55
 	petals.lifetime = 5.5
 	petals.emitting = false
 	var petal_process := ParticleProcessMaterial.new()
