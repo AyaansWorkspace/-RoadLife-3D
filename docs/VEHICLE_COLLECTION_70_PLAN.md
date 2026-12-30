@@ -2,7 +2,7 @@
 
 Status snapshot for branch `roadlife-vortex-bespoke-model`.
 
-## Exact collection arithmetic
+## Exact collection arithmetic (integrated catalogue foundation)
 
 | Collection segment | Count | Current source |
 |---|---:|---|
@@ -15,13 +15,18 @@ Status snapshot for branch `roadlife-vortex-bespoke-model`.
 | **Total vehicles** | **69** | 50 showroom + 19 special |
 | 100% completion reward | 1 reward bundle, **not a vehicle** | The Eternal Automotive Legend |
 
-The 100% completion reward must never be counted as a 70th vehicle. The final collection target is 69 individually obtainable vehicles plus the non-vehicle completion reward. This preserves the approved acquisition split of 50 showroom, 4 hidden, 4 auction, 5 manufacturer/special legends and 6 One-of-One.
+The final collection is exactly 70 vehicles: 50 showroom, 4 hidden-location, 4 auction, 5 manufacturer/special challenge, 6 One-of-One, and one final completion-reward vehicle. The completion reward is the Eternal Crown X, unlocked by completing The Eternal Automotive Legend requirements. The separate title/cosmetic reward bundle remains non-vehicle content.
 
 ## Existing showroom roster (30)
 Kitsune GT; Komori Sport; Akari Rally; Harbor Touring; Tsukiyo Hyper; Mizuki Compact; Sora City; Kumo Hatch; Rei Sedan; Aoi Executive; Kaito Muscle; Raiden Coupe; Yoru Grand Tourer; Shiden EV; Hikari EV; Tsubaki Classic; Sakura Roadster; Kaze Track; Hayate Supercar; Onyx Offroad; Mori SUV; Tora Performance SUV; Nami Wagon; Fuji Rallycross; Ginga Prototype; Akuma Drift; Kitsune R Classic; Seiran Luxury; Kuro Sport Compact; Astra GT.
 
 ## New showroom expansion (20)
 Akitsuki Type-R; Shogun RZ; Kaminari GT-RS; Mugen Streetline; Takara Drift Spec; Kitsune Rally X; Raiko GT3; Hayabusa LM; Kurogane V12; Aozora Hyper GT; Raiden E-Force; Kumo E-X; Tetsu 4x4; Kuma Trail XL; Mizuchi 6x6; Sazanami Estate; Tsuru Heritage; Hoshino Grand Luxe; Suiren Spider; Kokoro Track S.
+
+## Integration completed in this pass
+- `scripts/vehicle_collection.gd` merges the 30-car base roster, 20-car expansion, and 20 special/reward entries into one 70-car catalogue.
+- `scripts/garage_manager.gd` now loads the full catalogue and restricts generic purchases to the first 50 showroom entries; exclusive vehicles require dedicated acquisition calls.
+- `tests/vehicle_collection_smoke_test.gd` checks counts, unique registry IDs, and sequential design IDs. It still needs to be run in Godot 4.8.
 
 ## Visual quality work in this pass
 - The shared visual factory receives a detail pass for hood character lines, vents, grille slats, rear valance, roof/deck accents, brake discs, calipers and wheel spokes.
@@ -33,7 +38,8 @@ Akitsuki Type-R; Shogun RZ; Kaminari GT-RS; Mugen Streetline; Takara Drift Spec;
 - Limited auctions: 4
 - Manufacturer/special challenge legends: 5
 - One-of-One: 6
-- Total special vehicles: 19
+- Final completion reward vehicle: 1
+- Total special and completion vehicles: 20
 
 ## One-of-One restrictions
 One-of-One vehicles are never purchasable, auctionable, upgradeable, or randomly awarded. Each has a dedicated mastery acquisition path.
