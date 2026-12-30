@@ -51,6 +51,7 @@ func _build_vehicle() -> CharacterBody3D:
 	car.name = "PlayerVehicle"
 	car.position = Vector3(0, 1, 18)
 	car.set_script(load("res://scripts/vehicle_controller.gd"))
+	car.set("vehicle_spec", load("res://data/vehicles/kitsune_gt.tres"))
 	add_child(car)
 	_add_car_mesh(car)
 	var collision := CollisionShape3D.new()
@@ -103,9 +104,12 @@ func _add_car_mesh(car: Node3D) -> void:
 	glass.roughness = 0.18
 	cabin.material_override = glass
 	car.add_child(cabin)
+	var wheel_index := 0
 	for x in [-0.94, 0.94]:
 		for z in [-1.35, 1.35]:
 			var wheel := MeshInstance3D.new()
+			wheel.name = ["WheelRL", "WheelFL", "WheelRR", "WheelFR"][wheel_index]
+			wheel_index += 1
 			var wheel_mesh := CylinderMesh.new()
 			wheel_mesh.top_radius = 0.38
 			wheel_mesh.bottom_radius = 0.38

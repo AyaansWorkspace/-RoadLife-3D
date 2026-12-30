@@ -1,16 +1,20 @@
 extends CharacterBody3D
-@export_group("Powertrain")
-@export var acceleration := 16.0
-@export var braking := 30.0
-@export var max_speed := 48.0
+
+@export_group("Vehicle data")
+@export var vehicle_spec: RoadLifeVehicleSpec
+@export_group("Fallback tuning")
+@export var acceleration := 8.5
+@export var braking := 12.0
+@export var max_speed := 66.67
 @export var reverse_speed := 9.0
-@export var engine_drag := 2.4
+@export var engine_drag := 2.0
 @export var fuel_capacity := 60.0
 @export_group("Handling")
-@export var steering_rate := 1.45
-@export var grip := 8.5
-@export var handbrake_grip := 2.2
+@export var steering_rate := 1.25
+@export var grip := 10.0
+@export var handbrake_grip := 2.4
 @export var gravity_strength := 22.0
+
 var forward_speed := 0.0
 var steering_input := 0.0
 var fuel := 60.0
@@ -21,16 +25,27 @@ var headlights_on := false
 var camera_mode := 0
 var _camera: Camera3D
 var _headlights: Array[SpotLight3D] = []
+var _wheels: Array[MeshInstance3D] = []
 var _speed_label: Label
 var _gear_label: Label
 var _rpm_label: Label
 var _fuel_label: Label
 
 func _ready() -> void:
-	fuel = fuel_capacity
+	if vehicle_spec != null:
+		acceleration = vehicle_spec.acceleration_mps2
+		braking = vehicle_spec.braking_mps2
+		max_speed = vehicle_spec.max_speed_kmh / 3.6
+		steering_rate = vehicle_spec.steering_response
+		grip = vehicle_spec.lateral_grip
+		handbrake_grip = vehicle_spec.handbrake_grip
+		fuel_capacity = vehicle_spec.fuel_capacity_l
+	fuel = clampf(fuel, 0.0, fuel_capacity)
 	_camera = get_node_or_null("CameraPivot/ChaseCamera") as Camera3D
 	for node in find_children("Headlight*", "SpotLight3D", true, false):
 		_headlights.append(node as SpotLight3D)
+	for node in find_children("Wheel*", "MeshInstance3D", true, false):
+		_wheels.append(node as MeshInstance3D)
 
 func bind_hud(speed: Label, gear_text: Label, rpm_text: Label, fuel_text: Label) -> void:
 	_speed_label = speed
@@ -42,16 +57,20 @@ func _physics_process(delta: float) -> void:
 	_read_controls(delta)
 	_apply_motion(delta)
 	_update_powertrain(delta)
+	_update_wheel_visuals(delta)
 	_update_hud()
-	if Input.is_action_just_pressed("toggle_camera"): toggle_camera()
-	if Input.is_action_just_pressed("toggle_lights"): toggle_lights()
-	if Input.is_action_just_pressed("recover_vehicle"): recover_vehicle()
+	if Input.is_action_just_pressed("toggle_camera"):
+		toggle_camera()
+	if Input.is_action_just_pressed("toggle_lights"):
+		toggle_lights()
+	if Input.is_action_just_pressed("recover_vehicle"):
+		recover_vehicle()
 
 func _read_controls(delta: float) -> void:
 	var throttle := Input.get_action_strength("accelerate")
 	var brake_input := Input.get_action_strength("brake")
 	steering_input = Input.get_axis("steer_left", "steer_right")
-	var damage_factor := 1.0 - clampf(damage * 0.35, 0.0, 0.35)
+	var damage_factor := 1.0 - clampf(damage * 0.25, 0.0, 0.25)
 	if throttle > 0.0 and fuel > 0.0:
 		forward_speed = move_toward(forward_speed, max_speed * damage_factor, acceleration * throttle * delta)
 	elif brake_input > 0.0:
@@ -61,47 +80,70 @@ func _read_controls(delta: float) -> void:
 			forward_speed = move_toward(forward_speed, -reverse_speed, acceleration * brake_input * delta)
 	else:
 		forward_speed = move_toward(forward_speed, 0.0, engine_drag * delta)
-	if Input.is_action_pressed("handbrake"):
-		forward_speed = move_toward(forward_speed, 0.0, 1.1 * delta)
 
 func _apply_motion(delta: float) -> void:
-	var speed_factor := clampf(absf(forward_speed) / 10.0, 0.0, 1.0)
-	var direction_sign := signf(forward_speed) if absf(forward_speed) > 0.15 else 1.0
+	var speed_factor := clampf(absf(forward_speed) / 12.0, 0.0, 1.0)
+	var direction_sign := -1.0 if forward_speed < -0.15 else 1.0
 	var handbrake_active := Input.is_action_pressed("handbrake")
-	var steering_scale := lerpf(1.0, 0.72, speed_factor)
+	var steering_scale := lerpf(1.0, 0.62, speed_factor)
 	rotate_y(-steering_input * steering_rate * steering_scale * speed_factor * delta * direction_sign)
-	var target_velocity := -global_transform.basis.z * forward_speed
+	var forward := -global_transform.basis.z
+	var right := global_transform.basis.x
+	var lateral_speed := velocity.dot(right)
 	var active_grip := handbrake_grip if handbrake_active else grip
-	velocity.x = move_toward(velocity.x, target_velocity.x, active_grip * delta)
-	velocity.z = move_toward(velocity.z, target_velocity.z, active_grip * delta)
-	velocity.y -= gravity_strength * delta
+	lateral_speed = move_toward(lateral_speed, 0.0, active_grip * delta)
+	velocity.x = forward.x * forward_speed + right.x * lateral_speed
+	velocity.z = forward.z * forward_speed + right.z * lateral_speed
+	if not is_on_floor():
+		velocity.y -= gravity_strength * delta
+	else:
+		velocity.y = -0.5
+	var impact_speed_before := Vector2(velocity.x, velocity.z).length()
 	move_and_slide()
-	if get_slide_collision_count() > 0 and absf(forward_speed) > 8.0:
-		damage = clampf(damage + 0.002, 0.0, 1.0)
+	if get_slide_collision_count() > 0:
+		var impact_speed_after := Vector2(velocity.x, velocity.z).length()
+		var lost_speed := maxf(0.0, impact_speed_before - impact_speed_after)
+		if impact_speed_before > 8.0 and lost_speed > 2.5:
+			damage = clampf(damage + minf(lost_speed * 0.0015, 0.08), 0.0, 1.0)
 
 func _update_powertrain(delta: float) -> void:
 	var speed_kmh := absf(forward_speed) * 3.6
-	gear = 1 if speed_kmh < 22.0 else (2 if speed_kmh < 48.0 else (3 if speed_kmh < 82.0 else (4 if speed_kmh < 125.0 else 5)))
-	rpm = clampf(850.0 + speed_kmh * 52.0 / float(gear), 850.0, 7200.0)
+	gear = 1 if speed_kmh < 35.0 else (2 if speed_kmh < 70.0 else (3 if speed_kmh < 110.0 else (4 if speed_kmh < 160.0 else 5)))
+	rpm = clampf(850.0 + speed_kmh * 36.0 / float(gear), 850.0, 7200.0)
 	if forward_speed > 0.0 and fuel > 0.0:
-		fuel = maxf(0.0, fuel - delta * (0.0007 + Input.get_action_strength("accelerate") * 0.0018))
+		fuel = maxf(0.0, fuel - delta * (0.00035 + Input.get_action_strength("accelerate") * 0.0012))
+
+func _update_wheel_visuals(delta: float) -> void:
+	var spin := forward_speed * delta / 0.38
+	for wheel in _wheels:
+		if not is_instance_valid(wheel):
+			continue
+		wheel.rotate_object_local(Vector3.RIGHT, spin)
+		if wheel.name == "WheelFL" or wheel.name == "WheelFR":
+			wheel.rotation.y = steering_input * 0.32
 
 func _update_hud() -> void:
-	if is_instance_valid(_speed_label): _speed_label.text = "%03d km/h" % int(absf(forward_speed) * 3.6)
-	if is_instance_valid(_gear_label): _gear_label.text = "R" if forward_speed < -0.2 else str(gear)
-	if is_instance_valid(_rpm_label): _rpm_label.text = "%.0f RPM" % rpm
-	if is_instance_valid(_fuel_label): _fuel_label.text = "FUEL %02d%%" % int((fuel / maxf(fuel_capacity, 0.1)) * 100.0)
+	if is_instance_valid(_speed_label):
+		_speed_label.text = "%03d km/h" % int(absf(forward_speed) * 3.6)
+	if is_instance_valid(_gear_label):
+		_gear_label.text = "R" if forward_speed < -0.2 else str(gear)
+	if is_instance_valid(_rpm_label):
+		_rpm_label.text = "%.0f RPM" % rpm
+	if is_instance_valid(_fuel_label):
+		_fuel_label.text = "FUEL %02d%%" % int((fuel / maxf(fuel_capacity, 0.1)) * 100.0)
 
 func toggle_camera() -> void:
-	if not is_instance_valid(_camera): return
+	if not is_instance_valid(_camera):
+		return
 	camera_mode = (camera_mode + 1) % 3
-	_camera.position = [Vector3(0, 1.1, 0), Vector3(0, 1.55, 2), Vector3(0, 2.4, 7.2)][camera_mode]
+	_camera.position = [Vector3(0, 1.15, 0.15), Vector3(0, 1.55, 2.0), Vector3(0, 2.4, 7.2)][camera_mode]
 	_camera.rotation_degrees.x = [-1.0, -2.0, -12.0][camera_mode]
 
 func toggle_lights() -> void:
 	headlights_on = not headlights_on
 	for light in _headlights:
-		if is_instance_valid(light): light.visible = headlights_on
+		if is_instance_valid(light):
+			light.visible = headlights_on
 
 func recover_vehicle() -> void:
 	global_position = Vector3(0, 1.2, 18)
@@ -110,5 +152,22 @@ func recover_vehicle() -> void:
 	forward_speed = 0.0
 	damage = 0.0
 
-func repair() -> void: damage = 0.0
-func refuel() -> void: fuel = fuel_capacity
+func repair() -> void:
+	damage = 0.0
+
+func refuel() -> void:
+	fuel = fuel_capacity
+
+func get_vehicle_stats() -> Dictionary:
+	if vehicle_spec == null:
+		return {"name": "Unnamed vehicle", "horsepower": 0.0, "torque_nm": 0.0, "mass_kg": 0.0, "max_speed_kmh": max_speed * 3.6}
+	return {
+		"name": vehicle_spec.display_name,
+		"class": vehicle_spec.vehicle_class,
+		"horsepower": vehicle_spec.horsepower,
+		"torque_nm": vehicle_spec.torque_nm,
+		"mass_kg": vehicle_spec.mass_kg,
+		"max_speed_kmh": vehicle_spec.max_speed_kmh,
+		"drivetrain": vehicle_spec.drivetrain,
+		"transmission": vehicle_spec.transmission
+	}

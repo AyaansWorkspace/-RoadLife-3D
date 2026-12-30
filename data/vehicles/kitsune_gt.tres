@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RoadLifeVehicleSpec" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicle_spec.gd" id="1_spec"]
+
+[resource]
+script = ExtResource("1_spec")
+display_name = "Kitsune GT"
+vehicle_class = "Sport"
+horsepower = 280.0
+torque_nm = 360.0
+mass_kg = 1420.0
+max_speed_kmh = 240.0
+acceleration_mps2 = 8.5
+braking_mps2 = 12.0
+steering_response = 1.25
+lateral_grip = 10.0
+handbrake_grip = 2.4
+fuel_capacity_l = 60.0
+drivetrain = "RWD"
+transmission = "Automatic"
