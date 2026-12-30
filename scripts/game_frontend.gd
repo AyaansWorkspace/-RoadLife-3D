@@ -34,6 +34,8 @@ func setup(vehicle: Node, game_director: Node, garage_manager: Node, settings_ma
 	get_tree().paused = true
 	if progression.has_signal("notification_requested"):
 		progression.notification_requested.connect(_show_notice)
+	if acquisition.has_signal("acquisition_notice"):
+		acquisition.acquisition_notice.connect(_show_notice)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
