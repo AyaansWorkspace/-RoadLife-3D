@@ -48,17 +48,44 @@ static func _special_to_spec(row: Dictionary, design_id: int) -> RoadLifeVehicle
 	var drive := "AWD"
 	var trans := "Dual Clutch"
 	if cls.contains("off-road") or cls.contains("6x6"):
-		hp = 560.0; torque = 900.0; mass = 2860.0; top = 205.0
-		length = 5.35; width = 2.08; height = 1.92; wheelbase = 3.45; track = 1.82; radius = 0.49
-		drive = "AWD"; trans = "Automatic"
+		hp = 560.0
+		torque = 900.0
+		mass = 2860.0
+		top = 205.0
+		length = 5.35
+		width = 2.08
+		height = 1.92
+		wheelbase = 3.45
+		track = 1.82
+		radius = 0.49
+		drive = "AWD"
+		trans = "Automatic"
 	elif cls.contains("roadster"):
-		hp = 600.0; torque = 720.0; mass = 1780.0; top = 320.0
-		length = 5.05; width = 2.02; height = 1.22; wheelbase = 3.05; track = 1.76; radius = 0.38
-		drive = "RWD"; trans = "Dual Clutch"
+		hp = 600.0
+		torque = 720.0
+		mass = 1780.0
+		top = 320.0
+		length = 5.05
+		width = 2.02
+		height = 1.22
+		wheelbase = 3.05
+		track = 1.76
+		radius = 0.38
+		drive = "RWD"
+		trans = "Dual Clutch"
 	elif cls.contains("classic"):
-		hp = 420.0; torque = 480.0; mass = 1240.0; top = 295.0
-		length = 4.38; width = 1.86; height = 1.25; wheelbase = 2.55; track = 1.62; radius = 0.35
-		drive = "RWD"; trans = "Manual"
+		hp = 420.0
+		torque = 480.0
+		mass = 1240.0
+		top = 295.0
+		length = 4.38
+		width = 1.86
+		height = 1.25
+		wheelbase = 2.55
+		track = 1.62
+		radius = 0.35
+		drive = "RWD"
+		trans = "Manual"
 	spec.horsepower = hp
 	spec.torque_nm = torque
 	spec.mass_kg = mass
