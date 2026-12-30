@@ -130,7 +130,8 @@ func _read_controls(delta: float) -> void:
 		forward_speed = move_toward(forward_speed, max_speed * damage_factor, acceleration * torque_factor * gear_factor * mass_factor * throttle * delta)
 	elif brake_input > 0.0:
 		if forward_speed > 0.35:
-			forward_speed = move_toward(forward_speed, 0.0, braking * brake_input * delta)
+			var abs_factor := 0.88 if abs_enabled and absf(velocity.dot(global_transform.basis.x)) > 3.5 else 1.0
+			forward_speed = move_toward(forward_speed, 0.0, braking * brake_input * abs_factor * delta)
 		else:
 			forward_speed = move_toward(forward_speed, -reverse_speed, acceleration * brake_input * delta)
 	else:
@@ -180,7 +181,7 @@ func _update_powertrain(delta: float) -> void:
 		var load := Input.get_action_strength("accelerate")
 		fuel = maxf(0.0, fuel - delta * (0.00028 + load * (0.00075 + rpm / 9000000.0)))
 	if launch_control_enabled and absf(forward_speed) < 2.0 and Input.is_action_pressed("accelerate"):
-		forward_speed = minf(forward_speed, 4.5)
+		rpm = 4200.0
 
 func shift_up() -> void:
 	if manual_shift_mode and gear < gear_ratios.size():
