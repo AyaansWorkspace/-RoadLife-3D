@@ -139,7 +139,8 @@ func _build_regional_landmark(chunk: Node3D, key: Vector2i) -> void:
 		_add_box(chunk, "IndustrialServiceYard", Vector3(28, 0.08, 24), Vector3(-24, -0.02, 18), Color(0.12, 0.13, 0.14), false)
 		_add_box(chunk, "WarehouseLoadingDock", Vector3(12, 1.4, 1.0), Vector3(24, 0.7, -18), Color(0.39, 0.42, 0.43), false)
 
-func _region_ground_color(key: Vector2i) -> Color:	if key.y < -2:
+func _region_ground_color(key: Vector2i) -> Color:
+	if key.y < -2:
 		return Color(0.16, 0.25, 0.19)
 	if key.x > 1:
 		return Color(0.25, 0.27, 0.25)
