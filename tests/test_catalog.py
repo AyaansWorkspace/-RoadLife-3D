@@ -89,3 +89,55 @@ def test_validation_workflow_runs_python_and_godot():
     assert "python -m pytest -q" in workflow
     assert "godot --headless --path . --editor --quit" in workflow
     assert "godot --headless --path . --script res://tests/smoke_test.gd" in workflow
+
+
+def test_gdscript_brackets_are_balanced():
+    pairs = {")": "(", "]": "[", "}": "{"}
+    for path in (ROOT / "scripts").glob("*.gd"):
+        source = path.read_text()
+        stack = []
+        quote = None
+        escaped = False
+        in_comment = False
+        for line_number, char in enumerate(source):
+            if in_comment:
+                if char == "\n":
+                    in_comment = False
+                continue
+            if quote:
+                if escaped:
+                    escaped = False
+                elif char == "\\":
+                    escaped = True
+                elif char == quote:
+                    quote = None
+                continue
+            if char == "#":
+                in_comment = True
+            elif char in ('"', "'"):
+                quote = char
+            elif char in "([{":
+                stack.append(char)
+            elif char in ")]}":
+                assert stack and stack[-1] == pairs[char], f"Unbalanced delimiter in {path}"
+                stack.pop()
+        assert not stack, f"Unclosed delimiter in {path}"
+
+
+def test_cockpit_is_the_default_camera_and_models_have_variants():
+    bootstrap = (ROOT / "scripts/world_bootstrap.gd").read_text()
+    controller = (ROOT / "scripts/vehicle_controller.gd").read_text()
+    factory = (ROOT / "scripts/vehicle_visual_factory.gd").read_text()
+    assert "pivot.position = Vector3.ZERO" in bootstrap
+    assert "camera.position = Vector3(0, 1.05, 0)" in bootstrap
+    assert "var camera_mode := 0" in controller
+    for feature in ["RallyRoofScoop", "RearWingBlade", "FrontCanard", "IndicatorFront", "BodyShell", "GlazedCabin"]:
+        assert feature in factory
+
+
+def test_world_streaming_uses_mobile_safe_radius():
+    world = (ROOT / "scripts/world_systems.gd").read_text()
+    assert "@export_range(1, 4) var load_radius := 1" in world
+    assert "if center == _last_chunk_center:" in world
+    assert "StreetLightPole" in world
+    assert "BuildingWindow" in world

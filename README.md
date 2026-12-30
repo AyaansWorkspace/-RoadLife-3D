@@ -15,7 +15,7 @@ RoadLife 3D is an Android-first, offline open-world driving simulator built with
 
 ## Visual quality and physics honesty
 
-The procedural vehicle mesh is a substantial silhouette/detail improvement over the previous primitive boxes, but it is not photogrammetry or a hand-authored production asset. Realistic car appearance still needs artist-authored vehicle meshes, UV maps, normal/roughness/metallic textures, manufacturer-specific interiors, proper wheel-arch topology and visual review from rendered screenshots.
+The procedural vehicle mesh is a substantial silhouette/detail improvement over the previous primitive boxes, but it is not photogrammetry or a hand-authored production asset. Different classes have some body-detail variation, but the current fleet does not yet have five fully unique, manufacturer-quality mesh designs. Realistic car appearance still needs artist-authored vehicle meshes, UV maps, normal/roughness/metallic textures, manufacturer-specific interiors, proper wheel-arch topology and visual review from rendered screenshots.
 
 The current vehicle still uses a `CharacterBody3D` movement approximation. It is not a validated tyre-force/suspension solver and does not yet simulate full weight transfer, suspension travel, differential torque, individual wheel contact patches, true automatic/manual gearboxes or vehicle-specific drivetrain forces. The new torque/mass response is an approximation, not measured engineering data.
 

@@ -3,7 +3,7 @@ extends Node3D
 ## Lightweight procedural systems intended for later art and gameplay replacement.
 
 @export var chunk_size := 120.0
-@export_range(1, 4) var load_radius := 2
+@export_range(1, 4) var load_radius := 1
 @export var traffic_count := 7
 @export var traffic_min_speed := 12.0
 @export var traffic_max_speed := 25.0
@@ -27,6 +27,7 @@ var _photo_mode := false
 var _waypoint_label: Label
 var _district_label: Label
 var _last_district := ""
+var _last_chunk_center := Vector2i(2147483647, 2147483647)
 
 func setup(vehicle: CharacterBody3D, game_director: Node, hud: CanvasLayer) -> void:
 	player = vehicle
@@ -52,6 +53,9 @@ func _process(delta: float) -> void:
 
 func _update_chunks() -> void:
 	var center := Vector2i(roundi(player.global_position.x / chunk_size), roundi(player.global_position.z / chunk_size))
+	if center == _last_chunk_center:
+		return
+	_last_chunk_center = center
 	var needed: Dictionary = {}
 	for x in range(center.x - load_radius, center.x + load_radius + 1):
 		for z in range(center.y - load_radius, center.y + load_radius + 1):
@@ -110,7 +114,7 @@ func _region_ground_color(key: Vector2i) -> Color:
 func _build_region_props(chunk: Node3D, key: Vector2i) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(key)
-	var count := 7 if key.x == 0 else 13
+	var count := 5 if key.x == 0 else 8
 	for i in range(count):
 		var x := rng.randf_range(-52.0, 52.0)
 		var z := rng.randf_range(-52.0, 52.0)

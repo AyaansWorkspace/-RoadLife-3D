@@ -12,6 +12,27 @@ func _ready() -> void:
 	hud.set_script(load("res://scripts/mobile_hud.gd"))
 	add_child(hud)
 	hud.call("setup", player, director)
+	var world_systems := Node3D.new()
+	world_systems.name = "WorldSystems"
+	world_systems.set_script(load("res://scripts/world_systems.gd"))
+	add_child(world_systems)
+	world_systems.call("setup", player, director, hud)
+	var garage := Node.new()
+	garage.name = "GarageManager"
+	garage.set_script(load("res://scripts/garage_manager.gd"))
+	add_child(garage)
+	garage.call("setup", player, director)
+	var settings := Node.new()
+	settings.name = "SettingsManager"
+	settings.set_script(load("res://scripts/settings_manager.gd"))
+	add_child(settings)
+	settings.call("apply_quality", get_tree().root)
+	var audio_manager := Node.new()
+	audio_manager.name = "AudioManager"
+	audio_manager.set_script(load("res://scripts/audio_manager.gd"))
+	add_child(audio_manager)
+	audio_manager.call("setup", self, player)
+	hud.call("bind_systems", world_systems, garage, settings, audio_manager)
 
 func _build_environment() -> void:
 	var world_environment := WorldEnvironment.new()
@@ -68,7 +89,7 @@ func _build_vehicle() -> CharacterBody3D:
 	car.add_child(collision)
 	var pivot := Node3D.new()
 	pivot.name = "CameraPivot"
-	pivot.position = Vector3(0, 2.2, 6.8)
+	pivot.position = Vector3.ZERO
 	car.add_child(pivot)
 	var camera := Camera3D.new()
 	camera.name = "ChaseCamera"
@@ -76,7 +97,7 @@ func _build_vehicle() -> CharacterBody3D:
 	camera.fov = 76.0
 	camera.near = 0.08
 	camera.far = 1600.0
-	camera.position = Vector3(0, 1, 0)
+	camera.position = Vector3(0, 1.05, 0)
 	camera.rotation_degrees.x = -12
 	pivot.add_child(camera)
 	for side in [-1.0, 1.0]:

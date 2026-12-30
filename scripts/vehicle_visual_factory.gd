@@ -47,15 +47,34 @@ static func build(car: Node3D, spec: RoadLifeVehicleSpec = null, paint_color: Co
 	_add_box(car, "FrontGrille", Vector3(0.74, 0.17, 0.035), Vector3(0, 0.49, -2.205), dark_trim)
 	_add_box(car, "RearPlate", Vector3(0.46, 0.16, 0.035), Vector3(0, 0.53, 2.145), alloy)
 
+	var vehicle_class := spec.vehicle_class.to_lower() if spec != null else "traffic"
 	var cabin_stations: Array[Dictionary] = [
 		{"z": -1.05, "w": 0.77, "lo": 0.77, "hi": 1.23},
 		{"z": -0.55, "w": 0.73, "lo": 0.80, "hi": 1.47},
 		{"z": 0.48, "w": 0.73, "lo": 0.80, "hi": 1.47},
 		{"z": 1.02, "w": 0.77, "lo": 0.77, "hi": 1.18}
 	]
+	if vehicle_class == "rally":
+		for station in cabin_stations:
+			station["hi"] = float(station["hi"]) + 0.08
+	elif vehicle_class == "hyper":
+		for station in cabin_stations:
+			station["hi"] = float(station["hi"]) - 0.08
+			station["w"] = float(station["w"]) * 0.96
 	_add_shell(car, "GlazedCabin", cabin_stations, glass)
 	_add_box(car, "RoofPanel", Vector3(1.30, 0.105, 1.0), Vector3(0, 1.45, -0.02), paint)
 	_add_box(car, "RoofRearSpoiler", Vector3(1.25, 0.08, 0.25), Vector3(0, 1.04, 1.83), paint)
+	if vehicle_class == "rally":
+		_add_box(car, "RallyRoofScoop", Vector3(0.42, 0.16, 0.62), Vector3(0, 1.58, 0.05), dark_trim)
+		for side in [-1.0, 1.0]:
+			_add_box(car, "RallyFenderFlare", Vector3(0.12, 0.22, 0.82), Vector3(side * 1.0, 0.49, -1.34), paint)
+	elif vehicle_class == "touring" or vehicle_class == "hyper":
+		_add_box(car, "RearWingBlade", Vector3(1.72, 0.085, 0.38), Vector3(0, 1.30, 1.86), paint)
+		for side in [-1.0, 1.0]:
+			_add_box(car, "RearWingSupport", Vector3(0.07, 0.34, 0.10), Vector3(side * 0.55, 1.13, 1.79), alloy)
+	if vehicle_class == "hyper":
+		for side in [-1.0, 1.0]:
+			_add_box(car, "FrontCanard", Vector3(0.38, 0.07, 0.26), Vector3(side * 0.78, 0.34, -1.96), dark_trim)
 	for side in [-1.0, 1.0]:
 		_add_box(car, "A_Pillar", Vector3(0.075, 0.65, 0.10), Vector3(side * 0.70, 1.12, -0.72), paint)
 		_add_box(car, "B_Pillar", Vector3(0.075, 0.62, 0.10), Vector3(side * 0.72, 1.12, 0.22), paint)
@@ -91,8 +110,9 @@ static func build(car: Node3D, spec: RoadLifeVehicleSpec = null, paint_color: Co
 			wheel.name = ["WheelRL", "WheelFL", "WheelRR", "WheelFR"][wheel_index]
 			wheel_index += 1
 			var tyre := CylinderMesh.new()
-			tyre.top_radius = 0.38
-			tyre.bottom_radius = 0.38
+			var tyre_radius := 0.41 if vehicle_class == "rally" else (0.36 if vehicle_class == "hyper" else 0.38)
+			tyre.top_radius = tyre_radius
+			tyre.bottom_radius = tyre_radius
 			tyre.height = 0.27
 			wheel.mesh = tyre
 			wheel.position = Vector3(x, 0.38, z)

@@ -10,6 +10,9 @@ The upgrade catalogue contains exactly 50 major systems and 200 minor upgrades. 
 
 - Replaced the player's box-only car appearance with a procedural multi-section body shell, glazed cabin, painted roof and pillars, bumpers, grille, lights, mirrors, handles, side skirts, cockpit trim, dashboard, seats, steering wheel and alloy wheel assemblies.
 - Reused the vehicle visual factory for ambient traffic vehicles.
+- Added vehicle-class styling differences for rally, touring and hyper configurations, and moved the default camera into the cockpit.
+- Added body roll/steering-wheel visual response, indicator blinking and mobile left/right indicator controls.
+- Reduced chunk load radius to a nine-chunk working set and skip chunk rebuild checks until the player crosses a chunk boundary.
 - Added flashing indicator lamp meshes and improved throttle response using a speed-dependent torque approximation and vehicle-mass scaling.
 - Reduced forward speed after significant collision velocity loss.
 - Added procedural asphalt and terrain shaders for fine surface variation.
@@ -37,7 +40,7 @@ The upgrade catalogue contains exactly 50 major systems and 200 minor upgrades. 
 
 ## Test evidence
 
-- Source-level checks are defined in `tests/test_catalog.py`.
+- Source-level checks are defined in `tests/test_catalog.py`, including catalogue integrity, resource-path existence, balanced GDScript delimiters, cockpit default and streaming budget checks.
 - Godot 4.8 import/parser and scene smoke tests are defined in `tests/smoke_test.gd` and `.github/workflows/validation.yml`.
 - Tests must run against the exact latest commit before they can be reported as passing.
 - No screenshot-based visual review or target-device benchmark has been performed by this source-only update.

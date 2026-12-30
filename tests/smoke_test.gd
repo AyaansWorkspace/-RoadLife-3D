@@ -12,9 +12,13 @@ func _run_smoke() -> void:
 	await process_frame
 	var failures := 0
 	if instance.get_node_or_null("PlayerVehicle") == null: failures += 1
+	var camera := instance.get_node_or_null("PlayerVehicle/CameraPivot/ChaseCamera") as Camera3D
+	if camera == null or not camera.current: failures += 1
 	if instance.get_node_or_null("GameDirector") == null: failures += 1
 	if instance.get_node_or_null("MobileHUD") == null: failures += 1
-	if instance.get_node_or_null("WorldSystems") == null: failures += 1
+	var world := instance.get_node_or_null("WorldSystems")
+	if world == null: failures += 1
+	elif world.get_child_count() < 10: failures += 1
 	if instance.get_node_or_null("GarageManager") == null: failures += 1
 	if instance.get_node_or_null("SettingsManager") == null: failures += 1
 	if instance.get_node_or_null("AudioManager") == null: failures += 1

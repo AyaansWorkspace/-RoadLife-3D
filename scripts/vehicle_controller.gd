@@ -35,6 +35,8 @@ var _rpm_label: Label
 var _fuel_label: Label
 var _indicator_lights: Array[MeshInstance3D] = []
 var _indicator_timer := 0.0
+var _body_visual: MeshInstance3D
+var _steering_wheel: MeshInstance3D
 
 func _ready() -> void:
 	if vehicle_spec != null:
@@ -47,6 +49,8 @@ func _ready() -> void:
 		fuel_capacity = vehicle_spec.fuel_capacity_l
 	fuel = clampf(fuel, 0.0, fuel_capacity)
 	_camera = get_node_or_null("CameraPivot/ChaseCamera") as Camera3D
+	_body_visual = get_node_or_null("BodyShell") as MeshInstance3D
+	_steering_wheel = get_node_or_null("SteeringWheel") as MeshInstance3D
 	for node in find_children("Headlight*", "SpotLight3D", true, false):
 		_headlights.append(node as SpotLight3D)
 	for node in find_children("Wheel*", "MeshInstance3D", true, false):
@@ -136,6 +140,11 @@ func _update_powertrain(delta: float) -> void:
 
 func _update_wheel_visuals(delta: float) -> void:
 	var spin := forward_speed * delta / 0.38
+	var speed_factor := clampf(absf(forward_speed) / 45.0, 0.0, 1.0)
+	if is_instance_valid(_body_visual):
+		_body_visual.rotation.z = lerpf(_body_visual.rotation.z, -steering_input * speed_factor * 0.035, delta * 4.0)
+	if is_instance_valid(_steering_wheel):
+		_steering_wheel.rotation.z = lerpf(_steering_wheel.rotation.z, -steering_input * 2.1, delta * 9.0)
 	for wheel in _wheels:
 		if not is_instance_valid(wheel):
 			continue
@@ -157,7 +166,7 @@ func toggle_camera() -> void:
 	if not is_instance_valid(_camera):
 		return
 	camera_mode = (camera_mode + 1) % 6
-	var positions := [Vector3(0, 1.0, 0.0), Vector3(0, 2.8, 3.8), Vector3(0, -0.72, -8.2), Vector3(0, -1.02, -6.65), Vector3(0, -0.35, -9.2), Vector3(4.6, 1.8, -0.4)]
+	var positions := [Vector3(0, 1.05, 0.0), Vector3(0, 2.8, 5.8), Vector3(0, 1.15, -1.45), Vector3(0, 0.45, -2.15), Vector3(0, 0.75, 8.0), Vector3(4.5, 1.8, 0.0)]
 	var pitches := [-10.0, -18.0, -2.0, 0.0, -1.0, -8.0]
 	_camera.position = positions[camera_mode]
 	_camera.rotation_degrees = Vector3(pitches[camera_mode], 0.0, 0.0)
