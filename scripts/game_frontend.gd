@@ -178,6 +178,10 @@ func _show_settings() -> void:
 	_button("AUDIO: " + ("ON" if bool(audio_manager.get("_enabled")) else "OFF"), func(): audio_manager.call("toggle_audio"); _show_settings())
 	_button("STEERING SENSITIVITY: %.1f" % float(settings.get("steering_sensitivity")), func(): settings.set("steering_sensitivity", clampf(float(settings.get("steering_sensitivity")) + 0.1, 0.5, 1.8)); settings.call("save_settings"); _show_settings())
 	_button("HUD SCALE: %.1f" % float(settings.get("hud_scale")), func(): settings.set("hud_scale", 0.7 if float(settings.get("hud_scale")) > 1.2 else float(settings.get("hud_scale")) + 0.1); settings.call("save_settings"); _show_settings())
+	_button("SPEED UNITS: " + str(settings.get("units")).to_upper(), func(): settings.call("cycle_units"); _show_settings())
+	_button("FPS COUNTER: " + ("ON" if bool(settings.get("show_fps")) else "OFF"), func(): settings.call("toggle_fps"); _show_settings())
+	_button("MASTER VOLUME +", func(): settings.call("adjust_master_volume", 0.1); _show_settings())
+	_button("MASTER VOLUME -", func(): settings.call("adjust_master_volume", -0.1); _show_settings())
 	_button("BACK", Callable(self, "_show_pause_or_main"))
 
 func _show_career() -> void:
