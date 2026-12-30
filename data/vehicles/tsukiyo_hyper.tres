@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RoadLifeVehicleSpec" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicle_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Tsukiyo Hyper"
+vehicle_class = "Hyper"
+horsepower = 620.0
+torque_nm = 690.0
+mass_kg = 1490.0
+max_speed_kmh = 340.0
+acceleration_mps2 = 11.0
+braking_mps2 = 15.0
+steering_response = 1.22
+lateral_grip = 12.2
+handbrake_grip = 2.6
+fuel_capacity_l = 72.0
+drivetrain = "AWD"
+transmission = "Dual Clutch"

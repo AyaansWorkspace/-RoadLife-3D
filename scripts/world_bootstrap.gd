@@ -1,7 +1,6 @@
 extends Node3D
 func _ready() -> void:
 	_build_environment()
-	_build_world()
 	var player := _build_vehicle()
 	var director := Node.new()
 	director.name = "GameDirector"
@@ -52,7 +51,6 @@ func _build_vehicle() -> CharacterBody3D:
 	car.position = Vector3(0, 1, 18)
 	car.set_script(load("res://scripts/vehicle_controller.gd"))
 	car.set("vehicle_spec", load("res://data/vehicles/kitsune_gt.tres"))
-	add_child(car)
 	_add_car_mesh(car)
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
@@ -79,6 +77,7 @@ func _build_vehicle() -> CharacterBody3D:
 		light.spot_range = 26
 		light.visible = false
 		car.add_child(light)
+	add_child(car)
 	return car
 
 func _add_car_mesh(car: Node3D) -> void:

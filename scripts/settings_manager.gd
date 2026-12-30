@@ -1,0 +1,61 @@
+extends Node
+## Central quality and user-settings profile with mobile-safe defaults.
+const SAVE_PATH := "user://roadlife_settings.cfg"
+var quality_preset := "Balanced"
+var master_volume := 0.8
+var music_volume := 0.65
+var effects_volume := 0.85
+var hud_scale := 1.0
+var hud_opacity := 0.82
+var steering_sensitivity := 1.0
+var show_fps := false
+var units := "kmh"
+
+func _ready() -> void:
+    load_settings()
+
+func apply_quality(root: Node) -> void:
+    var viewport := root.get_viewport()
+    match quality_preset:
+        "Performance":
+            viewport.msaa_3d = Viewport.MSAA_DISABLED
+            viewport.scaling_3d_scale = 0.78
+        "High":
+            viewport.msaa_3d = Viewport.MSAA_2X
+            viewport.scaling_3d_scale = 1.0
+        _:
+            viewport.msaa_3d = Viewport.MSAA_DISABLED
+            viewport.scaling_3d_scale = 0.9
+
+func cycle_quality(root: Node) -> void:
+    var presets := ["Performance", "Balanced", "High"]
+    quality_preset = presets[(presets.find(quality_preset) + 1) % presets.size()]
+    apply_quality(root)
+    save_settings()
+
+func save_settings() -> void:
+    var cfg := ConfigFile.new()
+    cfg.set_value("settings", "quality", quality_preset)
+    cfg.set_value("settings", "master_volume", master_volume)
+    cfg.set_value("settings", "music_volume", music_volume)
+    cfg.set_value("settings", "effects_volume", effects_volume)
+    cfg.set_value("settings", "hud_scale", hud_scale)
+    cfg.set_value("settings", "hud_opacity", hud_opacity)
+    cfg.set_value("settings", "steering_sensitivity", steering_sensitivity)
+    cfg.set_value("settings", "show_fps", show_fps)
+    cfg.set_value("settings", "units", units)
+    cfg.save(SAVE_PATH)
+
+func load_settings() -> void:
+    var cfg := ConfigFile.new()
+    if cfg.load(SAVE_PATH) != OK:
+        return
+    quality_preset = str(cfg.get_value("settings", "quality", quality_preset))
+    master_volume = clampf(float(cfg.get_value("settings", "master_volume", master_volume)), 0.0, 1.0)
+    music_volume = clampf(float(cfg.get_value("settings", "music_volume", music_volume)), 0.0, 1.0)
+    effects_volume = clampf(float(cfg.get_value("settings", "effects_volume", effects_volume)), 0.0, 1.0)
+    hud_scale = clampf(float(cfg.get_value("settings", "hud_scale", hud_scale)), 0.7, 1.4)
+    hud_opacity = clampf(float(cfg.get_value("settings", "hud_opacity", hud_opacity)), 0.25, 1.0)
+    steering_sensitivity = clampf(float(cfg.get_value("settings", "steering_sensitivity", steering_sensitivity)), 0.5, 1.8)
+    show_fps = bool(cfg.get_value("settings", "show_fps", show_fps))
+    units = str(cfg.get_value("settings", "units", units))

@@ -1,0 +1,304 @@
+extends Node3D
+## Integrated first-pass world, traffic, event, drift, navigation and replay services.
+## Lightweight procedural systems intended for later art and gameplay replacement.
+
+@export var chunk_size := 120.0
+@export_range(1, 4) var load_radius := 2
+@export var traffic_count := 7
+@export var traffic_min_speed := 12.0
+@export var traffic_max_speed := 25.0
+@export var drift_speed_threshold := 9.0
+@export var drift_angle_threshold := 0.16
+
+var player: CharacterBody3D
+var director: Node
+var _chunks: Dictionary = {}
+var _traffic: Array[Node3D] = []
+var _checkpoint: MeshInstance3D
+var _checkpoint_position := Vector3(0, 1.0, -95)
+var _event_active := false
+var _event_elapsed := 0.0
+var _event_score := 0
+var _event_mode := ""
+var _drift_score := 0
+var _replay_frames: Array[Transform3D] = []
+var _replay_timer := 0.0
+var _photo_mode := false
+var _waypoint_label: Label
+var _district_label: Label
+var _last_district := ""
+
+func setup(vehicle: CharacterBody3D, game_director: Node, hud: CanvasLayer) -> void:
+	player = vehicle
+	director = game_director
+	_waypoint_label = hud.get_node_or_null("WaypointLabel") as Label
+	_district_label = hud.get_node_or_null("DistrictLabel") as Label
+	_create_checkpoint()
+	_create_traffic()
+	_update_chunks()
+
+func _process(delta: float) -> void:
+	if not is_instance_valid(player):
+		return
+	_update_chunks()
+	_update_traffic(delta)
+	_update_district()
+	_update_drift(delta)
+	_update_event(delta)
+	_record_replay(delta)
+	if is_instance_valid(_waypoint_label):
+		var distance := player.global_position.distance_to(_checkpoint_position)
+		_waypoint_label.text = "NEXT CHECKPOINT  %dm" % int(distance)
+
+func _update_chunks() -> void:
+	var center := Vector2i(roundi(player.global_position.x / chunk_size), roundi(player.global_position.z / chunk_size))
+	var needed: Dictionary = {}
+	for x in range(center.x - load_radius, center.x + load_radius + 1):
+		for z in range(center.y - load_radius, center.y + load_radius + 1):
+			var key := Vector2i(x, z)
+			needed[key] = true
+			if not _chunks.has(key):
+				_chunks[key] = _build_chunk(key)
+	var remove_keys: Array[Vector2i] = []
+	for key in _chunks.keys():
+		if not needed.has(key):
+			remove_keys.append(key)
+	for key in remove_keys:
+		var node: Node3D = _chunks[key]
+		_chunks.erase(key)
+		if is_instance_valid(node):
+			node.queue_free()
+
+func _build_chunk(key: Vector2i) -> Node3D:
+	var chunk := Node3D.new()
+	chunk.name = "WorldChunk_%d_%d" % [key.x, key.y]
+	chunk.position = Vector3(float(key.x) * chunk_size, 0, float(key.y) * chunk_size)
+	add_child(chunk)
+	var ground_color := _region_ground_color(key)
+	_add_box(chunk, "Terrain", Vector3(chunk_size, 0.8, chunk_size), Vector3(0, -0.48, 0), ground_color, true)
+	if key.x == 0:
+		_add_box(chunk, "Highway", Vector3(16, 0.12, chunk_size), Vector3(0, 0.06, 0), Color(0.055, 0.06, 0.07), true)
+		for dash in range(5):
+			_add_box(chunk, "LaneDash", Vector3(0.16, 0.025, 5), Vector3(0, 0.14, -48.0 + float(dash) * 24.0), Color(0.88, 0.84, 0.72), false)
+		for side in [-1.0, 1.0]:
+			_add_box(chunk, "RoadShoulder", Vector3(2.2, 0.08, chunk_size), Vector3(side * 9.0, 0.02, 0), Color(0.34, 0.32, 0.27), false)
+	elif posmod(key.x, 3) == 0:
+		_add_box(chunk, "CrossRoad", Vector3(chunk_size, 0.1, 10), Vector3(0, 0.02, 0), Color(0.07, 0.075, 0.08), false)
+	_build_region_props(chunk, key)
+	return chunk
+
+func _region_ground_color(key: Vector2i) -> Color:
+	if key.y < -2:
+		return Color(0.16, 0.25, 0.19)
+	if key.x > 1:
+		return Color(0.25, 0.27, 0.25)
+	if key.y > 2:
+		return Color(0.22, 0.28, 0.18)
+	return Color(0.18, 0.29, 0.20)
+
+func _build_region_props(chunk: Node3D, key: Vector2i) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(key)
+	var count := 7 if key.x == 0 else 13
+	for i in range(count):
+		var x := rng.randf_range(-52.0, 52.0)
+		var z := rng.randf_range(-52.0, 52.0)
+		if key.x == 0 and absf(x) < 13.0:
+			continue
+		var world_z := float(key.y) * chunk_size + z
+		if world_z < -240.0:
+			_make_tree(chunk, x, z, true, rng)
+		elif key.x > 1:
+			_make_building(chunk, x, z, rng)
+		elif key.y > 2:
+			_make_rock(chunk, x, z, rng)
+		else:
+			_make_tree(chunk, x, z, false, rng)
+
+func _make_tree(parent: Node3D, x: float, z: float, sakura: bool, rng: RandomNumberGenerator) -> void:
+	var trunk_color := Color(0.25, 0.16, 0.10)
+	_add_box(parent, "TreeTrunk", Vector3(0.32, 2.4, 0.32), Vector3(x, 1.2, z), trunk_color, false)
+	var crown := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = rng.randf_range(1.0, 1.6)
+	sphere.height = sphere.radius * 1.8
+	crown.mesh = sphere
+	crown.position = Vector3(x, 3.0, z)
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.78, 0.52, 0.66) if sakura else Color(0.13, 0.32, 0.18)
+	material.roughness = 0.9
+	crown.material_override = material
+	parent.add_child(crown)
+
+func _make_building(parent: Node3D, x: float, z: float, rng: RandomNumberGenerator) -> void:
+	var height := rng.randf_range(5.0, 18.0)
+	_add_box(parent, "IndustrialBuilding", Vector3(rng.randf_range(7, 13), height, rng.randf_range(7, 12)), Vector3(x, height * 0.5, z), Color(0.30, 0.34, 0.37), false)
+
+func _make_rock(parent: Node3D, x: float, z: float, rng: RandomNumberGenerator) -> void:
+	var size := rng.randf_range(2.0, 7.0)
+	_add_box(parent, "MountainRock", Vector3(size, size * 0.7, size), Vector3(x, size * 0.32, z), Color(0.34, 0.37, 0.38), false)
+
+func _add_box(parent: Node3D, node_name: String, size: Vector3, at: Vector3, color: Color, collision: bool) -> void:
+	var visual := MeshInstance3D.new()
+	visual.name = node_name
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	visual.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.86
+	visual.material_override = material
+	visual.position = at
+	parent.add_child(visual)
+	if collision:
+		var body := StaticBody3D.new()
+		body.name = node_name + "Collision"
+		var shape_node := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = size
+		shape_node.shape = shape
+		body.position = at
+		body.add_child(shape_node)
+		parent.add_child(body)
+
+func _create_traffic() -> void:
+	for i in range(traffic_count):
+		var car := Node3D.new()
+		car.name = "TrafficVehicle_%02d" % i
+		var lane := -4.3 if i % 2 == 0 else 4.3
+		car.set_meta("lane", lane)
+		car.set_meta("speed", lerpf(traffic_min_speed, traffic_max_speed, float(i) / maxf(1.0, float(traffic_count - 1))))
+		car.set_meta("offset", float(i) * 38.0 + 35.0)
+		var body := MeshInstance3D.new()
+		var body_mesh := BoxMesh.new()
+		body_mesh.size = Vector3(1.8, 0.7, 3.8)
+		body.mesh = body_mesh
+		body.position.y = 0.65
+		var paint := StandardMaterial3D.new()
+		paint.albedo_color = [Color(0.15, 0.32, 0.62), Color(0.65, 0.65, 0.68), Color(0.62, 0.18, 0.10), Color(0.12, 0.14, 0.16)][i % 4]
+		paint.metallic = 0.45
+		body.material_override = paint
+		car.add_child(body)
+		var cabin := MeshInstance3D.new()
+		var cabin_mesh := BoxMesh.new()
+		cabin_mesh.size = Vector3(1.45, 0.5, 1.7)
+		cabin.mesh = cabin_mesh
+		cabin.position = Vector3(0, 1.15, -0.1)
+		var glass := StandardMaterial3D.new()
+		glass.albedo_color = Color(0.04, 0.07, 0.09)
+		cabin.material_override = glass
+		car.add_child(cabin)
+		add_child(car)
+		_traffic.append(car)
+
+func _update_traffic(delta: float) -> void:
+	for car in _traffic:
+		if not is_instance_valid(car):
+			continue
+		var lane := float(car.get_meta("lane"))
+		var speed := float(car.get_meta("speed"))
+		var offset := float(car.get_meta("offset")) + speed * delta
+		if offset > 220.0:
+			offset -= 440.0
+		car.set_meta("offset", offset)
+		car.global_position = Vector3(lane, 0.15, player.global_position.z - offset)
+		car.rotation.y = PI if lane > 0.0 else 0.0
+
+func _update_district() -> void:
+	var z := player.global_position.z
+	var district := "Sakura Coast" if z < -180.0 else ("Harbor City" if player.global_position.x > 120.0 else ("Mountain Pass" if z > 240.0 else "Coastal Highway"))
+	if district != _last_district:
+		_last_district = district
+		if is_instance_valid(_district_label):
+			_district_label.text = district.to_upper()
+		if is_instance_valid(director) and director.has_method("discover_district"):
+			director.call("discover_district", district)
+
+func _create_checkpoint() -> void:
+	_checkpoint = MeshInstance3D.new()
+	var ring := TorusMesh.new()
+	ring.inner_radius = 3.0
+	ring.outer_radius = 3.35
+	_checkpoint.mesh = ring
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.2, 0.85, 1.0)
+	material.emission_enabled = true
+	material.emission = Color(0.05, 0.4, 0.9)
+	_checkpoint.material_override = material
+	_checkpoint_position = Vector3(0, 1.4, -95)
+	_checkpoint.position = _checkpoint_position
+	add_child(_checkpoint)
+
+func start_checkpoint_event() -> void:
+	_event_active = true
+	_event_elapsed = 0.0
+	_event_score = 0
+	_event_mode = "checkpoint"
+	_checkpoint_position = player.global_position + Vector3(0, 0, -180)
+	_checkpoint.global_position = _checkpoint_position
+	_checkpoint.visible = true
+
+func start_drift_event() -> void:
+	_event_active = true
+	_event_elapsed = 60.0
+	_event_score = 0
+	_event_mode = "drift"
+	_checkpoint.visible = false
+
+func _update_event(delta: float) -> void:
+	if not _event_active:
+		return
+	if _event_mode == "checkpoint":
+		_event_elapsed += delta
+		if player.global_position.distance_to(_checkpoint_position) < 9.0 or _event_elapsed >= 90.0:
+			_complete_event()
+	elif _event_mode == "drift":
+		_event_elapsed -= delta
+		if _event_elapsed <= 0.0:
+			_complete_event()
+
+func _update_drift(delta: float) -> void:
+	var speed := Vector2(player.velocity.x, player.velocity.z).length()
+	if speed < drift_speed_threshold:
+		return
+	var forward := -player.global_transform.basis.z
+	var travel := Vector3(player.velocity.x, 0, player.velocity.z).normalized()
+	var angle := absf(atan2(forward.cross(travel).y, forward.dot(travel)))
+	if angle >= drift_angle_threshold and Input.is_action_pressed("handbrake"):
+		var gained := int(speed * angle * 8.0 * delta)
+		_drift_score += gained
+		if _event_active and _event_mode == "drift":
+			_event_score += gained
+
+func _complete_event() -> void:
+	_event_active = false
+	_event_mode = ""
+	_checkpoint.visible = true
+	var reward := 300 + _event_score
+	if is_instance_valid(director) and director.has_method("award_credits"):
+		director.call("award_credits", reward)
+	_checkpoint_position = player.global_position + Vector3(0, 0, -180)
+	_checkpoint.global_position = _checkpoint_position
+
+func _record_replay(delta: float) -> void:
+	_replay_timer += delta
+	if _replay_timer < 0.1:
+		return
+	_replay_timer = 0.0
+	_replay_frames.append(player.global_transform)
+	if _replay_frames.size() > 300:
+		_replay_frames.pop_front()
+
+func toggle_photo_mode() -> void:
+	_photo_mode = not _photo_mode
+	if is_instance_valid(player):
+		player.call("set_photo_mode", _photo_mode)
+
+func replay_frame_count() -> int:
+	return _replay_frames.size()
+
+func get_drift_score() -> int:
+	return _drift_score
+
+func get_traffic_count() -> int:
+	return _traffic.size()

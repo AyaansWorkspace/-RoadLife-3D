@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RoadLifeVehicleSpec" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicle_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Akari Rally"
+vehicle_class = "Rally"
+horsepower = 295.0
+torque_nm = 430.0
+mass_kg = 1280.0
+max_speed_kmh = 225.0
+acceleration_mps2 = 9.0
+braking_mps2 = 12.5
+steering_response = 1.42
+lateral_grip = 9.0
+handbrake_grip = 1.8
+fuel_capacity_l = 62.0
+drivetrain = "AWD"
+transmission = "Manual"

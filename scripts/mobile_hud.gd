@@ -6,6 +6,13 @@ var gear_label: Label
 var rpm_label: Label
 var fuel_label: Label
 var status_label: Label
+var garage_label: Label
+var waypoint_label: Label
+var district_label: Label
+var world_systems: Node
+var garage: Node
+var settings: Node
+var audio_manager: Node
 var _last_position := Vector3.ZERO
 
 func setup(vehicle: CharacterBody3D, game_director: Node) -> void:
@@ -15,12 +22,21 @@ func setup(vehicle: CharacterBody3D, game_director: Node) -> void:
 	_last_position = player.global_position
 	player.call("bind_hud", speed_label, gear_label, rpm_label, fuel_label)
 
+func bind_systems(world: Node, garage_service: Node, settings_service: Node, audio_service: Node) -> void:
+	world_systems = world
+	garage = garage_service
+	settings = settings_service
+	audio_manager = audio_service
+
 func _process(_delta: float) -> void:
 	if not is_instance_valid(player): return
 	var distance := player.global_position.distance_to(_last_position)
 	if is_instance_valid(director): director.call("add_distance", distance)
 	_last_position = player.global_position
-	status_label.text = "%s | %02d:%02d" % [str(director.get("weather")), int(director.get("clock_hours")), int(fposmod(float(director.get("clock_hours")) * 60.0, 60.0))]
+	status_label.text = "%s | %02d:%02d | CR %d" % [str(director.get("weather")), int(director.get("clock_hours")), int(fposmod(float(director.get("clock_hours")) * 60.0, 60.0)), int(director.get("credits"))]
+	if is_instance_valid(garage):
+		var stats: Dictionary = player.call("get_vehicle_stats")
+		garage_label.text = "%s | %d HP | %d Nm | %d km/h" % [str(stats.get("name", "Vehicle")), int(stats.get("horsepower", 0)), int(stats.get("torque_nm", 0)), int(stats.get("max_speed_kmh", 0))]
 
 func _build_hud() -> void:
 	var panel := ColorRect.new()
@@ -33,6 +49,12 @@ func _build_hud() -> void:
 	rpm_label = _label("850 RPM", Vector2(92, 68), 18)
 	fuel_label = _label("FUEL 100%", Vector2(32, 101), 15)
 	status_label = _label("Clear | 10:00", Vector2(350, 24), 17)
+	district_label = _label("COASTAL HIGHWAY", Vector2(350, 52), 15)
+	district_label.name = "DistrictLabel"
+	waypoint_label = _label("NEXT CHECKPOINT", Vector2(350, 78), 14)
+	waypoint_label.name = "WaypointLabel"
+	garage_label = _label("Kitsune GT | RWD | 280 HP", Vector2(350, 104), 14)
+	garage_label.name = "GarageLabel"
 	_add_action_button("ACCEL", Vector2(1090, 570), Vector2(150, 90), "accelerate")
 	_add_action_button("BRAKE / REV", Vector2(920, 570), Vector2(150, 90), "brake")
 	_add_action_button("LEFT", Vector2(26, 570), Vector2(110, 90), "steer_left")
@@ -42,6 +64,22 @@ func _build_hud() -> void:
 	_add_button(Vector2(1160, 22), "LIGHTS", func(): player.call("toggle_lights"))
 	_add_button(Vector2(1080, 72), "WEATHER", func(): director.call("cycle_weather"))
 	_add_button(Vector2(1160, 72), "RECOVER", func(): player.call("recover_vehicle"))
+	_add_button(Vector2(1080, 122), "ENGINE", func(): player.call("toggle_engine"))
+	_add_button(Vector2(1160, 122), "EVENT", func(): world_systems.call("start_checkpoint_event") if is_instance_valid(world_systems) else null)
+	_add_button(Vector2(1080, 172), "DRIFT", func(): world_systems.call("start_drift_event") if is_instance_valid(world_systems) else null)
+	_add_button(Vector2(1160, 172), "PHOTO", func(): world_systems.call("toggle_photo_mode") if is_instance_valid(world_systems) else null)
+	_add_button(Vector2(1080, 222), "GARAGE", func(): garage.call("next_vehicle") if is_instance_valid(garage) else null)
+	_add_button(Vector2(1160, 222), "UPGRADE", func(): garage.call("purchase_performance_upgrade") if is_instance_valid(garage) else null)
+	_add_button(Vector2(1080, 372), "BUY CAR", func(): garage.call("purchase_next_vehicle") if is_instance_valid(garage) else null)
+	_add_button(Vector2(1160, 372), "DYNO", func(): _show_dyno())
+	_add_button(Vector2(1080, 272), "QUALITY", func(): settings.call("cycle_quality", get_tree().root) if is_instance_valid(settings) else null)
+	_add_button(Vector2(1160, 272), "REPAIR", func(): garage.call("service_repair") if is_instance_valid(garage) else null)
+	_add_button(Vector2(1080, 322), "REFUEL", func(): garage.call("service_refuel") if is_instance_valid(garage) else null)
+	_add_button(Vector2(1160, 322), "SOUND", func(): audio_manager.call("toggle_audio") if is_instance_valid(audio_manager) else null)
+
+func _show_dyno() -> void:
+	var stats: Dictionary = player.call("get_vehicle_stats")
+	garage_label.text = "%s | %s | %d HP | %d Nm | %d km/h" % [str(stats.get("name", "Vehicle")), str(stats.get("drivetrain", "RWD")), int(stats.get("horsepower", 0)), int(stats.get("torque_nm", 0)), int(stats.get("max_speed_kmh", 0))]
 
 func _label(value: String, at: Vector2, font_size: int) -> Label:
 	var label := Label.new()

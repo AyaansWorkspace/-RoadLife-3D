@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RoadLifeVehicleSpec" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicle_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Komori Sport"
+vehicle_class = "Sport"
+horsepower = 335.0
+torque_nm = 410.0
+mass_kg = 1360.0
+max_speed_kmh = 265.0
+acceleration_mps2 = 9.4
+braking_mps2 = 13.0
+steering_response = 1.32
+lateral_grip = 10.8
+handbrake_grip = 2.2
+fuel_capacity_l = 58.0
+drivetrain = "RWD"
+transmission = "Automatic"

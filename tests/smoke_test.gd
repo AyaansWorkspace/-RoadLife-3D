@@ -14,6 +14,10 @@ func _run_smoke() -> void:
 	if instance.get_node_or_null("PlayerVehicle") == null: failures += 1
 	if instance.get_node_or_null("GameDirector") == null: failures += 1
 	if instance.get_node_or_null("MobileHUD") == null: failures += 1
+	if instance.get_node_or_null("WorldSystems") == null: failures += 1
+	if instance.get_node_or_null("GarageManager") == null: failures += 1
+	if instance.get_node_or_null("SettingsManager") == null: failures += 1
+	if instance.get_node_or_null("AudioManager") == null: failures += 1
 	if failures > 0:
 		push_error("RoadLife smoke test failed: %d missing nodes" % failures)
 		quit(1)

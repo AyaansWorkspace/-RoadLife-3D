@@ -23,6 +23,9 @@ var gear := 1
 var rpm := 850.0
 var headlights_on := false
 var camera_mode := 0
+var engine_on := true
+var indicator_mode := 0
+var _photo_mode := false
 var _camera: Camera3D
 var _headlights: Array[SpotLight3D] = []
 var _wheels: Array[MeshInstance3D] = []
@@ -65,9 +68,15 @@ func _physics_process(delta: float) -> void:
 		toggle_lights()
 	if Input.is_action_just_pressed("recover_vehicle"):
 		recover_vehicle()
+	if Input.is_action_just_pressed("toggle_engine"):
+		toggle_engine()
+	if Input.is_action_just_pressed("indicator_left"):
+		set_indicator(-1)
+	if Input.is_action_just_pressed("indicator_right"):
+		set_indicator(1)
 
 func _read_controls(delta: float) -> void:
-	var throttle := Input.get_action_strength("accelerate")
+	var throttle := Input.get_action_strength("accelerate") if engine_on else 0.0
 	var brake_input := Input.get_action_strength("brake")
 	steering_input = Input.get_axis("steer_left", "steer_right")
 	var damage_factor := 1.0 - clampf(damage * 0.25, 0.0, 0.25)
@@ -135,9 +144,38 @@ func _update_hud() -> void:
 func toggle_camera() -> void:
 	if not is_instance_valid(_camera):
 		return
-	camera_mode = (camera_mode + 1) % 3
-	_camera.position = [Vector3(0, 1.15, 0.15), Vector3(0, 1.55, 2.0), Vector3(0, 2.4, 7.2)][camera_mode]
-	_camera.rotation_degrees.x = [-1.0, -2.0, -12.0][camera_mode]
+	camera_mode = (camera_mode + 1) % 6
+	var positions := [Vector3(0, 1.0, 0.0), Vector3(0, 2.8, 3.8), Vector3(0, -0.72, -8.2), Vector3(0, -1.02, -6.65), Vector3(0, -0.35, -9.2), Vector3(4.6, 1.8, -0.4)]
+	var pitches := [-10.0, -18.0, -2.0, 0.0, -1.0, -8.0]
+	_camera.position = positions[camera_mode]
+	_camera.rotation_degrees = Vector3(pitches[camera_mode], 0.0, 0.0)
+	_camera.fov = 82.0 if camera_mode == 3 else 75.0
+
+func apply_vehicle_spec(spec: RoadLifeVehicleSpec) -> void:
+	if spec == null:
+		return
+	vehicle_spec = spec
+	acceleration = spec.acceleration_mps2
+	braking = spec.braking_mps2
+	max_speed = spec.max_speed_kmh / 3.6
+	steering_rate = spec.steering_response
+	grip = spec.lateral_grip
+	handbrake_grip = spec.handbrake_grip
+	fuel_capacity = spec.fuel_capacity_l
+	fuel = minf(fuel, fuel_capacity)
+
+func toggle_engine() -> void:
+	engine_on = not engine_on
+	if not engine_on:
+		forward_speed = move_toward(forward_speed, 0.0, 3.0)
+
+func set_indicator(direction: int) -> void:
+	indicator_mode = 0 if indicator_mode == direction else direction
+
+func set_photo_mode(enabled: bool) -> void:
+	_photo_mode = enabled
+	if is_instance_valid(_camera):
+		_camera.fov = 92.0 if enabled else (82.0 if camera_mode == 3 else 75.0)
 
 func toggle_lights() -> void:
 	headlights_on = not headlights_on

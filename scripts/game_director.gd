@@ -12,6 +12,8 @@ var _environment: Environment
 var _sun: DirectionalLight3D
 var _player: CharacterBody3D
 var _save_timer := 0.0
+var _distance_reward_meter := 0.0
+const SAVE_SCHEMA_VERSION := 2
 
 func setup(environment: Environment, sun: DirectionalLight3D, player: CharacterBody3D) -> void:
 	_environment = environment
@@ -41,17 +43,37 @@ func cycle_weather() -> void:
 
 func _check_district() -> void:
 	var z := _player.global_position.z
-	var district := "Sakura Coast" if z < -35.0 else ("Harbor Highway" if z < 45.0 else "Mountain Gateway")
-	if not discovered_districts.has(district):
-		discovered_districts.append(district)
-		credits += 250
-		district_discovered.emit(district)
+	var district := "Sakura Coast" if z < -180.0 else ("Harbor City" if _player.global_position.x > 120.0 else ("Mountain Pass" if z > 240.0 else "Coastal Highway"))
+	discover_district(district)
+
+func discover_district(district_name: String) -> void:
+	if discovered_districts.has(district_name):
+		return
+	discovered_districts.append(district_name)
+	award_credits(250)
+	district_discovered.emit(district_name)
+
+func award_credits(amount: int) -> void:
+	credits += maxi(0, amount)
+
+func spend_credits(amount: int) -> bool:
+	if amount < 0 or credits < amount:
+		return false
+	credits -= amount
+	return true
 
 func add_distance(distance_m: float) -> void:
-	if distance_m > 0.0: total_distance_km += distance_m / 1000.0
+	if distance_m <= 0.0:
+		return
+	total_distance_km += distance_m / 1000.0
+	_distance_reward_meter += distance_m
+	while _distance_reward_meter >= 1000.0:
+		_distance_reward_meter -= 1000.0
+		award_credits(10)
 
 func save_profile() -> void:
 	var cfg := ConfigFile.new()
+	cfg.set_value("profile", "schema_version", SAVE_SCHEMA_VERSION)
 	cfg.set_value("profile", "credits", credits)
 	cfg.set_value("profile", "distance_km", total_distance_km)
 	cfg.set_value("profile", "districts", discovered_districts)
@@ -63,9 +85,15 @@ func save_profile() -> void:
 func load_profile() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load("user://roadlife_profile.cfg") != OK: return
-	credits = int(cfg.get_value("profile", "credits", credits))
+	var old_schema := int(cfg.get_value("profile", "schema_version", 1))
+	credits = maxi(0, int(cfg.get_value("profile", "credits", credits)))
+	if old_schema < 2:
+		_distance_reward_meter = 0.0
 	total_distance_km = float(cfg.get_value("profile", "distance_km", 0.0))
-	discovered_districts = cfg.get_value("profile", "districts", [])
+	var saved_districts: Array = cfg.get_value("profile", "districts", [])
+	discovered_districts.clear()
+	for district in saved_districts:
+		discovered_districts.append(str(district))
 	clock_hours = float(cfg.get_value("settings", "clock_hours", clock_hours))
 	weather = str(cfg.get_value("settings", "weather", weather))
 	quality_preset = str(cfg.get_value("settings", "quality", quality_preset))

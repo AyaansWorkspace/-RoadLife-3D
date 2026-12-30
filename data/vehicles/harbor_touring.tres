@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RoadLifeVehicleSpec" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicle_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Harbor Touring"
+vehicle_class = "Touring"
+horsepower = 390.0
+torque_nm = 480.0
+mass_kg = 1540.0
+max_speed_kmh = 285.0
+acceleration_mps2 = 8.8
+braking_mps2 = 13.5
+steering_response = 1.18
+lateral_grip = 11.0
+handbrake_grip = 2.1
+fuel_capacity_l = 68.0
+drivetrain = "AWD"
+transmission = "Automatic"
