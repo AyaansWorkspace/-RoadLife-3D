@@ -9,6 +9,7 @@ var settings: Node
 var audio_manager: Node
 var progression: Node
 var world: Node
+var acquisition: Node
 var _root: Control
 var _shade: ColorRect
 var _panel: PanelContainer
@@ -19,7 +20,7 @@ var _notice: Label
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
-func setup(vehicle: Node, game_director: Node, garage_manager: Node, settings_manager: Node, audio: Node, career: Node, world_systems: Node) -> void:
+func setup(vehicle: Node, game_director: Node, garage_manager: Node, settings_manager: Node, audio: Node, career: Node, world_systems: Node, acquisition_service: Node) -> void:
 	player = vehicle
 	director = game_director
 	garage = garage_manager
@@ -27,6 +28,7 @@ func setup(vehicle: Node, game_director: Node, garage_manager: Node, settings_ma
 	audio_manager = audio
 	progression = career
 	world = world_systems
+	acquisition = acquisition_service
 	_build()
 	_show_main_menu()
 	get_tree().paused = true
@@ -55,9 +57,13 @@ func _build() -> void:
 	_panel.set_anchors_preset(Control.PRESET_CENTER)
 	_panel.position = Vector2(-220, -210)
 	_root.add_child(_panel)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_panel.add_child(scroll)
 	_body = VBoxContainer.new()
+	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body.add_theme_constant_override("separation", 12)
-	_panel.add_child(_body)
+	scroll.add_child(_body)
 	_notice = Label.new()
 	_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_notice.add_theme_color_override("font_color", Color(0.5, 0.9, 1.0))
@@ -98,6 +104,7 @@ func _show_main_menu() -> void:
 	_button("PLAY", Callable(self, "resume_game"))
 	_button("GARAGE", Callable(self, "_show_garage"))
 	_button("FAST TRAVEL & GPS", Callable(self, "_show_travel"))
+	_button("SPECIAL COLLECTION & AUCTIONS", Callable(self, "_show_special_collection"))
 	_button("DAILY CHECK-IN", Callable(self, "_claim_daily"))
 	_button("CAREER & CONTRACTS", Callable(self, "_show_career"))
 	_button("SETTINGS", Callable(self, "_show_settings"))
@@ -116,6 +123,7 @@ func open_pause() -> void:
 	_button("RESUME", Callable(self, "resume_game"))
 	_button("GARAGE", Callable(self, "_show_garage"))
 	_button("FAST TRAVEL & GPS", Callable(self, "_show_travel"))
+	_button("SPECIAL COLLECTION & AUCTIONS", Callable(self, "_show_special_collection"))
 	_button("CAREER & CONTRACTS", Callable(self, "_show_career"))
 	_button("SETTINGS", Callable(self, "_show_settings"))
 	_button("MAIN MENU", Callable(self, "_show_main_menu"))
@@ -142,6 +150,30 @@ func _show_garage() -> void:
 	_button("REFUEL", func(): _show_notice("Refuelled." if garage.call("service_refuel") else "Refuel unavailable."); _show_garage())
 	_button("BACK", Callable(self, "_show_pause_or_main"))
 
+
+
+func _show_special_collection() -> void:
+	_screen = "special"
+	_root.visible = true
+	_clear_body()
+	_panel.custom_minimum_size = Vector2(560, 560)
+	_panel.position = Vector2(-280, -280)
+	_heading("SPECIAL COLLECTION", "Hidden discoveries, fixed-price auctions and mastery challenges")
+	for row in acquisition.call("get_board"):
+		if bool(row.owned):
+			continue
+		var item := Label.new()
+		item.text = "%s  •  %s\n%s" % [str(row.name), str(row.rarity), str(row.requirement)]
+		item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_body.add_child(item)
+		var vehicle_id := str(row.id)
+		var action := Button.new()
+		action.text = "ACQUIRE — %d CR" % int(row.price) if int(row.price) > 0 else ("UNLOCK" if bool(row.eligible) else "CHALLENGE LOCKED")
+		action.disabled = not bool(row.eligible)
+		action.custom_minimum_size = Vector2(0, 42)
+		action.pressed.connect(func(): acquisition.call("attempt_acquire", vehicle_id); _show_special_collection())
+		_body.add_child(action)
+	_button("BACK", Callable(self, "_show_pause_or_main"))
 
 func _show_travel() -> void:
 	_screen = "travel"
