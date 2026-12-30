@@ -434,7 +434,7 @@ func start_drift_event() -> void:
 func _update_event(delta: float) -> void:
 	if not _event_active:
 		return
-	if _event_mode == "checkpoint":
+	if _event_mode == "checkpoint" or _event_mode == "sprint":
 		_event_elapsed += delta
 		if player.global_position.distance_to(_checkpoint_position) < 9.0 or _event_elapsed >= 90.0:
 			_complete_event()
