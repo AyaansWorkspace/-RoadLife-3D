@@ -21,6 +21,12 @@ The current vehicle still uses a `CharacterBody3D` movement approximation. It is
 
 The world remains procedural blockout scenery with procedural surface shading. It is not yet a complete hand-built seamless Japanese region, and it does not yet include a finished road graph, high-detail architecture, authored foliage, volumetric weather, advanced water, or a full traffic/racing AI simulation.
 
+## Full-game systems added in the current development branch
+
+The current branch now also includes a title/pause interface, fast travel and GPS waypoint selection, daily check-ins, career contracts, achievements, special-vehicle auctions and mastery unlocks, persistent hidden collectibles, service stations, a Harbor car meet, sprint/speed-trap/drift/checkpoint events, replay ghost playback, rain and Sakura petal effects, cockpit panel/gear-lever animations, driver assists, telemetry, per-vehicle upgrades, and expanded audio/settings.
+
+See [FULL_GAME_DEVELOPMENT_STATUS.md](docs/FULL_GAME_DEVELOPMENT_STATUS.md) for the implementation record and the explicit list of unfinished production work. These systems are code foundations and require Godot 4.8 runtime and Android verification before they can be called release-ready.
+
 ## Run and controls
 
 1. Open `project.godot` in Godot 4.8 and allow import to complete.
