@@ -1,0 +1,198 @@
+extends CanvasLayer
+## Responsive title, pause, garage, settings and daily-check-in interface.
+## Kept active while the simulation is paused.
+
+var player: Node
+var director: Node
+var garage: Node
+var settings: Node
+var audio_manager: Node
+var progression: Node
+var world: Node
+var _root: Control
+var _shade: ColorRect
+var _panel: PanelContainer
+var _body: VBoxContainer
+var _screen := "main"
+var _notice: Label
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+func setup(vehicle: Node, game_director: Node, garage_manager: Node, settings_manager: Node, audio: Node, career: Node, world_systems: Node) -> void:
+	player = vehicle
+	director = game_director
+	garage = garage_manager
+	settings = settings_manager
+	audio_manager = audio
+	progression = career
+	world = world_systems
+	_build()
+	_show_main_menu()
+	get_tree().paused = true
+	if progression.has_signal("notification_requested"):
+		progression.notification_requested.connect(_show_notice)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		if _screen == "game":
+			open_pause()
+		elif _screen == "pause":
+			resume_game()
+		get_viewport().set_input_as_handled()
+
+func _build() -> void:
+	_root = Control.new()
+	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_root.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_root)
+	_shade = ColorRect.new()
+	_shade.color = Color(0.008, 0.015, 0.025, 0.88)
+	_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_root.add_child(_shade)
+	_panel = PanelContainer.new()
+	_panel.custom_minimum_size = Vector2(440, 420)
+	_panel.set_anchors_preset(Control.PRESET_CENTER)
+	_panel.position = Vector2(-220, -210)
+	_root.add_child(_panel)
+	_body = VBoxContainer.new()
+	_body.add_theme_constant_override("separation", 12)
+	_panel.add_child(_body)
+	_notice = Label.new()
+	_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_notice.add_theme_color_override("font_color", Color(0.5, 0.9, 1.0))
+	_notice.visible = false
+	_root.add_child(_notice)
+
+func _clear_body() -> void:
+	for child in _body.get_children():
+		child.queue_free()
+
+func _heading(text_value: String, subtitle: String = "") -> void:
+	var title := Label.new()
+	title.text = text_value
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 28)
+	_body.add_child(title)
+	if subtitle != "":
+		var sub := Label.new()
+		sub.text = subtitle
+		sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_body.add_child(sub)
+
+func _button(caption: String, callback: Callable) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(0, 48)
+	button.pressed.connect(callback)
+	_body.add_child(button)
+
+func _show_main_menu() -> void:
+	_screen = "main"
+	_root.visible = true
+	_panel.custom_minimum_size = Vector2(440, 500)
+	_panel.position = Vector2(-220, -250)
+	_clear_body()
+	_heading("ROADLIFE", "THE OPEN ROAD IS YOURS")
+	_button("PLAY", Callable(self, "resume_game"))
+	_button("GARAGE", Callable(self, "_show_garage"))
+	_button("DAILY CHECK-IN", Callable(self, "_claim_daily"))
+	_button("CAREER & CONTRACTS", Callable(self, "_show_career"))
+	_button("SETTINGS", Callable(self, "_show_settings"))
+	_button("QUIT TO DESKTOP", Callable(self, "_quit_game"))
+
+func open_pause() -> void:
+	if _screen != "game":
+		return
+	get_tree().paused = true
+	_screen = "pause"
+	_root.visible = true
+	_panel.custom_minimum_size = Vector2(420, 420)
+	_panel.position = Vector2(-210, -210)
+	_clear_body()
+	_heading("PAUSED", "Take a moment before the next drive.")
+	_button("RESUME", Callable(self, "resume_game"))
+	_button("GARAGE", Callable(self, "_show_garage"))
+	_button("CAREER & CONTRACTS", Callable(self, "_show_career"))
+	_button("SETTINGS", Callable(self, "_show_settings"))
+	_button("MAIN MENU", Callable(self, "_show_main_menu"))
+
+func resume_game() -> void:
+	_screen = "game"
+	_root.visible = false
+	get_tree().paused = false
+
+func _show_garage() -> void:
+	_screen = "garage"
+	_root.visible = true
+	_clear_body()
+	var stats: Dictionary = player.call("get_vehicle_stats")
+	_heading("GARAGE", "%s | %s" % [str(stats.get("name", "Vehicle")), str(stats.get("drivetrain", "RWD"))])
+	var info := Label.new()
+	info.text = "%d HP  •  %d Nm  •  %d km/h\nOwned: %d / %d" % [int(stats.get("horsepower", 0)), int(stats.get("torque_nm", 0)), int(stats.get("max_speed_kmh", 0)), int(garage.call("get_owned_count")), int(garage.call("get_vehicle_count"))]
+	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_body.add_child(info)
+	_button("NEXT OWNED VEHICLE", func(): garage.call("next_vehicle"); _show_garage())
+	_button("BUY NEXT SHOWROOM VEHICLE", func(): _show_notice("Purchase successful." if garage.call("purchase_next_vehicle") else "Not enough credits or showroom complete."); _show_garage())
+	_button("PERFORMANCE UPGRADE", func(): _show_notice("Upgrade installed." if garage.call("purchase_performance_upgrade") else "Upgrade unavailable."); _show_garage())
+	_button("REPAIR VEHICLE", func(): _show_notice("Repair complete." if garage.call("service_repair") else "Repair unavailable."); _show_garage())
+	_button("REFUEL", func(): _show_notice("Refuelled." if garage.call("service_refuel") else "Refuel unavailable."); _show_garage())
+	_button("BACK", Callable(self, "_show_pause_or_main"))
+
+func _show_settings() -> void:
+	_screen = "settings"
+	_root.visible = true
+	_clear_body()
+	_heading("SETTINGS", "Mobile performance and driving preferences")
+	_button("GRAPHICS: " + str(settings.get("quality_preset")), func(): settings.call("cycle_quality", get_tree().root); _show_settings())
+	_button("AUDIO: " + ("ON" if bool(audio_manager.get("_enabled")) else "OFF"), func(): audio_manager.call("toggle_audio"); _show_settings())
+	_button("STEERING SENSITIVITY: %.1f" % float(settings.get("steering_sensitivity")), func(): settings.set("steering_sensitivity", clampf(float(settings.get("steering_sensitivity")) + 0.1, 0.5, 1.8)); settings.call("save_settings"); _show_settings())
+	_button("HUD SCALE: %.1f" % float(settings.get("hud_scale")), func(): settings.set("hud_scale", 0.7 if float(settings.get("hud_scale")) > 1.2 else float(settings.get("hud_scale")) + 0.1); settings.call("save_settings"); _show_settings())
+	_button("BACK", Callable(self, "_show_pause_or_main"))
+
+func _show_career() -> void:
+	_screen = "career"
+	_root.visible = true
+	_clear_body()
+	_heading("CAREER", "Daily rewards and driving contracts")
+	var daily := Label.new()
+	daily.text = "Daily streak: %d | Next reward: %d CR" % [int(progression.get("daily_streak")), int(progression.call("get_daily_reward_preview"))]
+	daily.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_body.add_child(daily)
+	_button("CLAIM DAILY CHECK-IN", Callable(self, "_claim_daily"))
+	for contract in progression.call("get_contracts"):
+		var progress_text := "%s\n%s\nProgress %.0f / %.0f | Reward %d CR" % [str(contract.title), str(contract.description), float(contract.progress), float(contract.target), int(contract.reward)]
+		var label := Label.new()
+		label.text = progress_text
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_body.add_child(label)
+		var contract_id := str(contract.id)
+		var claim := Button.new()
+		claim.text = "CLAIM" if float(contract.progress) >= float(contract.target) and not bool(contract.claimed) else ("COMPLETED" if bool(contract.claimed) else "IN PROGRESS")
+		claim.disabled = bool(contract.claimed) or float(contract.progress) < float(contract.target)
+		claim.pressed.connect(func(): progression.call("claim_contract", contract_id); _show_career())
+		_body.add_child(claim)
+	_button("BACK", Callable(self, "_show_pause_or_main"))
+
+func _claim_daily() -> void:
+	var reward := int(progression.call("claim_daily_checkin"))
+	_show_notice("Daily check-in: +%d CR" % reward if reward > 0 else "Daily check-in already claimed.")
+	if _screen == "career":
+		_show_career()
+
+func _show_pause_or_main() -> void:
+	if get_tree().paused:
+		_show_main_menu() if director.get("total_distance_km") == 0.0 else open_pause()
+	else:
+		resume_game()
+
+func _show_notice(message: String) -> void:
+	_notice.text = message
+	_notice.visible = true
+	_notice.position = Vector2(0, 20)
+	_notice.size = Vector2(800, 40)
+	_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+func _quit_game() -> void:
+	get_tree().quit()
