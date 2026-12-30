@@ -271,6 +271,10 @@ func _show_career() -> void:
 	daily.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_body.add_child(daily)
 	_button("CLAIM DAILY CHECK-IN", Callable(self, "_claim_daily"))
+	var career_summary := Label.new()
+	career_summary.text = "Achievements: %d | Contracts completed: %d | Lifetime drift: %d" % [(progression.get("claimed_achievements") as Array).size(), int(progression.get("total_contracts_completed")), int(progression.get("total_drift_points"))]
+	career_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_body.add_child(career_summary)
 	for contract in progression.call("get_contracts"):
 		var progress_text := "%s\n%s\nProgress %.0f / %.0f | Reward %d CR" % [str(contract.title), str(contract.description), float(contract.progress), float(contract.target), int(contract.reward)]
 		var label := Label.new()
