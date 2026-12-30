@@ -128,6 +128,7 @@ func open_pause() -> void:
 	_button("GARAGE", Callable(self, "_show_garage"))
 	_button("FAST TRAVEL & GPS", Callable(self, "_show_travel"))
 	_button("SPECIAL COLLECTION & AUCTIONS", Callable(self, "_show_special_collection"))
+	_button("EVENTS & CHALLENGES", Callable(self, "_show_events"))
 	_button("CAREER & CONTRACTS", Callable(self, "_show_career"))
 	_button("SETTINGS", Callable(self, "_show_settings"))
 	_button("MAIN MENU", Callable(self, "_show_main_menu"))
