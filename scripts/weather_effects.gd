@@ -74,3 +74,18 @@ func _build_particles() -> void:
 func _on_weather_changed(weather_name: String) -> void:
 	if is_instance_valid(rain):
 		rain.emitting = weather_name == "Rain"
+
+func set_quality(preset: String) -> void:
+	if not is_instance_valid(rain) or not is_instance_valid(petals):
+		return
+	match preset:
+		"Performance":
+			rain.amount = 100
+			petals.amount = 24
+		"High":
+			rain.amount = 420
+			petals.amount = 100
+		_:
+			rain.amount = 260
+			petals.amount = 55
+
