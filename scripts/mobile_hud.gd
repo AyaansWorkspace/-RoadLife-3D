@@ -20,7 +20,7 @@ func _process(_delta: float) -> void:
 	var distance := player.global_position.distance_to(_last_position)
 	if is_instance_valid(director): director.call("add_distance", distance)
 	_last_position = player.global_position
-	status_label.text = "%s | %02d:%02d" % [str(director.weather), int(director.clock_hours), int(fposmod(director.clock_hours * 60.0, 60.0))]
+	status_label.text = "%s | %02d:%02d" % [str(director.get("weather")), int(director.get("clock_hours")), int(fposmod(float(director.get("clock_hours")) * 60.0, 60.0))]
 
 func _build_hud() -> void:
 	var panel := ColorRect.new()
