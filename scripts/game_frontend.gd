@@ -107,6 +107,7 @@ func _show_main_menu() -> void:
 	_heading("ROADLIFE", "THE OPEN ROAD IS YOURS")
 	_button("PLAY", Callable(self, "resume_game"))
 	_button("GARAGE", Callable(self, "_show_garage"))
+	_button("70-VEHICLE REGISTRY", Callable(self, "_show_vehicle_registry"))
 	_button("FAST TRAVEL & GPS", Callable(self, "_show_travel"))
 	_button("SPECIAL COLLECTION & AUCTIONS", Callable(self, "_show_special_collection"))
 	_button("DAILY CHECK-IN", Callable(self, "_claim_daily"))
@@ -139,6 +140,26 @@ func resume_game() -> void:
 	_screen = "game"
 	_root.visible = false
 	get_tree().paused = false
+
+
+func _show_vehicle_registry() -> void:
+	_screen = "registry"
+	_root.visible = true
+	_panel.custom_minimum_size = Vector2(600, 580)
+	_panel.size = Vector2(600, 580)
+	_panel.position = Vector2(-300, -290)
+	_clear_body()
+	_heading("VEHICLE REGISTRY", "%d owned of %d vehicles" % [int(garage.call("get_owned_count")), int(garage.call("get_vehicle_count"))])
+	var specs: Array = garage.get("vehicle_specs")
+	var owned: Array = garage.get("owned")
+	for index in range(specs.size()):
+		var spec: RoadLifeVehicleSpec = specs[index]
+		var status := "OWNED" if bool(owned[index]) else "LOCKED"
+		var row := Label.new()
+		row.text = "%02d  %s  [%s]\n%s | %s | %s" % [index + 1, spec.display_name, status, spec.vehicle_class, spec.rarity, spec.acquisition_method]
+		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_body.add_child(row)
+	_button("BACK", Callable(self, "_show_pause_or_main"))
 
 func _show_garage() -> void:
 	_screen = "garage"
