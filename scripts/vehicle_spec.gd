@@ -28,3 +28,9 @@ extends Resource
 @export_range(1.05, 1.75, 0.01) var cabin_height_m := 1.43
 @export var front_design := "sport"
 @export var rear_design := "sport"
+
+@export_group("Collection metadata")
+@export var registry_id := ""
+@export var rarity := "Showroom"
+@export var acquisition_method := "ShowroomPurchase"
+@export var showroom_eligible := true
