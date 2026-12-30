@@ -24,6 +24,7 @@ var rpm := 850.0
 var headlights_on := false
 var camera_mode := 0
 var engine_on := true
+var speed_unit := "kmh"
 var indicator_mode := 0
 var _photo_mode := false
 var _camera: Camera3D
@@ -174,7 +175,8 @@ func _update_wheel_visuals(delta: float) -> void:
 
 func _update_hud() -> void:
 	if is_instance_valid(_speed_label):
-		_speed_label.text = "%03d km/h" % int(absf(forward_speed) * 3.6)
+		var displayed_speed := absf(forward_speed) * (2.236936 if speed_unit == "mph" else 3.6)
+		_speed_label.text = "%03d %s" % [int(displayed_speed), "mph" if speed_unit == "mph" else "km/h"]
 	if is_instance_valid(_gear_label):
 		_gear_label.text = "R" if forward_speed < -0.2 else str(gear)
 	if is_instance_valid(_rpm_label):
