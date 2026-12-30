@@ -50,6 +50,8 @@ var _gear_lever: Node3D
 var _driver_right_arm: Node3D
 var _last_gear := 1
 var _gear_animation_timer := 0.0
+var _previous_velocity := Vector3.ZERO
+var g_force := 0.0
 
 func _ready() -> void:
 	if vehicle_spec != null:
@@ -105,6 +107,8 @@ func _physics_process(delta: float) -> void:
 	_update_wheel_visuals(delta)
 	_update_hud()
 	_update_indicators(delta)
+	g_force = (velocity - _previous_velocity).length() / 9.81 / maxf(delta, 0.001)
+	_previous_velocity = velocity
 	if Input.is_action_just_pressed("toggle_camera"):
 		toggle_camera()
 	if Input.is_action_just_pressed("toggle_lights"):
@@ -348,6 +352,9 @@ func get_vehicle_stats() -> Dictionary:
 		"torque_nm": vehicle_spec.torque_nm,
 		"mass_kg": vehicle_spec.mass_kg,
 		"max_speed_kmh": vehicle_spec.max_speed_kmh,
+		"g_force": g_force,
+		"damage": damage,
+		"fuel_percent": fuel / maxf(fuel_capacity, 0.1) * 100.0,
 		"drivetrain": vehicle_spec.drivetrain,
 		"transmission": vehicle_spec.transmission
 	}
