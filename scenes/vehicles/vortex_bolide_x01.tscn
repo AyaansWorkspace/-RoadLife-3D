@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vortex_bolide_x01.gd" id="1_vortex"]
+
+[node name="VortexBolideX01" type="Node3D"]
+script = ExtResource("1_vortex")
