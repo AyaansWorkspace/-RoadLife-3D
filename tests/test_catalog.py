@@ -155,3 +155,23 @@ def test_world_streaming_uses_mobile_safe_radius():
     assert "StreetLightPole" in world
     assert "BuildingWindow" in world
     assert "window_material" not in world
+
+
+def test_vehicle_visual_factory_has_distinct_class_identity_families():
+    factory = (ROOT / "scripts/vehicle_visual_factory.gd").read_text()
+    for feature in [
+        "WheelArchCladding", "WagonRearRoofExtension", "MuscleHoodScoop",
+        "AerodynamicSideIntake", "RallyMudFlapFront", "ClassicHeadlampBezel",
+        "EVFrontLightBar", "LuxuryBeltlineTrim", "RoadsterRollHoop",
+    ]:
+        assert feature in factory
+
+
+def test_streamed_world_chunks_have_regional_landmark_sets():
+    world = (ROOT / "scripts/world_systems.gd").read_text()
+    for feature in [
+        "_build_regional_landmark", "CoastalWater", "CoastalShore",
+        "MountainRockFace", "MountainGuardWall", "IndustrialServiceYard",
+        "WarehouseLoadingDock",
+    ]:
+        assert feature in world
