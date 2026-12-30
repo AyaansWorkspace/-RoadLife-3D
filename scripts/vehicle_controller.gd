@@ -53,10 +53,10 @@ func _ready() -> void:
 	_steering_wheel = get_node_or_null("SteeringWheel") as MeshInstance3D
 	for node in find_children("Headlight*", "SpotLight3D", true, false):
 		_headlights.append(node as SpotLight3D)
-	for node in find_children("Wheel*", "MeshInstance3D", true, false):
-		_wheels.append(node as MeshInstance3D)
-	for node in find_children("Indicator*", "MeshInstance3D", true, false):
-		_indicator_lights.append(node as MeshInstance3D)
+	_cache_vehicle_visuals()
+	for node in find_children("Headlight*", "SpotLight3D", true, false):
+		if not _headlights.has(node):
+			_headlights.append(node as SpotLight3D)
 
 func _cache_vehicle_visuals() -> void:
 	_wheels.clear()
