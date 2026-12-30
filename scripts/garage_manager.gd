@@ -5,6 +5,7 @@ var vehicle_specs: Array[RoadLifeVehicleSpec] = []
 var selected_index := 0
 var owned: Array[bool] = []
 var upgrade_level := 0
+var upgrade_levels: Dictionary = {}
 var player: CharacterBody3D
 var director: Node
 
@@ -25,6 +26,7 @@ func setup(vehicle: CharacterBody3D, game_director: Node) -> void:
 		if not owned[selected_index]:
 			selected_index = 0
 		upgrade_level = clampi(int(cfg.get_value("garage", "upgrade_level", 0)), 0, 5)
+		upgrade_levels = cfg.get_value("garage", "upgrade_levels", {})
 	_apply_selected()
 
 func next_vehicle() -> void:
@@ -98,6 +100,10 @@ func service_refuel() -> bool:
 	return true
 
 func purchase_performance_upgrade() -> bool:
+	if vehicle_specs.is_empty() or not RoadLifeSpecialVehicleRegistry.can_be_upgraded(vehicle_specs[selected_index].registry_id) and not vehicle_specs[selected_index].showroom_eligible:
+		return false
+	var vehicle_key := vehicle_specs[selected_index].registry_id
+	upgrade_level = clampi(int(upgrade_levels.get(vehicle_key, 0)), 0, 5)
 	if upgrade_level >= 5:
 		return false
 	var price := 900 + upgrade_level * 700
@@ -105,6 +111,7 @@ func purchase_performance_upgrade() -> bool:
 		return false
 	director.call("spend_credits", price)
 	upgrade_level += 1
+	upgrade_levels[vehicle_key] = upgrade_level
 	_apply_selected()
 	return true
 
@@ -113,6 +120,7 @@ func _apply_selected() -> void:
 		return
 	var spec := vehicle_specs[selected_index]
 	player.call("apply_vehicle_spec", spec)
+	upgrade_level = clampi(int(upgrade_levels.get(spec.registry_id, 0)), 0, 5)
 	for level in range(upgrade_level):
 		player.set("acceleration", float(player.get("acceleration")) * 1.06)
 		player.set("max_speed", float(player.get("max_speed")) * 1.025)
@@ -124,4 +132,5 @@ func _save() -> void:
 	cfg.set_value("garage", "selected", selected_index)
 	cfg.set_value("garage", "owned", owned)
 	cfg.set_value("garage", "upgrade_level", upgrade_level)
+	cfg.set_value("garage", "upgrade_levels", upgrade_levels)
 	cfg.save("user://roadlife_garage.cfg")
