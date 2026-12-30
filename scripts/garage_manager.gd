@@ -8,10 +8,12 @@ var upgrade_level := 0
 var upgrade_levels: Dictionary = {}
 var player: CharacterBody3D
 var director: Node
+var world_systems: Node
 
-func setup(vehicle: CharacterBody3D, game_director: Node) -> void:
+func setup(vehicle: CharacterBody3D, game_director: Node, world: Node = null) -> void:
 	player = vehicle
 	director = game_director
+	world_systems = world
 	vehicle_specs = RoadLifeVehicleCollection.build_all()
 	owned.resize(vehicle_specs.size())
 	owned.fill(false)
@@ -94,12 +96,16 @@ func get_vehicle_class() -> String:
 	return vehicle_specs[selected_index].vehicle_class if not vehicle_specs.is_empty() else "Unknown"
 
 func service_repair() -> bool:
+	if not is_instance_valid(world_systems) or not bool(world_systems.call("is_near_service_station")):
+		return false
 	if float(player.get("damage")) <= 0.0 or not director.call("spend_credits", 150):
 		return false
 	player.call("repair")
 	return true
 
 func service_refuel() -> bool:
+	if not is_instance_valid(world_systems) or not bool(world_systems.call("is_near_service_station")):
+		return false
 	var cost := int(ceil(maxf(0.0, float(player.get("fuel_capacity")) - float(player.get("fuel"))) * 3.0))
 	if cost <= 0 or not director.call("spend_credits", cost):
 		return false
