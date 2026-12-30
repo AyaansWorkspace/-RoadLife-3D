@@ -33,6 +33,8 @@ var _speed_label: Label
 var _gear_label: Label
 var _rpm_label: Label
 var _fuel_label: Label
+var _indicator_lights: Array[MeshInstance3D] = []
+var _indicator_timer := 0.0
 
 func _ready() -> void:
 	if vehicle_spec != null:
@@ -49,6 +51,8 @@ func _ready() -> void:
 		_headlights.append(node as SpotLight3D)
 	for node in find_children("Wheel*", "MeshInstance3D", true, false):
 		_wheels.append(node as MeshInstance3D)
+	for node in find_children("Indicator*", "MeshInstance3D", true, false):
+		_indicator_lights.append(node as MeshInstance3D)
 
 func bind_hud(speed: Label, gear_text: Label, rpm_text: Label, fuel_text: Label) -> void:
 	_speed_label = speed
@@ -62,6 +66,7 @@ func _physics_process(delta: float) -> void:
 	_update_powertrain(delta)
 	_update_wheel_visuals(delta)
 	_update_hud()
+	_update_indicators(delta)
 	if Input.is_action_just_pressed("toggle_camera"):
 		toggle_camera()
 	if Input.is_action_just_pressed("toggle_lights"):
@@ -80,8 +85,13 @@ func _read_controls(delta: float) -> void:
 	var brake_input := Input.get_action_strength("brake")
 	steering_input = Input.get_axis("steer_left", "steer_right")
 	var damage_factor := 1.0 - clampf(damage * 0.25, 0.0, 0.25)
+	var speed_ratio := clampf(absf(forward_speed) / maxf(max_speed, 0.1), 0.0, 1.0)
+	var torque_factor := 1.18 - 0.42 * speed_ratio
+	var mass_factor := 1.0
+	if vehicle_spec != null:
+		mass_factor = clampf(1420.0 / maxf(vehicle_spec.mass_kg, 500.0), 0.72, 1.3)
 	if throttle > 0.0 and fuel > 0.0:
-		forward_speed = move_toward(forward_speed, max_speed * damage_factor, acceleration * throttle * delta)
+		forward_speed = move_toward(forward_speed, max_speed * damage_factor, acceleration * torque_factor * mass_factor * throttle * delta)
 	elif brake_input > 0.0:
 		if forward_speed > 0.35:
 			forward_speed = move_toward(forward_speed, 0.0, braking * brake_input * delta)
@@ -112,6 +122,8 @@ func _apply_motion(delta: float) -> void:
 	if get_slide_collision_count() > 0:
 		var impact_speed_after := Vector2(velocity.x, velocity.z).length()
 		var lost_speed := maxf(0.0, impact_speed_before - impact_speed_after)
+		if lost_speed > 1.0:
+			forward_speed = minf(forward_speed, impact_speed_after)
 		if impact_speed_before > 8.0 and lost_speed > 2.5:
 			damage = clampf(damage + minf(lost_speed * 0.0015, 0.08), 0.0, 1.0)
 
@@ -119,7 +131,7 @@ func _update_powertrain(delta: float) -> void:
 	var speed_kmh := absf(forward_speed) * 3.6
 	gear = 1 if speed_kmh < 35.0 else (2 if speed_kmh < 70.0 else (3 if speed_kmh < 110.0 else (4 if speed_kmh < 160.0 else 5)))
 	rpm = clampf(850.0 + speed_kmh * 36.0 / float(gear), 850.0, 7200.0)
-	if forward_speed > 0.0 and fuel > 0.0:
+	if forward_speed > 0.0 and fuel > 0.0 and engine_on:
 		fuel = maxf(0.0, fuel - delta * (0.00035 + Input.get_action_strength("accelerate") * 0.0012))
 
 func _update_wheel_visuals(delta: float) -> void:
@@ -171,6 +183,24 @@ func toggle_engine() -> void:
 
 func set_indicator(direction: int) -> void:
 	indicator_mode = 0 if indicator_mode == direction else direction
+	_indicator_timer = 0.0
+	_update_indicator_visibility(true)
+
+func _update_indicators(delta: float) -> void:
+	if indicator_mode == 0:
+		return
+	_indicator_timer += delta
+	if _indicator_timer >= 0.45:
+		_indicator_timer = 0.0
+		_update_indicator_visibility(false)
+
+func _update_indicator_visibility(force_on: bool) -> void:
+	var lit := force_on or _indicator_timer < 0.22
+	for lamp in _indicator_lights:
+		if not is_instance_valid(lamp):
+			continue
+		var is_left := lamp.name.contains("Left")
+		lamp.visible = lit and ((indicator_mode < 0 and is_left) or (indicator_mode > 0 and not is_left))
 
 func set_photo_mode(enabled: bool) -> void:
 	_photo_mode = enabled

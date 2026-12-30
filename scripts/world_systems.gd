@@ -81,9 +81,20 @@ func _build_chunk(key: Vector2i) -> Node3D:
 		for dash in range(5):
 			_add_box(chunk, "LaneDash", Vector3(0.16, 0.025, 5), Vector3(0, 0.14, -48.0 + float(dash) * 24.0), Color(0.88, 0.84, 0.72), false)
 		for side in [-1.0, 1.0]:
+			_add_box(chunk, "LaneEdgeLine", Vector3(0.12, 0.026, chunk_size), Vector3(side * 7.35, 0.145, 0), Color(0.92, 0.88, 0.74), false)
+			_add_box(chunk, "LaneDivider", Vector3(0.10, 0.026, chunk_size), Vector3(side * 3.0, 0.145, 0), Color(0.84, 0.82, 0.72), false)
+			_add_box(chunk, "SafetyBarrier", Vector3(0.18, 0.82, chunk_size), Vector3(side * 10.4, 0.46, 0), Color(0.48, 0.52, 0.54), true)
+		for side in [-1.0, 1.0]:
 			_add_box(chunk, "RoadShoulder", Vector3(2.2, 0.08, chunk_size), Vector3(side * 9.0, 0.02, 0), Color(0.34, 0.32, 0.27), false)
 	elif posmod(key.x, 3) == 0:
 		_add_box(chunk, "CrossRoad", Vector3(chunk_size, 0.1, 10), Vector3(0, 0.02, 0), Color(0.07, 0.075, 0.08), false)
+	if key.x == 0:
+		for side in [-1.0, 1.0]:
+			for lamp_index in range(4):
+				var lamp_z := -48.0 + float(lamp_index) * 32.0
+				_add_box(chunk, "StreetLightPole", Vector3(0.12, 5.2, 0.12), Vector3(side * 11.8, 2.6, lamp_z), Color(0.24, 0.27, 0.29), false)
+				_add_box(chunk, "StreetLightArm", Vector3(1.1, 0.10, 0.12), Vector3(side * 11.35, 5.1, lamp_z), Color(0.24, 0.27, 0.29), false)
+				_add_box(chunk, "StreetLightHead", Vector3(0.48, 0.13, 0.30), Vector3(side * 10.9, 5.05, lamp_z), Color(0.86, 0.78, 0.56), false)
 	_build_region_props(chunk, key)
 	return chunk
 
@@ -118,25 +129,52 @@ func _build_region_props(chunk: Node3D, key: Vector2i) -> void:
 func _make_tree(parent: Node3D, x: float, z: float, sakura: bool, rng: RandomNumberGenerator) -> void:
 	var trunk_color := Color(0.25, 0.16, 0.10)
 	_add_box(parent, "TreeTrunk", Vector3(0.32, 2.4, 0.32), Vector3(x, 1.2, z), trunk_color, false)
-	var crown := MeshInstance3D.new()
-	var sphere := SphereMesh.new()
-	sphere.radius = rng.randf_range(1.0, 1.6)
-	sphere.height = sphere.radius * 1.8
-	crown.mesh = sphere
-	crown.position = Vector3(x, 3.0, z)
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.78, 0.52, 0.66) if sakura else Color(0.13, 0.32, 0.18)
-	material.roughness = 0.9
-	crown.material_override = material
-	parent.add_child(crown)
+	var crown_color := Color(0.78, 0.52, 0.66) if sakura else Color(0.13, 0.32, 0.18)
+	for cluster in range(3):
+		var crown := MeshInstance3D.new()
+		var sphere := SphereMesh.new()
+		sphere.radius = rng.randf_range(0.9, 1.35)
+		sphere.height = sphere.radius * 1.8
+		crown.mesh = sphere
+		crown.position = Vector3(x + rng.randf_range(-0.7, 0.7), 2.85 + rng.randf_range(-0.25, 0.4), z + rng.randf_range(-0.65, 0.65))
+		crown.scale = Vector3(1.0, 0.8, 1.0)
+		var material := StandardMaterial3D.new()
+		material.albedo_color = crown_color
+		material.roughness = 0.9
+		crown.material_override = material
+		parent.add_child(crown)
 
 func _make_building(parent: Node3D, x: float, z: float, rng: RandomNumberGenerator) -> void:
 	var height := rng.randf_range(5.0, 18.0)
-	_add_box(parent, "IndustrialBuilding", Vector3(rng.randf_range(7, 13), height, rng.randf_range(7, 12)), Vector3(x, height * 0.5, z), Color(0.30, 0.34, 0.37), false)
+	var width := rng.randf_range(7.0, 13.0)
+	var depth := rng.randf_range(7.0, 12.0)
+	_add_box(parent, "IndustrialBuilding", Vector3(width, height, depth), Vector3(x, height * 0.5, z), Color(0.30, 0.34, 0.37), false)
+	_add_box(parent, "BuildingRoof", Vector3(width + 0.35, 0.22, depth + 0.35), Vector3(x, height + 0.1, z), Color(0.18, 0.21, 0.24), false)
+	var window_material := StandardMaterial3D.new()
+	window_material.albedo_color = Color(0.16, 0.24, 0.29)
+	window_material.metallic = 0.25
+	window_material.roughness = 0.28
+	for floor_index in range(maxi(1, int(height / 3.0))):
+		for column in range(3):
+			var wx := x - width * 0.31 + float(column) * width * 0.31
+			var wy := 1.7 + float(floor_index) * 2.7
+			_add_box(parent, "BuildingWindow", Vector3(0.9, 1.15, 0.035), Vector3(wx, wy, z - depth * 0.5 - 0.025), window_material, false)
 
 func _make_rock(parent: Node3D, x: float, z: float, rng: RandomNumberGenerator) -> void:
 	var size := rng.randf_range(2.0, 7.0)
-	_add_box(parent, "MountainRock", Vector3(size, size * 0.7, size), Vector3(x, size * 0.32, z), Color(0.34, 0.37, 0.38), false)
+	var rock := MeshInstance3D.new()
+	rock.name = "MountainRock"
+	var sphere := SphereMesh.new()
+	sphere.radius = 1.0
+	sphere.height = 2.0
+	rock.mesh = sphere
+	rock.scale = Vector3(size * 0.72, size * 0.48, size)
+	rock.position = Vector3(x, size * 0.32, z)
+	var stone := StandardMaterial3D.new()
+	stone.albedo_color = Color(0.34, 0.37, 0.38)
+	stone.roughness = 0.94
+	rock.material_override = stone
+	parent.add_child(rock)
 
 func _add_box(parent: Node3D, node_name: String, size: Vector3, at: Vector3, color: Color, collision: bool) -> void:
 	var visual := MeshInstance3D.new()
@@ -144,10 +182,21 @@ func _add_box(parent: Node3D, node_name: String, size: Vector3, at: Vector3, col
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	visual.mesh = mesh
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.86
-	visual.material_override = material
+	if node_name == "Highway" or node_name == "CrossRoad":
+		var asphalt := ShaderMaterial.new()
+		asphalt.shader = load("res://shaders/asphalt.gdshader")
+		asphalt.set_shader_parameter("asphalt_base", color)
+		visual.material_override = asphalt
+	elif node_name == "Terrain":
+		var terrain := ShaderMaterial.new()
+		terrain.shader = load("res://shaders/terrain.gdshader")
+		terrain.set_shader_parameter("ground_base", color)
+		visual.material_override = terrain
+	else:
+		var material := StandardMaterial3D.new()
+		material.albedo_color = color
+		material.roughness = 0.86
+		visual.material_override = material
 	visual.position = at
 	parent.add_child(visual)
 	if collision:
@@ -169,25 +218,8 @@ func _create_traffic() -> void:
 		car.set_meta("lane", lane)
 		car.set_meta("speed", lerpf(traffic_min_speed, traffic_max_speed, float(i) / maxf(1.0, float(traffic_count - 1))))
 		car.set_meta("offset", float(i) * 38.0 + 35.0)
-		var body := MeshInstance3D.new()
-		var body_mesh := BoxMesh.new()
-		body_mesh.size = Vector3(1.8, 0.7, 3.8)
-		body.mesh = body_mesh
-		body.position.y = 0.65
-		var paint := StandardMaterial3D.new()
-		paint.albedo_color = [Color(0.15, 0.32, 0.62), Color(0.65, 0.65, 0.68), Color(0.62, 0.18, 0.10), Color(0.12, 0.14, 0.16)][i % 4]
-		paint.metallic = 0.45
-		body.material_override = paint
-		car.add_child(body)
-		var cabin := MeshInstance3D.new()
-		var cabin_mesh := BoxMesh.new()
-		cabin_mesh.size = Vector3(1.45, 0.5, 1.7)
-		cabin.mesh = cabin_mesh
-		cabin.position = Vector3(0, 1.15, -0.1)
-		var glass := StandardMaterial3D.new()
-		glass.albedo_color = Color(0.04, 0.07, 0.09)
-		cabin.material_override = glass
-		car.add_child(cabin)
+		var traffic_factory: Script = load("res://scripts/vehicle_visual_factory.gd")
+		traffic_factory.build(car, null, [Color(0.15, 0.32, 0.62), Color(0.65, 0.65, 0.68), Color(0.62, 0.18, 0.10), Color(0.12, 0.14, 0.16)][i % 4])
 		add_child(car)
 		_traffic.append(car)
 

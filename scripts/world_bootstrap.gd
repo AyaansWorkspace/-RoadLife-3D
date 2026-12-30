@@ -23,15 +23,23 @@ func _build_environment() -> void:
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.72, 0.79, 0.9)
-	environment.ambient_light_energy = 0.7
+	environment.ambient_light_energy = 0.85
+	environment.reflected_light_source = Environment.REFLECTION_SOURCE_BG
+	environment.glow_enabled = true
+	environment.glow_intensity = 0.22
+	environment.glow_strength = 0.45
+	environment.tonemap_exposure = 1.05
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	world_environment.environment = environment
 	add_child(world_environment)
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
 	sun.rotation_degrees = Vector3(-48, -32, 0)
-	sun.light_energy = 1.0
+	sun.light_energy = 1.15
 	sun.shadow_enabled = true
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.directional_shadow_max_distance = 110.0
+	sun.shadow_bias = 0.035
 	add_child(sun)
 
 func _build_world() -> void:
@@ -65,6 +73,9 @@ func _build_vehicle() -> CharacterBody3D:
 	var camera := Camera3D.new()
 	camera.name = "ChaseCamera"
 	camera.current = true
+	camera.fov = 76.0
+	camera.near = 0.08
+	camera.far = 1600.0
 	camera.position = Vector3(0, 1, 0)
 	camera.rotation_degrees.x = -12
 	pivot.add_child(camera)
@@ -81,46 +92,8 @@ func _build_vehicle() -> CharacterBody3D:
 	return car
 
 func _add_car_mesh(car: Node3D) -> void:
-	var body := MeshInstance3D.new()
-	var body_mesh := BoxMesh.new()
-	body_mesh.size = Vector3(2, 0.65, 4.1)
-	body.mesh = body_mesh
-	body.position.y = 0.55
-	var paint := StandardMaterial3D.new()
-	paint.albedo_color = Color(0.68, 0.08, 0.06)
-	paint.metallic = 0.72
-	paint.roughness = 0.25
-	body.material_override = paint
-	car.add_child(body)
-	var cabin := MeshInstance3D.new()
-	var cabin_mesh := BoxMesh.new()
-	cabin_mesh.size = Vector3(1.65, 0.55, 1.9)
-	cabin.mesh = cabin_mesh
-	cabin.position = Vector3(0, 1.12, -0.15)
-	var glass := StandardMaterial3D.new()
-	glass.albedo_color = Color(0.055, 0.09, 0.12, 0.34)
-	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass.metallic = 0.3
-	glass.roughness = 0.18
-	cabin.material_override = glass
-	car.add_child(cabin)
-	var wheel_index := 0
-	for x in [-0.94, 0.94]:
-		for z in [-1.35, 1.35]:
-			var wheel := MeshInstance3D.new()
-			wheel.name = ["WheelRL", "WheelFL", "WheelRR", "WheelFR"][wheel_index]
-			wheel_index += 1
-			var wheel_mesh := CylinderMesh.new()
-			wheel_mesh.top_radius = 0.38
-			wheel_mesh.bottom_radius = 0.38
-			wheel_mesh.height = 0.24
-			wheel.mesh = wheel_mesh
-			wheel.position = Vector3(x, 0.2, z)
-			wheel.rotation_degrees.z = 90
-			var rubber := StandardMaterial3D.new()
-			rubber.albedo_color = Color(0.025, 0.025, 0.03)
-			wheel.material_override = rubber
-			car.add_child(wheel)
+	var visual_factory: Script = load("res://scripts/vehicle_visual_factory.gd")
+	visual_factory.build(car, car.get("vehicle_spec"))
 
 func _add_tree(x: float, z: float, seed: int) -> void:
 	var trunk := _make_mesh_box(Vector3(0.35, 2, 0.35), Color(0.25, 0.16, 0.1))

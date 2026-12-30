@@ -1,240 +1,312 @@
-# RoadLife 3D — 175-upgrade initialization
+# RoadLife 3D — 250-upgrade master roadmap
 
-This branch initializes exactly 25 major systems and 150 supporting upgrades (six per major system). Statuses distinguish working foundations from queued implementation work.
+This roadmap contains exactly 50 major systems and 200 supporting upgrades (four per major system). `foundation_in_progress` means a first implementation exists but requires further development and testing. `planned` means it is not yet implemented as a complete feature. Nothing is marked complete solely because it appears in this catalogue.
 
-## Major systems
+## 50 major systems
 
-1. **Vehicle physics** (vehicle_physics)
-2. **Camera system** (camera_system)
-3. **Vehicle visuals** (vehicle_visuals)
-4. **Garage** (garage)
-5. **Customization** (customization)
-6. **Open world** (open_world)
-7. **Roads and regions** (roads_regions)
-8. **Traffic** (traffic)
-9. **Driver AI** (driver_ai)
-10. **Drift and events** (drift_events)
-11. **Missions** (missions)
-12. **Progression** (progression)
-13. **Fuel and service** (fuel_service)
-14. **Weather** (weather)
-15. **Day and night** (time_cycle)
-16. **Lighting and audio** (lighting_audio)
-17. **Interface** (interface)
-18. **Mobile input** (mobile_input)
-19. **Performance** (performance)
-20. **World streaming** (streaming)
-21. **Vehicle damage** (damage)
-22. **Navigation** (navigation)
-23. **Photo and replay** (photo_replay)
-24. **Discovery** (discovery)
-25. **Settings and saves** (settings_save)
+1. **Vehicle dynamics and physics** — `vehicle_physics` (foundation_in_progress)
+   - [ ] Throttle response
+   - [ ] Torque curve shaping
+   - [ ] Engine braking
+   - [ ] Throttle lift response
 
-## Supporting upgrades
+2. **Engine and powertrain simulation** — `powertrain` (foundation_in_progress)
+   - [ ] Horsepower delivery
+   - [ ] Torque band
+   - [ ] Engine load response
+   - [ ] Cooling and thermal visual feedback
 
-### 1. Vehicle physics
-- [ ] Throttle curve
-- [ ] Brake strength
-- [ ] Coast drag
-- [ ] Low-speed steering assist
-- [ ] High-speed steering reduction
-- [ ] Grip recovery
+3. **Transmission and drivetrain** — `transmission` (foundation_in_progress)
+   - [ ] Automatic shift points
+   - [ ] Manual gear selection
+   - [ ] Gear ratios
+   - [ ] Differential behaviour
 
-### 2. Camera system
-- [ ] Follow damping
-- [ ] Collision margin
-- [ ] Look-ahead distance
-- [ ] Cockpit FOV
-- [ ] Hood offset
-- [ ] Camera shake
+4. **Tyres and suspension** — `tyres_suspension` (foundation_in_progress)
+   - [ ] Spring and damper tuning
+   - [ ] Suspension travel
+   - [ ] Tyre contact model
+   - [ ] Body roll response
 
-### 3. Vehicle visuals
-- [ ] Primary paint
-- [ ] Secondary paint
-- [ ] Metallic slider
-- [ ] Roughness slider
-- [ ] Window tint
-- [ ] Wheel material
+5. **Drift and handling model** — `drift_handling` (foundation_in_progress)
+   - [ ] Slip angle model
+   - [ ] Drift scoring and combo
+   - [ ] Counter-steer response
+   - [ ] Grip recovery
 
-### 4. Garage
-- [ ] Garage filter
-- [ ] Vehicle class tags
-- [ ] Preview rotation
-- [ ] Stat comparison
-- [ ] Favourite vehicle
-- [ ] Spawn confirmation
+6. **High-detail vehicle models** — `vehicle_models` (foundation_in_progress)
+   - [ ] Body panel topology
+   - [ ] Vehicle-specific proportions
+   - [ ] Wheelbase and track width
+   - [ ] LOD-ready mesh structure
 
-### 5. Customization
-- [ ] Paint presets
-- [ ] Wheel radius
-- [ ] Ride-height presets
-- [ ] Front grip tune
-- [ ] Rear grip tune
-- [ ] Tune reset
+7. **Automotive materials and paint** — `vehicle_materials` (planned)
+   - [ ] Metallic and clearcoat paint
+   - [ ] Paint flake response
+   - [ ] Glass tint and reflections
+   - [ ] Rubber and trim materials
 
-### 6. Open world
-- [ ] Region ID
-- [ ] World seed
-- [ ] Ground material
-- [ ] Road material
-- [ ] Landmark visibility
-- [ ] World debug overlay
+8. **Cockpit and interior simulation** — `cockpit` (foundation_in_progress)
+   - [ ] Dashboard instrumentation
+   - [ ] Steering wheel and controls
+   - [ ] Seat and console geometry
+   - [ ] Mirror and visibility setup
 
-### 7. Roads and regions
-- [ ] Lane width
-- [ ] Edge line width
-- [ ] Stripe spacing
-- [ ] Shoulder width
-- [ ] Prop spacing
-- [ ] Banner duration
+9. **Vehicle lighting and indicators** — `vehicle_lighting` (planned)
+   - [ ] Headlight beam pattern
+   - [ ] Brake and tail lamps
+   - [ ] Turn signal animation
+   - [ ] Reverse and cabin lights
 
-### 8. Traffic
-- [ ] Spawn interval
-- [ ] Maximum traffic
-- [ ] Minimum speed
-- [ ] Maximum speed
-- [ ] Spawn radius
-- [ ] Despawn radius
+10. **Localized visual damage** — `vehicle_damage` (foundation_in_progress)
+   - [ ] Impact-zone deformation data
+   - [ ] Scratches and paint transfer
+   - [ ] Repair and restore visuals
+   - [ ] Damage state persistence
 
-### 9. Driver AI
-- [ ] Cruise speed
-- [ ] Braking distance
-- [ ] Lane offset
-- [ ] Signal delay
-- [ ] Yield distance
-- [ ] Reaction delay
+11. **Garage and vehicle collection** — `garage` (planned)
+   - [ ] Vehicle class filters
+   - [ ] Collection ownership
+   - [ ] Vehicle preview turntable
+   - [ ] Vehicle comparison
 
-### 10. Drift and events
-- [ ] Drift multiplier
-- [ ] Angle threshold
-- [ ] Speed threshold
-- [ ] Combo grace period
-- [ ] Checkpoint radius
-- [ ] Result persistence
+12. **Vehicle customization** — `customization` (planned)
+   - [ ] Paint and livery presets
+   - [ ] Wheel and rim selection
+   - [ ] Ride height and stance
+   - [ ] Body accessories
 
-### 11. Missions
-- [ ] Mission title
-- [ ] Mission description
-- [ ] Target distance
-- [ ] Time limit
-- [ ] Reward credits
-- [ ] Retry option
+13. **Performance tuning and dyno** — `performance_tuning` (planned)
+   - [ ] Dyno power curves
+   - [ ] Upgrade compatibility
+   - [ ] Handling setup presets
+   - [ ] Tune comparison
 
-### 12. Progression
-- [ ] Starting credits
-- [ ] Distance reward interval
-- [ ] Distance reward amount
-- [ ] Unlock requirement
-- [ ] Reward popup duration
-- [ ] Career percentage
+14. **Vehicle audio and acoustics** — `vehicle_audio` (planned)
+   - [ ] Engine load audio
+   - [ ] Gearshift and exhaust audio
+   - [ ] Tyre and road audio
+   - [ ] Interior and exterior mix
 
-### 13. Fuel and service
-- [ ] Tank capacity
-- [ ] Fuel per kilometre
-- [ ] Fuel warning
-- [ ] Service radius
-- [ ] Repair cost multiplier
-- [ ] Fuel price
+15. **Camera and photo studio** — `camera_photo` (planned)
+   - [ ] Cockpit and chase camera
+   - [ ] Camera smoothing and collision
+   - [ ] Photo exposure and FOV
+   - [ ] Cinematic camera paths
 
-### 14. Weather
-- [ ] Rain intensity
-- [ ] Fog density
-- [ ] Blend duration
-- [ ] Wet reflection
-- [ ] Wet grip adjustment
-- [ ] Weather cycle toggle
+16. **Seamless open world** — `open_world` (foundation_in_progress)
+   - [ ] Connected world regions
+   - [ ] Landmark discovery
+   - [ ] World seed and region identity
+   - [ ] Offline world continuity
 
-### 15. Day and night
-- [ ] Start hour
-- [ ] Day length
-- [ ] Night ambient
-- [ ] Sunrise time
-- [ ] Sunset time
-- [ ] Clock format
+17. **World streaming and LOD** — `world_streaming` (foundation_in_progress)
+   - [ ] Chunk loading and unloading
+   - [ ] Distance-based LOD
+   - [ ] Object pooling
+   - [ ] Memory budget controls
 
-### 16. Lighting and audio
-- [ ] Headlight intensity
-- [ ] Indicator interval
-- [ ] Master volume
-- [ ] Engine volume
-- [ ] Environment volume
-- [ ] Mute toggle
+18. **Terrain and landscape** — `terrain` (foundation_in_progress)
+   - [ ] Slope and elevation variation
+   - [ ] Terrain material blending
+   - [ ] Rock and cliff formations
+   - [ ] Roadside terrain shaping
 
-### 17. Interface
-- [ ] HUD scale
-- [ ] HUD opacity
-- [ ] Speed units
-- [ ] Minimap toggle
-- [ ] Telemetry toggle
-- [ ] Pause on focus loss
+19. **Road network and road surfaces** — `road_network` (foundation_in_progress)
+   - [ ] Highway and arterial roads
+   - [ ] Mountain switchbacks
+   - [ ] Road markings and signs
+   - [ ] Junction and shoulder geometry
 
-### 18. Mobile input
-- [ ] Touch button size
-- [ ] Touch opacity
-- [ ] Steering sensitivity
-- [ ] Steering deadzone
-- [ ] Touch layout
-- [ ] Haptics toggle
+20. **Regional environments and biomes** — `regional_biomes` (planned)
+   - [ ] Coastal environment
+   - [ ] Japanese countryside
+   - [ ] Industrial harbour
+   - [ ] Mountain forest region
 
-### 19. Performance
-- [ ] Shadow distance
-- [ ] Texture quality
-- [ ] Effects quality
-- [ ] Anti-aliasing
-- [ ] Resolution scale
-- [ ] FPS display
+21. **Vegetation and foliage** — `vegetation` (planned)
+   - [ ] Tree variety and silhouettes
+   - [ ] Sakura foliage and petals
+   - [ ] Wind response
+   - [ ] Vegetation density LOD
 
-### 20. World streaming
-- [ ] Chunk load radius
-- [ ] Chunk unload radius
-- [ ] LOD distance
-- [ ] Prop density
-- [ ] Occlusion culling
-- [ ] Pool capacity
+22. **Architecture and landmarks** — `buildings` (foundation_in_progress)
+   - [ ] Industrial buildings
+   - [ ] Japanese roadside structures
+   - [ ] Distant skyline silhouettes
+   - [ ] Landmark architecture
 
-### 21. Vehicle damage
-- [ ] Damage display
-- [ ] Impact flash
-- [ ] Damage cap
-- [ ] Repair cooldown
-- [ ] Handling damage scale
-- [ ] Reset damage on recovery
+23. **Dynamic weather** — `weather` (foundation_in_progress)
+   - [ ] Rain and wet surfaces
+   - [ ] Fog and visibility
+   - [ ] Weather transitions
+   - [ ] Wind and particle effects
 
-### 22. Navigation
-- [ ] Waypoint size
-- [ ] Route visibility
-- [ ] Destination distance
-- [ ] District display
-- [ ] Navigation update
-- [ ] Map zoom
+24. **Time of day and lighting** — `day_night` (planned)
+   - [ ] Sun and sky progression
+   - [ ] Night lighting balance
+   - [ ] Sunrise and sunset grading
+   - [ ] Headlight dependent visibility
 
-### 23. Photo and replay
-- [ ] Photo FOV
-- [ ] Photo exposure
-- [ ] Hide HUD
-- [ ] Replay interval
-- [ ] Replay speed
-- [ ] Camera easing
+25. **Water and coastal simulation** — `water` (foundation_in_progress)
+   - [ ] Coastal water surfaces
+   - [ ] Shoreline transitions
+   - [ ] Water reflections
+   - [ ] Animated wave motion
 
-### 24. Discovery
-- [ ] Discovery reward
-- [ ] Banner duration
-- [ ] Marker style
-- [ ] Landmark radius
-- [ ] Discovery audio
-- [ ] Completion tracker
+26. **Traffic simulation** — `traffic` (foundation_in_progress)
+   - [ ] Traffic density and spawn
+   - [ ] Vehicle variety
+   - [ ] Lane positioning
+   - [ ] Traffic despawn and pooling
 
-### 25. Settings and saves
-- [ ] Autosave interval
-- [ ] Profile slots
-- [ ] Reset settings
-- [ ] Schema version
-- [ ] Last vehicle save
-- [ ] Last district save
+27. **Traffic behaviour and rules** — `traffic_ai` (planned)
+   - [ ] Adaptive cruise speeds
+   - [ ] Following distance
+   - [ ] Intersection yielding
+   - [ ] Signal and indicator behaviour
 
-## Status meanings
-- foundation_active: first-pass working implementation exists.
-- foundation_setting_or_hook: a usable setting or integration hook exists; full feature depth remains.
-- initialized_queued: uniquely identified and linked to its major system, but not yet implemented as finished gameplay.
+28. **Racing opponents and AI** — `racing_ai` (planned)
+   - [ ] Opponent path following
+   - [ ] Overtake and defend logic
+   - [ ] Racing line selection
+   - [ ] Difficulty profiles
 
-A feature is marked complete only after implementation, reproducible tests and, where relevant, Android-device validation.
+29. **Driving events and challenges** — `events` (planned)
+   - [ ] Checkpoint time trials
+   - [ ] Drift challenges
+   - [ ] Speed zones
+   - [ ] Event results and rewards
+
+30. **Missions and activities** — `missions` (planned)
+   - [ ] Delivery and exploration tasks
+   - [ ] Distance challenges
+   - [ ] Photo discoveries
+   - [ ] Mission retry and tracking
+
+31. **Progression and rewards** — `progression` (foundation_in_progress)
+   - [ ] Career milestones
+   - [ ] District completion
+   - [ ] Vehicle unlock progression
+   - [ ] Reward notifications
+
+32. **Offline economy and services** — `economy` (planned)
+   - [ ] Credit earning and spending
+   - [ ] Price and reward balance
+   - [ ] Offline-only transactions
+   - [ ] Economy integrity checks
+
+33. **Fuel stations and vehicle service** — `fuel_service` (foundation_in_progress)
+   - [ ] Fuel consumption
+   - [ ] Service station interaction
+   - [ ] Repair service
+   - [ ] Refuel service pricing
+
+34. **GPS and navigation** — `navigation` (foundation_in_progress)
+   - [ ] Waypoint placement
+   - [ ] Route guidance
+   - [ ] Destination markers
+   - [ ] Map and zoom foundation
+
+35. **Exploration and collectibles** — `discovery` (planned)
+   - [ ] Hidden vehicle discoveries
+   - [ ] Landmark collectibles
+   - [ ] Exploration rewards
+   - [ ] Discovery journal
+
+36. **HUD and interface** — `hud_ui` (foundation_in_progress)
+   - [ ] Speed and gear telemetry
+   - [ ] Responsive HUD layout
+   - [ ] Minimap and route display
+   - [ ] HUD visibility controls
+
+37. **Mobile controls and input** — `mobile_controls` (foundation_in_progress)
+   - [ ] Touch steering layouts
+   - [ ] Button size and opacity
+   - [ ] Sensitivity and deadzone
+   - [ ] Multi-touch reliability
+
+38. **Accessibility and control options** — `accessibility` (planned)
+   - [ ] Left/right-hand layouts
+   - [ ] Colour and contrast options
+   - [ ] Text scaling
+   - [ ] Reduced motion options
+
+39. **Settings and profiles** — `settings` (foundation_in_progress)
+   - [ ] Graphics presets
+   - [ ] Audio sliders
+   - [ ] Control remapping
+   - [ ] Display and unit options
+
+40. **Save integrity and recovery** — `save_system` (foundation_in_progress)
+   - [ ] Versioned profile schema
+   - [ ] Atomic save strategy
+   - [ ] Backup and restore
+   - [ ] Corrupt-save recovery
+
+41. **Mobile performance and optimization** — `performance` (foundation_in_progress)
+   - [ ] Frame pacing diagnostics
+   - [ ] Visibility and culling
+   - [ ] CPU and GPU budgets
+   - [ ] Thermal-aware presets
+
+42. **Rendering and visual effects** — `rendering` (foundation_in_progress)
+   - [ ] PBR material workflow
+   - [ ] Anti-aliasing and scaling
+   - [ ] Shadow quality tiers
+   - [ ] Colour grading and glow
+
+43. **World ambience and music** — `audio_world` (foundation_in_progress)
+   - [ ] Regional ambience
+   - [ ] Wind and foliage audio
+   - [ ] Road and environment sounds
+   - [ ] Music playlist integration
+
+44. **Replay and telemetry** — `replay` (foundation_in_progress)
+   - [ ] Transform recording
+   - [ ] Replay playback
+   - [ ] Telemetry graphs
+   - [ ] Replay camera controls
+
+45. **Cinematic photo mode** — `photo_mode` (foundation_in_progress)
+   - [ ] Hide HUD and composition
+   - [ ] Exposure and focus controls
+   - [ ] Vehicle orbit camera
+   - [ ] Photo pose presets
+
+46. **Local car meets and social-ready foundations** — `multiplayer_ready` (planned)
+   - [ ] Meet location foundations
+   - [ ] Vehicle showcase areas
+   - [ ] Offline NPC gatherings
+   - [ ] Shared-session readiness
+
+47. **Automotive lifestyle and meets** — `garage_lifestyle` (planned)
+   - [ ] Garage display presentation
+   - [ ] Car meet activities
+   - [ ] Vehicle collection showcase
+   - [ ] Cosmetic rewards
+
+48. **Weather-aware driving** — `weather_driving` (planned)
+   - [ ] Wet grip tuning
+   - [ ] Water spray effects
+   - [ ] Weather-specific visibility
+   - [ ] Surface transition response
+
+49. **World interactions and stations** — `world_interaction` (planned)
+   - [ ] Fuel station interaction
+   - [ ] Service location markers
+   - [ ] Rest-stop discovery
+   - [ ] Environmental trigger zones
+
+50. **Diagnostics and quality assurance** — `quality_assurance` (foundation_in_progress)
+   - [ ] Static validation suite
+   - [ ] Godot import and parse checks
+   - [ ] Scene smoke tests
+   - [ ] Device benchmark reporting
+
+## Completion policy
+
+- Catalogued does not mean implemented.
+- A system moves to `foundation_in_progress` only after source code is connected to the game.
+- A feature is considered complete only after code review, Godot import/parser validation, scene/runtime tests, and Android validation where device behaviour matters.
+- Visual quality claims require actual rendered screenshots or video; FPS claims require repeatable device measurements.

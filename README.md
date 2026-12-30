@@ -1,38 +1,37 @@
 # RoadLife 3D
 
-Godot 4.8 Android-first open-world driving simulator project. This is an integrated development build, not a finished commercial release.
+RoadLife 3D is an Android-first, offline open-world driving simulator built with Godot 4.8. This repository is an active development build, not a finished release.
 
-## Integrated systems in this build
-- Procedural region chunks streamed around the player with unload of distant chunks; Sakura/coastal, industrial-city and mountain visual themes.
-- Lightweight ambient traffic vehicles that move around the player.
-- Five data-driven original vehicle configurations; local garage selection, vehicle unlock purchases and capped performance upgrades.
-- Six camera viewpoints including cockpit, hood, bumper, chase and offset views; basic cockpit dashboard, steering wheel, seats and mirrors.
-- Existing driving controls plus engine on/off, handbrake drift scoring, collision damage scalar, repair and refuel actions.
-- Checkpoint time event and timed drift event with credit rewards; district discovery and distance rewards.
-- Waypoint distance, district banner, photo-mode FOV and a rolling transform history for replay groundwork.
-- Procedural engine-tone audio, quality presets, landscape orientation, touch driving HUD and persistent settings.
-- Versioned local profile save foundation and separate garage/settings files.
-- The 25-major/150-minor upgrade catalog remains available as a structured roadmap.
+## Current integrated foundation
 
-## Important limitations
-- Vehicle movement is still a CharacterBody3D approximation. It does not yet provide physical suspension, raycast tyre contact, realistic weight transfer, gearbox simulation, or vehicle-specific drivetrain physics.
-- Current vehicle geometry, traffic vehicles, roads, buildings, trees and mountains are procedural blockout geometry. These are functional scaffolding, not final art assets.
-- Traffic is ambient path-following scenery, not a complete rule-aware traffic simulation; no opponent racing AI is claimed.
-- The world streamer builds local procedural chunks, but region roads, terrain sculpting, navigation mesh, occlusion, asset LOD and memory profiling still need refinement.
-- Replay currently records recent transforms; a playback UI/export is not yet implemented. Photo mode changes camera framing but is not a complete photo studio.
-- Garage unlocks and upgrades are connected, but visual customization, dyno UI, detailed vehicle roster art and body-part animations remain unfinished.
-- Engine audio is synthesized as a simple tone; there are no authored engine recordings, music tracks, ambience layers or spatial audio mix yet.
-- Weather changes environment/fog settings; full rain particles, wet-road grip, puddles, snow, wind simulation and weather transitions remain unfinished.
-- Android APK export, controller/device compatibility, FPS, thermal and memory tests have not been verified on a physical phone.
+- 50 major development systems and 200 supporting upgrades are catalogued in `data/upgrade_catalog.json`. The catalogue is a roadmap, not a claim that all 250 features are finished.
+- Procedural chunk loading/unloading, regional prop generation, highway markings, guardrails, street-light geometry, and distinct coastal/industrial/mountain ground palettes.
+- Asphalt and terrain surface shaders add procedural grain and colour variation.
+- A procedural vehicle visual factory now builds a shaped multi-section body shell, glazed cabin, roof, pillars, bumpers, splitter, grille, lamps, mirrors, door handles, side skirts, interior dashboard, steering wheel, seats, and alloy wheel assemblies. Traffic vehicles use the same visual factory.
+- Five data-driven original vehicle tuning resources, garage selection/unlock purchases, capped performance upgrades, repair and refuelling services.
+- CharacterBody3D vehicle handling foundation with speed-sensitive steering, torque/mass response approximation, lateral grip, handbrake slip, impact speed loss, collision damage scalar, wheel animation, engine toggle, lights and indicator flashing.
+- Six camera viewpoints, basic cockpit view, checkpoint/drift events, district discovery, distance rewards, waypoint distance, photo framing and rolling replay transform capture.
+- Day/night and weather foundations, procedural engine tone, mobile HUD and controls, quality presets, local profile/garage/settings persistence.
 
-## Run
-1. Open project.godot in Godot 4.8 and wait for import.
-2. Run scenes/main.tscn in landscape orientation.
+## Visual quality and physics honesty
+
+The procedural vehicle mesh is a substantial silhouette/detail improvement over the previous primitive boxes, but it is not photogrammetry or a hand-authored production asset. Realistic car appearance still needs artist-authored vehicle meshes, UV maps, normal/roughness/metallic textures, manufacturer-specific interiors, proper wheel-arch topology and visual review from rendered screenshots.
+
+The current vehicle still uses a `CharacterBody3D` movement approximation. It is not a validated tyre-force/suspension solver and does not yet simulate full weight transfer, suspension travel, differential torque, individual wheel contact patches, true automatic/manual gearboxes or vehicle-specific drivetrain forces. The new torque/mass response is an approximation, not measured engineering data.
+
+The world remains procedural blockout scenery with procedural surface shading. It is not yet a complete hand-built seamless Japanese region, and it does not yet include a finished road graph, high-detail architecture, authored foliage, volumetric weather, advanced water, or a full traffic/racing AI simulation.
+
+## Run and controls
+
+1. Open `project.godot` in Godot 4.8 and allow import to complete.
+2. Run `scenes/main.tscn` in landscape orientation.
 3. Keyboard: W/Up accelerate, S/Down brake/reverse, A/D steer, Space handbrake, C camera, L lights, I engine, Q/E indicators, R recover.
-4. Touch buttons are generated by the mobile HUD.
+4. Touch controls are generated by the mobile HUD.
 
-## Validation
-- Python source/catalog tests: python -m pytest -q.
-- Godot import/parser: godot --headless --path . --editor --quit.
-- Scene smoke test: godot --headless --path . --script res://tests/smoke_test.gd.
-- Android export and real-device performance validation require Godot 4.8 export templates and the target Android device.
+## Validation commands
+
+- Python catalogue/resource checks: `python -m pytest -q`
+- Godot import and script parse: `godot --headless --path . --editor --quit`
+- Scene startup smoke test: `godot --headless --path . --script res://tests/smoke_test.gd`
+
+Android export, actual touch input, FPS/frame pacing, thermal behaviour, memory use and visual quality still require testing on the target Android device. A passing static test is not a substitute for those checks.

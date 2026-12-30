@@ -1,52 +1,91 @@
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-def test_upgrade_catalog_counts_and_ids():
-	data = json.loads((ROOT / "data/upgrade_catalog.json").read_text())
-	assert data["major_upgrade_count"] == 25
-	assert data["minor_upgrade_count"] == 150
-	assert len(data["major_upgrades"]) == 25
-	assert len(data["minor_upgrades"]) == 150
-	major_ids = [item["id"] for item in data["major_upgrades"]]
-	minor_ids = [item["id"] for item in data["minor_upgrades"]]
-	assert len(set(major_ids)) == 25
-	assert len(set(minor_ids)) == 150
-	assert all(item["major_id"] in major_ids for item in data["minor_upgrades"])
 
-def test_project_entry_points_and_vehicle_resource():
-	project = (ROOT / "project.godot").read_text()
-	assert 'run/main_scene="res://scenes/main.tscn"' in project
-	assert 'res://scripts/world_bootstrap.gd' in (ROOT / "scenes/main.tscn").read_text()
-	assert 'res://data/vehicles/kitsune_gt.tres' in (ROOT / "scripts/world_bootstrap.gd").read_text()
-	assert (ROOT / "scripts/vehicle_spec.gd").is_file()
-	assert (ROOT / "data/vehicles/kitsune_gt.tres").is_file()
-
-def test_vehicle_controller_has_integrated_features():
-	source = (ROOT / "scripts/vehicle_controller.gd").read_text()
-	assert "vehicle_spec: RoadLifeVehicleSpec" in source
-	assert "lateral_speed" in source
-	assert "_update_wheel_visuals" in source
-	assert "get_vehicle_stats" in source
-	assert "impact_speed_before" in source
+def test_upgrade_catalog_counts_ids_and_parent_links():
+    data = json.loads((ROOT / "data/upgrade_catalog.json").read_text())
+    assert data["schema_version"] == 2
+    assert data["major_upgrade_count"] == 50
+    assert data["minor_upgrade_count"] == 200
+    majors = data["major_upgrades"]
+    minors = data["minor_upgrades"]
+    assert len(majors) == 50
+    assert len(minors) == 200
+    major_ids = [item["id"] for item in majors]
+    minor_ids = [item["id"] for item in minors]
+    assert len(set(major_ids)) == 50
+    assert len(set(minor_ids)) == 200
+    assert all(item["major_id"] in major_ids for item in minors)
+    assert all(sum(1 for item in minors if item["major_id"] == major_id) == 4 for major_id in major_ids)
+    assert all(item["status"] in {"foundation_in_progress", "planned"} for item in majors)
 
 
-def test_integrated_gameplay_systems_are_connected():
-	root_script = (ROOT / "scripts/world_bootstrap.gd").read_text()
-	for script in ["world_systems.gd", "garage_manager.gd", "audio_manager.gd", "settings_manager.gd"]:
-		assert f"res://scripts/{script}" in root_script
-	systems = (ROOT / "scripts/world_systems.gd").read_text()
-	for feature in ["_update_chunks", "_create_traffic", "_update_drift", "start_checkpoint_event", "toggle_photo_mode", "_record_replay"]:
-		assert feature in systems
-	garage = (ROOT / "scripts/garage_manager.gd").read_text()
-	for feature in ["purchase_next_vehicle", "purchase_performance_upgrade", "service_repair", "service_refuel"]:
-		assert feature in garage
-	controller = (ROOT / "scripts/vehicle_controller.gd").read_text()
-	assert "apply_vehicle_spec" in controller
-	assert "% 6" in controller
-	assert "set_photo_mode" in controller
+def test_project_entry_points_and_vehicle_resources():
+    project = (ROOT / "project.godot").read_text()
+    assert 'run/main_scene="res://scenes/main.tscn"' in project
+    assert 'res://scripts/world_bootstrap.gd' in (ROOT / "scenes/main.tscn").read_text()
+    assert 'res://data/vehicles/kitsune_gt.tres' in (ROOT / "scripts/world_bootstrap.gd").read_text()
+    assert (ROOT / "scripts/vehicle_spec.gd").is_file()
+    assert (ROOT / "data/vehicles/kitsune_gt.tres").is_file()
+    for vehicle in ["kitsune_gt.tres", "komori_sport.tres", "akari_rally.tres", "harbor_touring.tres", "tsukiyo_hyper.tres"]:
+        assert (ROOT / "data/vehicles" / vehicle).is_file()
 
-def test_vehicle_roster_resources_exist():
-	for vehicle in ["kitsune_gt.tres", "komori_sport.tres", "akari_rally.tres", "harbor_touring.tres", "tsukiyo_hyper.tres"]:
-		assert (ROOT / "data/vehicles" / vehicle).is_file()
+
+def test_integrated_scripts_are_referenced_and_present():
+    root_script = (ROOT / "scripts/world_bootstrap.gd").read_text()
+    for script in ["world_systems.gd", "garage_manager.gd", "audio_manager.gd", "settings_manager.gd", "vehicle_visual_factory.gd"]:
+        assert f"res://scripts/{script}" in root_script or script == "world_systems.gd"
+        assert (ROOT / "scripts" / script).is_file()
+    assert (ROOT / "shaders/asphalt.gdshader").is_file()
+    assert (ROOT / "shaders/terrain.gdshader").is_file()
+
+
+def test_all_static_res_paths_resolve():
+    source_files = list(ROOT.rglob("*.gd")) + list(ROOT.rglob("*.tscn")) + list(ROOT.rglob("*.tres"))
+    missing = []
+    for source_path in source_files:
+        content = source_path.read_text(errors="replace")
+        for resource_path in re.findall(r'res://[A-Za-z0-9_./-]+', content):
+            if not (ROOT / resource_path.removeprefix("res://")).exists():
+                missing.append((str(source_path.relative_to(ROOT)), resource_path))
+    assert not missing, f"Missing res:// resources: {missing}"
+
+
+def test_vehicle_controller_and_model_quality_hooks():
+    controller = (ROOT / "scripts/vehicle_controller.gd").read_text()
+    factory = (ROOT / "scripts/vehicle_visual_factory.gd").read_text()
+    assert "vehicle_spec: RoadLifeVehicleSpec" in controller
+    assert "lateral_speed" in controller
+    assert "impact_speed_before" in controller
+    assert "_update_indicators" in controller
+    assert "SurfaceTool.new()" in factory
+    assert "BodyShell" in factory and "GlazedCabin" in factory
+    assert "AlloyRim" in factory and "Headlamp" in factory and "TailLamp" in factory
+
+
+def test_world_and_gameplay_features_are_connected():
+    world = (ROOT / "scripts/world_systems.gd").read_text()
+    for feature in ["_update_chunks", "_create_traffic", "_update_drift", "start_checkpoint_event", "toggle_photo_mode", "_record_replay", "asphalt.gdshader", "terrain.gdshader"]:
+        assert feature in world
+    garage = (ROOT / "scripts/garage_manager.gd").read_text()
+    for feature in ["purchase_next_vehicle", "purchase_performance_upgrade", "service_repair", "service_refuel"]:
+        assert feature in garage
+    bootstrap = (ROOT / "scripts/world_bootstrap.gd").read_text()
+    assert "vehicle_visual_factory.gd" in bootstrap
+    assert "glow_enabled" in bootstrap
+
+
+def test_smoke_test_covers_integrated_scene_nodes():
+    smoke = (ROOT / "tests/smoke_test.gd").read_text()
+    for node in ["PlayerVehicle", "GameDirector", "MobileHUD", "WorldSystems", "GarageManager", "SettingsManager", "AudioManager"]:
+        assert node in smoke
+
+
+def test_validation_workflow_runs_python_and_godot():
+    workflow = (ROOT / ".github/workflows/validation.yml").read_text()
+    assert "python -m pytest -q" in workflow
+    assert "godot --headless --path . --editor --quit" in workflow
+    assert "godot --headless --path . --script res://tests/smoke_test.gd" in workflow

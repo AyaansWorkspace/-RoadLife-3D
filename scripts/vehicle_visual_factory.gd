@@ -1,0 +1,217 @@
+class_name RoadLifeVehicleVisualFactory
+extends RefCounted
+## Procedural production-style vehicle blockout replacement.
+## Builds a shaped body shell, glazed cabin, trim, lamps, interior and detailed wheel assemblies.
+
+static func build(car: Node3D, spec: RoadLifeVehicleSpec = null, paint_color: Color = Color(0.58, 0.055, 0.035)) -> void:
+	var paint := _material(paint_color, 0.78, 0.22)
+	paint.clearcoat_enabled = true
+	paint.clearcoat = 0.8
+	paint.clearcoat_roughness = 0.12
+	if spec != null:
+		var palette := [Color(0.58, 0.055, 0.035), Color(0.06, 0.22, 0.42), Color(0.72, 0.72, 0.68), Color(0.12, 0.20, 0.16), Color(0.34, 0.08, 0.38)]
+		paint.albedo_color = palette[spec.display_name.length() % palette.size()]
+	var glass := _material(Color(0.025, 0.055, 0.075, 0.72), 0.48, 0.12)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var rubber := _material(Color(0.018, 0.02, 0.023), 0.0, 0.92)
+	var alloy := _material(Color(0.58, 0.62, 0.66), 0.82, 0.24)
+	var dark_trim := _material(Color(0.025, 0.03, 0.035), 0.18, 0.48)
+	var headlamp := _material(Color(0.82, 0.91, 1.0), 0.2, 0.12)
+	headlamp.emission_enabled = true
+	headlamp.emission = Color(0.58, 0.78, 1.0)
+	headlamp.emission_energy_multiplier = 0.8
+	var tail_lamp := _material(Color(0.72, 0.018, 0.012), 0.15, 0.2)
+	var indicator_material := _material(Color(1.0, 0.42, 0.025), 0.1, 0.22)
+	indicator_material.emission_enabled = true
+	indicator_material.emission = Color(1.0, 0.24, 0.01)
+	indicator_material.emission_energy_multiplier = 0.6
+	tail_lamp.emission_enabled = true
+	tail_lamp.emission = Color(0.8, 0.015, 0.008)
+	tail_lamp.emission_energy_multiplier = 0.65
+
+	var body_stations: Array[Dictionary] = [
+		{"z": -2.12, "w": 0.78, "lo": 0.34, "hi": 0.67},
+		{"z": -1.72, "w": 0.94, "lo": 0.31, "hi": 0.79},
+		{"z": -1.15, "w": 0.98, "lo": 0.31, "hi": 0.84},
+		{"z": -0.55, "w": 0.94, "lo": 0.31, "hi": 0.81},
+		{"z": 0.65, "w": 0.96, "lo": 0.31, "hi": 0.82},
+		{"z": 1.45, "w": 0.98, "lo": 0.31, "hi": 0.78},
+		{"z": 2.12, "w": 0.82, "lo": 0.35, "hi": 0.66}
+	]
+	_add_shell(car, "BodyShell", body_stations, paint)
+	_add_box(car, "FrontBumper", Vector3(1.78, 0.20, 0.22), Vector3(0, 0.39, -2.08), dark_trim)
+	_add_box(car, "RearBumper", Vector3(1.78, 0.20, 0.22), Vector3(0, 0.40, 2.08), dark_trim)
+	_add_box(car, "FrontSplitter", Vector3(1.9, 0.055, 0.34), Vector3(0, 0.29, -2.04), dark_trim)
+	_add_box(car, "RearDiffuser", Vector3(1.45, 0.08, 0.28), Vector3(0, 0.29, 2.02), dark_trim)
+	_add_box(car, "FrontGrille", Vector3(0.74, 0.17, 0.035), Vector3(0, 0.49, -2.205), dark_trim)
+	_add_box(car, "RearPlate", Vector3(0.46, 0.16, 0.035), Vector3(0, 0.53, 2.145), alloy)
+
+	var cabin_stations: Array[Dictionary] = [
+		{"z": -1.05, "w": 0.77, "lo": 0.77, "hi": 1.23},
+		{"z": -0.55, "w": 0.73, "lo": 0.80, "hi": 1.47},
+		{"z": 0.48, "w": 0.73, "lo": 0.80, "hi": 1.47},
+		{"z": 1.02, "w": 0.77, "lo": 0.77, "hi": 1.18}
+	]
+	_add_shell(car, "GlazedCabin", cabin_stations, glass)
+	_add_box(car, "RoofPanel", Vector3(1.30, 0.105, 1.0), Vector3(0, 1.45, -0.02), paint)
+	_add_box(car, "RoofRearSpoiler", Vector3(1.25, 0.08, 0.25), Vector3(0, 1.04, 1.83), paint)
+	for side in [-1.0, 1.0]:
+		_add_box(car, "A_Pillar", Vector3(0.075, 0.65, 0.10), Vector3(side * 0.70, 1.12, -0.72), paint)
+		_add_box(car, "B_Pillar", Vector3(0.075, 0.62, 0.10), Vector3(side * 0.72, 1.12, 0.22), paint)
+		_add_box(car, "C_Pillar", Vector3(0.075, 0.54, 0.10), Vector3(side * 0.70, 1.08, 0.86), paint)
+		_add_box(car, "SideSkirt", Vector3(0.10, 0.16, 2.25), Vector3(side * 0.96, 0.39, 0.05), dark_trim)
+		_add_box(car, "MirrorStem", Vector3(0.08, 0.12, 0.12), Vector3(side * 0.91, 1.08, -0.62), dark_trim)
+		_add_box(car, "SideMirror", Vector3(0.24, 0.15, 0.28), Vector3(side * 1.02, 1.13, -0.62), paint)
+		_add_box(car, "DoorHandle", Vector3(0.035, 0.045, 0.22), Vector3(side * 0.975, 0.76, 0.36), alloy)
+
+	for side in [-1.0, 1.0]:
+		_add_box(car, "Headlamp", Vector3(0.48, 0.16, 0.045), Vector3(side * 0.61, 0.68, -2.17), headlamp)
+		_add_box(car, "TailLamp", Vector3(0.53, 0.15, 0.045), Vector3(side * 0.59, 0.70, 2.15), tail_lamp)
+		var side_name := "Left" if side < 0.0 else "Right"
+		var front_indicator := _add_box(car, "IndicatorFront" + side_name, Vector3(0.14, 0.075, 0.04), Vector3(side * 0.82, 0.66, -2.17), indicator_material)
+		front_indicator.visible = false
+		var rear_indicator := _add_box(car, "IndicatorRear" + side_name, Vector3(0.14, 0.075, 0.04), Vector3(side * 0.82, 0.66, 2.17), indicator_material)
+		rear_indicator.visible = false
+		_add_cylinder(car, "ExhaustTip", 0.075, 0.18, Vector3(side * 0.57, 0.34, 2.18), alloy, true)
+
+	_add_box(car, "Dashboard", Vector3(1.52, 0.17, 0.42), Vector3(0, 0.96, -0.80), dark_trim)
+	_add_box(car, "CenterConsole", Vector3(0.28, 0.16, 0.76), Vector3(0, 0.76, 0.02), dark_trim)
+	_add_torus(car, "SteeringWheel", 0.23, 0.275, Vector3(0, 1.02, -0.50), alloy, Vector3(72, 0, 0))
+	for seat_x in [-0.40, 0.40]:
+		_add_box(car, "SeatBase", Vector3(0.48, 0.16, 0.55), Vector3(seat_x, 0.65, 0.43), dark_trim)
+		_add_box(car, "SeatBack", Vector3(0.46, 0.62, 0.18), Vector3(seat_x, 0.96, 0.66), dark_trim)
+		_add_box(car, "HeadRest", Vector3(0.25, 0.20, 0.16), Vector3(seat_x, 1.34, 0.69), dark_trim)
+	_add_box(car, "InstrumentCluster", Vector3(0.56, 0.12, 0.16), Vector3(0, 1.08, -0.99), alloy)
+
+	var wheel_index := 0
+	for x in [-0.96, 0.96]:
+		for z in [-1.36, 1.36]:
+			var wheel := MeshInstance3D.new()
+			wheel.name = ["WheelRL", "WheelFL", "WheelRR", "WheelFR"][wheel_index]
+			wheel_index += 1
+			var tyre := CylinderMesh.new()
+			tyre.top_radius = 0.38
+			tyre.bottom_radius = 0.38
+			tyre.height = 0.27
+			wheel.mesh = tyre
+			wheel.position = Vector3(x, 0.38, z)
+			wheel.rotation_degrees.z = 90
+			wheel.material_override = rubber
+			car.add_child(wheel)
+			var rim := MeshInstance3D.new()
+			rim.name = "AlloyRim"
+			var rim_mesh := TorusMesh.new()
+			rim_mesh.inner_radius = 0.235
+			rim_mesh.outer_radius = 0.285
+			rim.mesh = rim_mesh
+			rim.rotation_degrees.y = 90
+			rim.material_override = alloy
+			wheel.add_child(rim)
+			var hub := MeshInstance3D.new()
+			var hub_mesh := SphereMesh.new()
+			hub_mesh.radius = 0.105
+			hub_mesh.height = 0.13
+			hub.mesh = hub_mesh
+			hub.scale = Vector3(1.0, 1.0, 0.55)
+			hub.material_override = dark_trim
+			wheel.add_child(hub)
+
+static func _add_shell(parent: Node3D, node_name: String, stations: Array[Dictionary], material: Material) -> void:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(stations.size() - 1):
+		var a: Dictionary = stations[i]
+		var b: Dictionary = stations[i + 1]
+		var pa := [
+			Vector3(-float(a.w), float(a.lo), float(a.z)),
+			Vector3(float(a.w), float(a.lo), float(a.z)),
+			Vector3(float(a.w), float(a.hi), float(a.z)),
+			Vector3(-float(a.w), float(a.hi), float(a.z))
+		]
+		var pb := [
+			Vector3(-float(b.w), float(b.lo), float(b.z)),
+			Vector3(float(b.w), float(b.lo), float(b.z)),
+			Vector3(float(b.w), float(b.hi), float(b.z)),
+			Vector3(-float(b.w), float(b.hi), float(b.z))
+		]
+		for side in range(4):
+			var next := (side + 1) % 4
+			_add_quad(tool, pa[side], pb[side], pb[next], pa[next])
+	_add_quad(tool,
+		Vector3(-float(stations[0].w), float(stations[0].lo), float(stations[0].z)),
+		Vector3(float(stations[0].w), float(stations[0].lo), float(stations[0].z)),
+		Vector3(float(stations[0].w), float(stations[0].hi), float(stations[0].z)),
+		Vector3(-float(stations[0].w), float(stations[0].hi), float(stations[0].z)))
+	var last: Dictionary = stations[stations.size() - 1]
+	_add_quad_reversed(tool,
+		Vector3(-float(last.w), float(last.lo), float(last.z)),
+		Vector3(float(last.w), float(last.lo), float(last.z)),
+		Vector3(float(last.w), float(last.hi), float(last.z)),
+		Vector3(-float(last.w), float(last.hi), float(last.z)))
+	tool.generate_normals()
+	var instance := MeshInstance3D.new()
+	instance.name = node_name
+	instance.mesh = tool.commit()
+	instance.material_override = material
+	parent.add_child(instance)
+
+static func _add_quad_reversed(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+	tool.add_vertex(a)
+	tool.add_vertex(b)
+	tool.add_vertex(c)
+	tool.add_vertex(a)
+	tool.add_vertex(c)
+	tool.add_vertex(d)
+
+static func _add_quad(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+	tool.add_vertex(a)
+	tool.add_vertex(c)
+	tool.add_vertex(b)
+	tool.add_vertex(a)
+	tool.add_vertex(d)
+	tool.add_vertex(c)
+
+static func _add_box(parent: Node3D, node_name: String, size: Vector3, at: Vector3, material: Material) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.name = node_name
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	instance.mesh = mesh
+	instance.position = at
+	instance.material_override = material
+	parent.add_child(instance)
+	return instance
+
+static func _add_cylinder(parent: Node3D, node_name: String, radius: float, length: float, at: Vector3, material: Material, rotate_to_x: bool = false) -> void:
+	var instance := MeshInstance3D.new()
+	instance.name = node_name
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = length
+	instance.mesh = mesh
+	instance.position = at
+	if rotate_to_x:
+		instance.rotation_degrees.z = 90
+	instance.material_override = material
+	parent.add_child(instance)
+
+static func _add_torus(parent: Node3D, node_name: String, inner_radius: float, outer_radius: float, at: Vector3, material: Material, rotation_degrees: Vector3) -> void:
+	var instance := MeshInstance3D.new()
+	instance.name = node_name
+	var mesh := TorusMesh.new()
+	mesh.inner_radius = inner_radius
+	mesh.outer_radius = outer_radius
+	instance.mesh = mesh
+	instance.position = at
+	instance.rotation_degrees = rotation_degrees
+	instance.material_override = material
+	parent.add_child(instance)
+
+static func _material(color: Color, metallic: float, roughness: float) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.metallic = metallic
+	material.roughness = roughness
+	return material

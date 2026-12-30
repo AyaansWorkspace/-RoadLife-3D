@@ -78,6 +78,8 @@ func _build_hud() -> void:
 	_add_button(Vector2(1160, 272), "REPAIR", func(): garage.call("service_repair") if is_instance_valid(garage) else null)
 	_add_button(Vector2(1080, 322), "REFUEL", func(): garage.call("service_refuel") if is_instance_valid(garage) else null)
 	_add_button(Vector2(1160, 322), "SOUND", func(): audio_manager.call("toggle_audio") if is_instance_valid(audio_manager) else null)
+	_add_button(Vector2(1080, 422), "LEFT SIG", func(): player.call("set_indicator", -1))
+	_add_button(Vector2(1160, 422), "RIGHT SIG", func(): player.call("set_indicator", 1))
 
 func _show_dyno() -> void:
 	var stats: Dictionary = player.call("get_vehicle_stats")

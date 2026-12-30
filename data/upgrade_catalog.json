@@ -1,1060 +1,1510 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "project": "RoadLife 3D",
-  "major_upgrade_count": 25,
-  "minor_upgrade_count": 150,
+  "major_upgrade_count": 50,
+  "minor_upgrade_count": 200,
   "major_upgrades": [
     {
       "id": "vehicle_physics",
-      "name": "Vehicle physics",
+      "name": "Vehicle dynamics and physics",
       "priority": 1,
-      "status": "foundation_active"
+      "status": "foundation_in_progress"
     },
     {
-      "id": "camera_system",
-      "name": "Camera system",
+      "id": "powertrain",
+      "name": "Engine and powertrain simulation",
       "priority": 2,
-      "status": "foundation_active"
+      "status": "foundation_in_progress"
     },
     {
-      "id": "vehicle_visuals",
-      "name": "Vehicle visuals",
+      "id": "transmission",
+      "name": "Transmission and drivetrain",
       "priority": 3,
-      "status": "foundation_active"
+      "status": "foundation_in_progress"
+    },
+    {
+      "id": "tyres_suspension",
+      "name": "Tyres and suspension",
+      "priority": 4,
+      "status": "foundation_in_progress"
+    },
+    {
+      "id": "drift_handling",
+      "name": "Drift and handling model",
+      "priority": 5,
+      "status": "foundation_in_progress"
+    },
+    {
+      "id": "vehicle_models",
+      "name": "High-detail vehicle models",
+      "priority": 6,
+      "status": "foundation_in_progress"
+    },
+    {
+      "id": "vehicle_materials",
+      "name": "Automotive materials and paint",
+      "priority": 7,
+      "status": "planned"
+    },
+    {
+      "id": "cockpit",
+      "name": "Cockpit and interior simulation",
+      "priority": 8,
+      "status": "foundation_in_progress"
+    },
+    {
+      "id": "vehicle_lighting",
+      "name": "Vehicle lighting and indicators",
+      "priority": 9,
+      "status": "planned"
+    },
+    {
+      "id": "vehicle_damage",
+      "name": "Localized visual damage",
+      "priority": 10,
+      "status": "foundation_in_progress"
     },
     {
       "id": "garage",
-      "name": "Garage",
-      "priority": 4,
-      "status": "initialized_queued"
+      "name": "Garage and vehicle collection",
+      "priority": 11,
+      "status": "planned"
     },
     {
       "id": "customization",
-      "name": "Customization",
-      "priority": 5,
-      "status": "initialized_queued"
+      "name": "Vehicle customization",
+      "priority": 12,
+      "status": "planned"
+    },
+    {
+      "id": "performance_tuning",
+      "name": "Performance tuning and dyno",
+      "priority": 13,
+      "status": "planned"
+    },
+    {
+      "id": "vehicle_audio",
+      "name": "Vehicle audio and acoustics",
+      "priority": 14,
+      "status": "planned"
+    },
+    {
+      "id": "camera_photo",
+      "name": "Camera and photo studio",
+      "priority": 15,
+      "status": "planned"
     },
     {
       "id": "open_world",
-      "name": "Open world",
-      "priority": 6,
-      "status": "foundation_active"
+      "name": "Seamless open world",
+      "priority": 16,
+      "status": "foundation_in_progress"
     },
     {
-      "id": "roads_regions",
-      "name": "Roads and regions",
-      "priority": 7,
-      "status": "foundation_active"
+      "id": "world_streaming",
+      "name": "World streaming and LOD",
+      "priority": 17,
+      "status": "foundation_in_progress"
     },
     {
-      "id": "traffic",
-      "name": "Traffic",
-      "priority": 8,
-      "status": "initialized_queued"
+      "id": "terrain",
+      "name": "Terrain and landscape",
+      "priority": 18,
+      "status": "foundation_in_progress"
     },
     {
-      "id": "driver_ai",
-      "name": "Driver AI",
-      "priority": 9,
-      "status": "initialized_queued"
+      "id": "road_network",
+      "name": "Road network and road surfaces",
+      "priority": 19,
+      "status": "foundation_in_progress"
     },
     {
-      "id": "drift_events",
-      "name": "Drift and events",
-      "priority": 10,
-      "status": "initialized_queued"
+      "id": "regional_biomes",
+      "name": "Regional environments and biomes",
+      "priority": 20,
+      "status": "planned"
     },
     {
-      "id": "missions",
-      "name": "Missions",
-      "priority": 11,
-      "status": "initialized_queued"
+      "id": "vegetation",
+      "name": "Vegetation and foliage",
+      "priority": 21,
+      "status": "planned"
     },
     {
-      "id": "progression",
-      "name": "Progression",
-      "priority": 12,
-      "status": "foundation_active"
-    },
-    {
-      "id": "fuel_service",
-      "name": "Fuel and service",
-      "priority": 13,
-      "status": "foundation_active"
+      "id": "buildings",
+      "name": "Architecture and landmarks",
+      "priority": 22,
+      "status": "foundation_in_progress"
     },
     {
       "id": "weather",
-      "name": "Weather",
-      "priority": 14,
-      "status": "foundation_active"
+      "name": "Dynamic weather",
+      "priority": 23,
+      "status": "foundation_in_progress"
     },
     {
-      "id": "time_cycle",
-      "name": "Day and night",
-      "priority": 15,
-      "status": "foundation_active"
+      "id": "day_night",
+      "name": "Time of day and lighting",
+      "priority": 24,
+      "status": "planned"
     },
     {
-      "id": "lighting_audio",
-      "name": "Lighting and audio",
-      "priority": 16,
-      "status": "initialized_queued"
+      "id": "water",
+      "name": "Water and coastal simulation",
+      "priority": 25,
+      "status": "foundation_in_progress"
     },
     {
-      "id": "interface",
-      "name": "Interface",
-      "priority": 17,
-      "status": "foundation_active"
+      "id": "traffic",
+      "name": "Traffic simulation",
+      "priority": 26,
+      "status": "foundation_in_progress"
     },
     {
-      "id": "mobile_input",
-      "name": "Mobile input",
-      "priority": 18,
-      "status": "foundation_active"
+      "id": "traffic_ai",
+      "name": "Traffic behaviour and rules",
+      "priority": 27,
+      "status": "planned"
     },
     {
-      "id": "performance",
-      "name": "Performance",
-      "priority": 19,
-      "status": "initialized_queued"
+      "id": "racing_ai",
+      "name": "Racing opponents and AI",
+      "priority": 28,
+      "status": "planned"
     },
     {
-      "id": "streaming",
-      "name": "World streaming",
-      "priority": 20,
-      "status": "initialized_queued"
+      "id": "events",
+      "name": "Driving events and challenges",
+      "priority": 29,
+      "status": "planned"
     },
     {
-      "id": "damage",
-      "name": "Vehicle damage",
-      "priority": 21,
-      "status": "foundation_active"
+      "id": "missions",
+      "name": "Missions and activities",
+      "priority": 30,
+      "status": "planned"
+    },
+    {
+      "id": "progression",
+      "name": "Progression and rewards",
+      "priority": 31,
+      "status": "foundation_in_progress"
+    },
+    {
+      "id": "economy",
+      "name": "Offline economy and services",
+      "priority": 32,
+      "status": "planned"
+    },
+    {
+      "id": "fuel_service",
+      "name": "Fuel stations and vehicle service",
+      "priority": 33,
+      "status": "foundation_in_progress"
     },
     {
       "id": "navigation",
-      "name": "Navigation",
-      "priority": 22,
-      "status": "initialized_queued"
-    },
-    {
-      "id": "photo_replay",
-      "name": "Photo and replay",
-      "priority": 23,
-      "status": "initialized_queued"
+      "name": "GPS and navigation",
+      "priority": 34,
+      "status": "foundation_in_progress"
     },
     {
       "id": "discovery",
-      "name": "Discovery",
-      "priority": 24,
-      "status": "foundation_active"
+      "name": "Exploration and collectibles",
+      "priority": 35,
+      "status": "planned"
     },
     {
-      "id": "settings_save",
-      "name": "Settings and saves",
-      "priority": 25,
-      "status": "foundation_active"
+      "id": "hud_ui",
+      "name": "HUD and interface",
+      "priority": 36,
+      "status": "foundation_in_progress"
+    },
+    {
+      "id": "mobile_controls",
+      "name": "Mobile controls and input",
+      "priority": 37,
+      "status": "foundation_in_progress"
+    },
+    {
+      "id": "accessibility",
+      "name": "Accessibility and control options",
+      "priority": 38,
+      "status": "planned"
+    },
+    {
+      "id": "settings",
+      "name": "Settings and profiles",
+      "priority": 39,
+      "status": "foundation_in_progress"
+    },
+    {
+      "id": "save_system",
+      "name": "Save integrity and recovery",
+      "priority": 40,
+      "status": "foundation_in_progress"
+    },
+    {
+      "id": "performance",
+      "name": "Mobile performance and optimization",
+      "priority": 41,
+      "status": "foundation_in_progress"
+    },
+    {
+      "id": "rendering",
+      "name": "Rendering and visual effects",
+      "priority": 42,
+      "status": "foundation_in_progress"
+    },
+    {
+      "id": "audio_world",
+      "name": "World ambience and music",
+      "priority": 43,
+      "status": "foundation_in_progress"
+    },
+    {
+      "id": "replay",
+      "name": "Replay and telemetry",
+      "priority": 44,
+      "status": "foundation_in_progress"
+    },
+    {
+      "id": "photo_mode",
+      "name": "Cinematic photo mode",
+      "priority": 45,
+      "status": "foundation_in_progress"
+    },
+    {
+      "id": "multiplayer_ready",
+      "name": "Local car meets and social-ready foundations",
+      "priority": 46,
+      "status": "planned"
+    },
+    {
+      "id": "garage_lifestyle",
+      "name": "Automotive lifestyle and meets",
+      "priority": 47,
+      "status": "planned"
+    },
+    {
+      "id": "weather_driving",
+      "name": "Weather-aware driving",
+      "priority": 48,
+      "status": "planned"
+    },
+    {
+      "id": "world_interaction",
+      "name": "World interactions and stations",
+      "priority": 49,
+      "status": "planned"
+    },
+    {
+      "id": "quality_assurance",
+      "name": "Diagnostics and quality assurance",
+      "priority": 50,
+      "status": "foundation_in_progress"
     }
   ],
   "minor_upgrades": [
     {
       "id": "vehicle_physics_01",
       "major_id": "vehicle_physics",
-      "name": "Throttle curve",
-      "status": "foundation_setting_or_hook"
+      "name": "Throttle response",
+      "status": "planned"
     },
     {
       "id": "vehicle_physics_02",
       "major_id": "vehicle_physics",
-      "name": "Brake strength",
-      "status": "foundation_setting_or_hook"
+      "name": "Torque curve shaping",
+      "status": "planned"
     },
     {
       "id": "vehicle_physics_03",
       "major_id": "vehicle_physics",
-      "name": "Coast drag",
-      "status": "foundation_setting_or_hook"
+      "name": "Engine braking",
+      "status": "planned"
     },
     {
       "id": "vehicle_physics_04",
       "major_id": "vehicle_physics",
-      "name": "Low-speed steering assist",
-      "status": "foundation_setting_or_hook"
+      "name": "Throttle lift response",
+      "status": "planned"
     },
     {
-      "id": "vehicle_physics_05",
-      "major_id": "vehicle_physics",
-      "name": "High-speed steering reduction",
-      "status": "foundation_setting_or_hook"
+      "id": "powertrain_01",
+      "major_id": "powertrain",
+      "name": "Horsepower delivery",
+      "status": "planned"
     },
     {
-      "id": "vehicle_physics_06",
-      "major_id": "vehicle_physics",
+      "id": "powertrain_02",
+      "major_id": "powertrain",
+      "name": "Torque band",
+      "status": "planned"
+    },
+    {
+      "id": "powertrain_03",
+      "major_id": "powertrain",
+      "name": "Engine load response",
+      "status": "planned"
+    },
+    {
+      "id": "powertrain_04",
+      "major_id": "powertrain",
+      "name": "Cooling and thermal visual feedback",
+      "status": "planned"
+    },
+    {
+      "id": "transmission_01",
+      "major_id": "transmission",
+      "name": "Automatic shift points",
+      "status": "planned"
+    },
+    {
+      "id": "transmission_02",
+      "major_id": "transmission",
+      "name": "Manual gear selection",
+      "status": "planned"
+    },
+    {
+      "id": "transmission_03",
+      "major_id": "transmission",
+      "name": "Gear ratios",
+      "status": "planned"
+    },
+    {
+      "id": "transmission_04",
+      "major_id": "transmission",
+      "name": "Differential behaviour",
+      "status": "planned"
+    },
+    {
+      "id": "tyres_suspension_01",
+      "major_id": "tyres_suspension",
+      "name": "Spring and damper tuning",
+      "status": "planned"
+    },
+    {
+      "id": "tyres_suspension_02",
+      "major_id": "tyres_suspension",
+      "name": "Suspension travel",
+      "status": "planned"
+    },
+    {
+      "id": "tyres_suspension_03",
+      "major_id": "tyres_suspension",
+      "name": "Tyre contact model",
+      "status": "planned"
+    },
+    {
+      "id": "tyres_suspension_04",
+      "major_id": "tyres_suspension",
+      "name": "Body roll response",
+      "status": "planned"
+    },
+    {
+      "id": "drift_handling_01",
+      "major_id": "drift_handling",
+      "name": "Slip angle model",
+      "status": "planned"
+    },
+    {
+      "id": "drift_handling_02",
+      "major_id": "drift_handling",
+      "name": "Drift scoring and combo",
+      "status": "planned"
+    },
+    {
+      "id": "drift_handling_03",
+      "major_id": "drift_handling",
+      "name": "Counter-steer response",
+      "status": "planned"
+    },
+    {
+      "id": "drift_handling_04",
+      "major_id": "drift_handling",
       "name": "Grip recovery",
-      "status": "foundation_setting_or_hook"
+      "status": "planned"
     },
     {
-      "id": "camera_system_01",
-      "major_id": "camera_system",
-      "name": "Follow damping",
-      "status": "foundation_setting_or_hook"
+      "id": "vehicle_models_01",
+      "major_id": "vehicle_models",
+      "name": "Body panel topology",
+      "status": "planned"
     },
     {
-      "id": "camera_system_02",
-      "major_id": "camera_system",
-      "name": "Collision margin",
-      "status": "foundation_setting_or_hook"
+      "id": "vehicle_models_02",
+      "major_id": "vehicle_models",
+      "name": "Vehicle-specific proportions",
+      "status": "planned"
     },
     {
-      "id": "camera_system_03",
-      "major_id": "camera_system",
-      "name": "Look-ahead distance",
-      "status": "foundation_setting_or_hook"
+      "id": "vehicle_models_03",
+      "major_id": "vehicle_models",
+      "name": "Wheelbase and track width",
+      "status": "planned"
     },
     {
-      "id": "camera_system_04",
-      "major_id": "camera_system",
-      "name": "Cockpit FOV",
-      "status": "foundation_setting_or_hook"
+      "id": "vehicle_models_04",
+      "major_id": "vehicle_models",
+      "name": "LOD-ready mesh structure",
+      "status": "planned"
     },
     {
-      "id": "camera_system_05",
-      "major_id": "camera_system",
-      "name": "Hood offset",
-      "status": "foundation_setting_or_hook"
+      "id": "vehicle_materials_01",
+      "major_id": "vehicle_materials",
+      "name": "Metallic and clearcoat paint",
+      "status": "planned"
     },
     {
-      "id": "camera_system_06",
-      "major_id": "camera_system",
-      "name": "Camera shake",
-      "status": "foundation_setting_or_hook"
+      "id": "vehicle_materials_02",
+      "major_id": "vehicle_materials",
+      "name": "Paint flake response",
+      "status": "planned"
     },
     {
-      "id": "vehicle_visuals_01",
-      "major_id": "vehicle_visuals",
-      "name": "Primary paint",
-      "status": "initialized_queued"
+      "id": "vehicle_materials_03",
+      "major_id": "vehicle_materials",
+      "name": "Glass tint and reflections",
+      "status": "planned"
     },
     {
-      "id": "vehicle_visuals_02",
-      "major_id": "vehicle_visuals",
-      "name": "Secondary paint",
-      "status": "initialized_queued"
+      "id": "vehicle_materials_04",
+      "major_id": "vehicle_materials",
+      "name": "Rubber and trim materials",
+      "status": "planned"
     },
     {
-      "id": "vehicle_visuals_03",
-      "major_id": "vehicle_visuals",
-      "name": "Metallic slider",
-      "status": "initialized_queued"
+      "id": "cockpit_01",
+      "major_id": "cockpit",
+      "name": "Dashboard instrumentation",
+      "status": "planned"
     },
     {
-      "id": "vehicle_visuals_04",
-      "major_id": "vehicle_visuals",
-      "name": "Roughness slider",
-      "status": "initialized_queued"
+      "id": "cockpit_02",
+      "major_id": "cockpit",
+      "name": "Steering wheel and controls",
+      "status": "planned"
     },
     {
-      "id": "vehicle_visuals_05",
-      "major_id": "vehicle_visuals",
-      "name": "Window tint",
-      "status": "initialized_queued"
+      "id": "cockpit_03",
+      "major_id": "cockpit",
+      "name": "Seat and console geometry",
+      "status": "planned"
     },
     {
-      "id": "vehicle_visuals_06",
-      "major_id": "vehicle_visuals",
-      "name": "Wheel material",
-      "status": "initialized_queued"
+      "id": "cockpit_04",
+      "major_id": "cockpit",
+      "name": "Mirror and visibility setup",
+      "status": "planned"
+    },
+    {
+      "id": "vehicle_lighting_01",
+      "major_id": "vehicle_lighting",
+      "name": "Headlight beam pattern",
+      "status": "planned"
+    },
+    {
+      "id": "vehicle_lighting_02",
+      "major_id": "vehicle_lighting",
+      "name": "Brake and tail lamps",
+      "status": "planned"
+    },
+    {
+      "id": "vehicle_lighting_03",
+      "major_id": "vehicle_lighting",
+      "name": "Turn signal animation",
+      "status": "planned"
+    },
+    {
+      "id": "vehicle_lighting_04",
+      "major_id": "vehicle_lighting",
+      "name": "Reverse and cabin lights",
+      "status": "planned"
+    },
+    {
+      "id": "vehicle_damage_01",
+      "major_id": "vehicle_damage",
+      "name": "Impact-zone deformation data",
+      "status": "planned"
+    },
+    {
+      "id": "vehicle_damage_02",
+      "major_id": "vehicle_damage",
+      "name": "Scratches and paint transfer",
+      "status": "planned"
+    },
+    {
+      "id": "vehicle_damage_03",
+      "major_id": "vehicle_damage",
+      "name": "Repair and restore visuals",
+      "status": "planned"
+    },
+    {
+      "id": "vehicle_damage_04",
+      "major_id": "vehicle_damage",
+      "name": "Damage state persistence",
+      "status": "planned"
     },
     {
       "id": "garage_01",
       "major_id": "garage",
-      "name": "Garage filter",
-      "status": "initialized_queued"
+      "name": "Vehicle class filters",
+      "status": "planned"
     },
     {
       "id": "garage_02",
       "major_id": "garage",
-      "name": "Vehicle class tags",
-      "status": "initialized_queued"
+      "name": "Collection ownership",
+      "status": "planned"
     },
     {
       "id": "garage_03",
       "major_id": "garage",
-      "name": "Preview rotation",
-      "status": "initialized_queued"
+      "name": "Vehicle preview turntable",
+      "status": "planned"
     },
     {
       "id": "garage_04",
       "major_id": "garage",
-      "name": "Stat comparison",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "garage_05",
-      "major_id": "garage",
-      "name": "Favourite vehicle",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "garage_06",
-      "major_id": "garage",
-      "name": "Spawn confirmation",
-      "status": "initialized_queued"
+      "name": "Vehicle comparison",
+      "status": "planned"
     },
     {
       "id": "customization_01",
       "major_id": "customization",
-      "name": "Paint presets",
-      "status": "initialized_queued"
+      "name": "Paint and livery presets",
+      "status": "planned"
     },
     {
       "id": "customization_02",
       "major_id": "customization",
-      "name": "Wheel radius",
-      "status": "initialized_queued"
+      "name": "Wheel and rim selection",
+      "status": "planned"
     },
     {
       "id": "customization_03",
       "major_id": "customization",
-      "name": "Ride-height presets",
-      "status": "initialized_queued"
+      "name": "Ride height and stance",
+      "status": "planned"
     },
     {
       "id": "customization_04",
       "major_id": "customization",
-      "name": "Front grip tune",
-      "status": "initialized_queued"
+      "name": "Body accessories",
+      "status": "planned"
     },
     {
-      "id": "customization_05",
-      "major_id": "customization",
-      "name": "Rear grip tune",
-      "status": "initialized_queued"
+      "id": "performance_tuning_01",
+      "major_id": "performance_tuning",
+      "name": "Dyno power curves",
+      "status": "planned"
     },
     {
-      "id": "customization_06",
-      "major_id": "customization",
-      "name": "Tune reset",
-      "status": "initialized_queued"
+      "id": "performance_tuning_02",
+      "major_id": "performance_tuning",
+      "name": "Upgrade compatibility",
+      "status": "planned"
+    },
+    {
+      "id": "performance_tuning_03",
+      "major_id": "performance_tuning",
+      "name": "Handling setup presets",
+      "status": "planned"
+    },
+    {
+      "id": "performance_tuning_04",
+      "major_id": "performance_tuning",
+      "name": "Tune comparison",
+      "status": "planned"
+    },
+    {
+      "id": "vehicle_audio_01",
+      "major_id": "vehicle_audio",
+      "name": "Engine load audio",
+      "status": "planned"
+    },
+    {
+      "id": "vehicle_audio_02",
+      "major_id": "vehicle_audio",
+      "name": "Gearshift and exhaust audio",
+      "status": "planned"
+    },
+    {
+      "id": "vehicle_audio_03",
+      "major_id": "vehicle_audio",
+      "name": "Tyre and road audio",
+      "status": "planned"
+    },
+    {
+      "id": "vehicle_audio_04",
+      "major_id": "vehicle_audio",
+      "name": "Interior and exterior mix",
+      "status": "planned"
+    },
+    {
+      "id": "camera_photo_01",
+      "major_id": "camera_photo",
+      "name": "Cockpit and chase camera",
+      "status": "planned"
+    },
+    {
+      "id": "camera_photo_02",
+      "major_id": "camera_photo",
+      "name": "Camera smoothing and collision",
+      "status": "planned"
+    },
+    {
+      "id": "camera_photo_03",
+      "major_id": "camera_photo",
+      "name": "Photo exposure and FOV",
+      "status": "planned"
+    },
+    {
+      "id": "camera_photo_04",
+      "major_id": "camera_photo",
+      "name": "Cinematic camera paths",
+      "status": "planned"
     },
     {
       "id": "open_world_01",
       "major_id": "open_world",
-      "name": "Region ID",
-      "status": "foundation_setting_or_hook"
+      "name": "Connected world regions",
+      "status": "planned"
     },
     {
       "id": "open_world_02",
       "major_id": "open_world",
-      "name": "World seed",
-      "status": "foundation_setting_or_hook"
+      "name": "Landmark discovery",
+      "status": "planned"
     },
     {
       "id": "open_world_03",
       "major_id": "open_world",
-      "name": "Ground material",
-      "status": "foundation_setting_or_hook"
+      "name": "World seed and region identity",
+      "status": "planned"
     },
     {
       "id": "open_world_04",
       "major_id": "open_world",
-      "name": "Road material",
-      "status": "foundation_setting_or_hook"
+      "name": "Offline world continuity",
+      "status": "planned"
     },
     {
-      "id": "open_world_05",
-      "major_id": "open_world",
-      "name": "Landmark visibility",
-      "status": "foundation_setting_or_hook"
+      "id": "world_streaming_01",
+      "major_id": "world_streaming",
+      "name": "Chunk loading and unloading",
+      "status": "planned"
     },
     {
-      "id": "open_world_06",
-      "major_id": "open_world",
-      "name": "World debug overlay",
-      "status": "foundation_setting_or_hook"
+      "id": "world_streaming_02",
+      "major_id": "world_streaming",
+      "name": "Distance-based LOD",
+      "status": "planned"
     },
     {
-      "id": "roads_regions_01",
-      "major_id": "roads_regions",
-      "name": "Lane width",
-      "status": "foundation_setting_or_hook"
+      "id": "world_streaming_03",
+      "major_id": "world_streaming",
+      "name": "Object pooling",
+      "status": "planned"
     },
     {
-      "id": "roads_regions_02",
-      "major_id": "roads_regions",
-      "name": "Edge line width",
-      "status": "foundation_setting_or_hook"
+      "id": "world_streaming_04",
+      "major_id": "world_streaming",
+      "name": "Memory budget controls",
+      "status": "planned"
     },
     {
-      "id": "roads_regions_03",
-      "major_id": "roads_regions",
-      "name": "Stripe spacing",
-      "status": "foundation_setting_or_hook"
+      "id": "terrain_01",
+      "major_id": "terrain",
+      "name": "Slope and elevation variation",
+      "status": "planned"
     },
     {
-      "id": "roads_regions_04",
-      "major_id": "roads_regions",
-      "name": "Shoulder width",
-      "status": "foundation_setting_or_hook"
+      "id": "terrain_02",
+      "major_id": "terrain",
+      "name": "Terrain material blending",
+      "status": "planned"
     },
     {
-      "id": "roads_regions_05",
-      "major_id": "roads_regions",
-      "name": "Prop spacing",
-      "status": "foundation_setting_or_hook"
+      "id": "terrain_03",
+      "major_id": "terrain",
+      "name": "Rock and cliff formations",
+      "status": "planned"
     },
     {
-      "id": "roads_regions_06",
-      "major_id": "roads_regions",
-      "name": "Banner duration",
-      "status": "foundation_setting_or_hook"
+      "id": "terrain_04",
+      "major_id": "terrain",
+      "name": "Roadside terrain shaping",
+      "status": "planned"
     },
     {
-      "id": "traffic_01",
-      "major_id": "traffic",
-      "name": "Spawn interval",
-      "status": "initialized_queued"
+      "id": "road_network_01",
+      "major_id": "road_network",
+      "name": "Highway and arterial roads",
+      "status": "planned"
     },
     {
-      "id": "traffic_02",
-      "major_id": "traffic",
-      "name": "Maximum traffic",
-      "status": "initialized_queued"
+      "id": "road_network_02",
+      "major_id": "road_network",
+      "name": "Mountain switchbacks",
+      "status": "planned"
     },
     {
-      "id": "traffic_03",
-      "major_id": "traffic",
-      "name": "Minimum speed",
-      "status": "initialized_queued"
+      "id": "road_network_03",
+      "major_id": "road_network",
+      "name": "Road markings and signs",
+      "status": "planned"
     },
     {
-      "id": "traffic_04",
-      "major_id": "traffic",
-      "name": "Maximum speed",
-      "status": "initialized_queued"
+      "id": "road_network_04",
+      "major_id": "road_network",
+      "name": "Junction and shoulder geometry",
+      "status": "planned"
     },
     {
-      "id": "traffic_05",
-      "major_id": "traffic",
-      "name": "Spawn radius",
-      "status": "initialized_queued"
+      "id": "regional_biomes_01",
+      "major_id": "regional_biomes",
+      "name": "Coastal environment",
+      "status": "planned"
     },
     {
-      "id": "traffic_06",
-      "major_id": "traffic",
-      "name": "Despawn radius",
-      "status": "initialized_queued"
+      "id": "regional_biomes_02",
+      "major_id": "regional_biomes",
+      "name": "Japanese countryside",
+      "status": "planned"
     },
     {
-      "id": "driver_ai_01",
-      "major_id": "driver_ai",
-      "name": "Cruise speed",
-      "status": "initialized_queued"
+      "id": "regional_biomes_03",
+      "major_id": "regional_biomes",
+      "name": "Industrial harbour",
+      "status": "planned"
     },
     {
-      "id": "driver_ai_02",
-      "major_id": "driver_ai",
-      "name": "Braking distance",
-      "status": "initialized_queued"
+      "id": "regional_biomes_04",
+      "major_id": "regional_biomes",
+      "name": "Mountain forest region",
+      "status": "planned"
     },
     {
-      "id": "driver_ai_03",
-      "major_id": "driver_ai",
-      "name": "Lane offset",
-      "status": "initialized_queued"
+      "id": "vegetation_01",
+      "major_id": "vegetation",
+      "name": "Tree variety and silhouettes",
+      "status": "planned"
     },
     {
-      "id": "driver_ai_04",
-      "major_id": "driver_ai",
-      "name": "Signal delay",
-      "status": "initialized_queued"
+      "id": "vegetation_02",
+      "major_id": "vegetation",
+      "name": "Sakura foliage and petals",
+      "status": "planned"
     },
     {
-      "id": "driver_ai_05",
-      "major_id": "driver_ai",
-      "name": "Yield distance",
-      "status": "initialized_queued"
+      "id": "vegetation_03",
+      "major_id": "vegetation",
+      "name": "Wind response",
+      "status": "planned"
     },
     {
-      "id": "driver_ai_06",
-      "major_id": "driver_ai",
-      "name": "Reaction delay",
-      "status": "initialized_queued"
+      "id": "vegetation_04",
+      "major_id": "vegetation",
+      "name": "Vegetation density LOD",
+      "status": "planned"
     },
     {
-      "id": "drift_events_01",
-      "major_id": "drift_events",
-      "name": "Drift multiplier",
-      "status": "initialized_queued"
+      "id": "buildings_01",
+      "major_id": "buildings",
+      "name": "Industrial buildings",
+      "status": "planned"
     },
     {
-      "id": "drift_events_02",
-      "major_id": "drift_events",
-      "name": "Angle threshold",
-      "status": "initialized_queued"
+      "id": "buildings_02",
+      "major_id": "buildings",
+      "name": "Japanese roadside structures",
+      "status": "planned"
     },
     {
-      "id": "drift_events_03",
-      "major_id": "drift_events",
-      "name": "Speed threshold",
-      "status": "initialized_queued"
+      "id": "buildings_03",
+      "major_id": "buildings",
+      "name": "Distant skyline silhouettes",
+      "status": "planned"
     },
     {
-      "id": "drift_events_04",
-      "major_id": "drift_events",
-      "name": "Combo grace period",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "drift_events_05",
-      "major_id": "drift_events",
-      "name": "Checkpoint radius",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "drift_events_06",
-      "major_id": "drift_events",
-      "name": "Result persistence",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "missions_01",
-      "major_id": "missions",
-      "name": "Mission title",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "missions_02",
-      "major_id": "missions",
-      "name": "Mission description",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "missions_03",
-      "major_id": "missions",
-      "name": "Target distance",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "missions_04",
-      "major_id": "missions",
-      "name": "Time limit",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "missions_05",
-      "major_id": "missions",
-      "name": "Reward credits",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "missions_06",
-      "major_id": "missions",
-      "name": "Retry option",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "progression_01",
-      "major_id": "progression",
-      "name": "Starting credits",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "progression_02",
-      "major_id": "progression",
-      "name": "Distance reward interval",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "progression_03",
-      "major_id": "progression",
-      "name": "Distance reward amount",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "progression_04",
-      "major_id": "progression",
-      "name": "Unlock requirement",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "progression_05",
-      "major_id": "progression",
-      "name": "Reward popup duration",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "progression_06",
-      "major_id": "progression",
-      "name": "Career percentage",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "fuel_service_01",
-      "major_id": "fuel_service",
-      "name": "Tank capacity",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "fuel_service_02",
-      "major_id": "fuel_service",
-      "name": "Fuel per kilometre",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "fuel_service_03",
-      "major_id": "fuel_service",
-      "name": "Fuel warning",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "fuel_service_04",
-      "major_id": "fuel_service",
-      "name": "Service radius",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "fuel_service_05",
-      "major_id": "fuel_service",
-      "name": "Repair cost multiplier",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "fuel_service_06",
-      "major_id": "fuel_service",
-      "name": "Fuel price",
-      "status": "initialized_queued"
+      "id": "buildings_04",
+      "major_id": "buildings",
+      "name": "Landmark architecture",
+      "status": "planned"
     },
     {
       "id": "weather_01",
       "major_id": "weather",
-      "name": "Rain intensity",
-      "status": "foundation_setting_or_hook"
+      "name": "Rain and wet surfaces",
+      "status": "planned"
     },
     {
       "id": "weather_02",
       "major_id": "weather",
-      "name": "Fog density",
-      "status": "foundation_setting_or_hook"
+      "name": "Fog and visibility",
+      "status": "planned"
     },
     {
       "id": "weather_03",
       "major_id": "weather",
-      "name": "Blend duration",
-      "status": "foundation_setting_or_hook"
+      "name": "Weather transitions",
+      "status": "planned"
     },
     {
       "id": "weather_04",
       "major_id": "weather",
-      "name": "Wet reflection",
-      "status": "foundation_setting_or_hook"
+      "name": "Wind and particle effects",
+      "status": "planned"
     },
     {
-      "id": "weather_05",
-      "major_id": "weather",
-      "name": "Wet grip adjustment",
-      "status": "foundation_setting_or_hook"
+      "id": "day_night_01",
+      "major_id": "day_night",
+      "name": "Sun and sky progression",
+      "status": "planned"
     },
     {
-      "id": "weather_06",
-      "major_id": "weather",
-      "name": "Weather cycle toggle",
-      "status": "foundation_setting_or_hook"
+      "id": "day_night_02",
+      "major_id": "day_night",
+      "name": "Night lighting balance",
+      "status": "planned"
     },
     {
-      "id": "time_cycle_01",
-      "major_id": "time_cycle",
-      "name": "Start hour",
-      "status": "foundation_setting_or_hook"
+      "id": "day_night_03",
+      "major_id": "day_night",
+      "name": "Sunrise and sunset grading",
+      "status": "planned"
     },
     {
-      "id": "time_cycle_02",
-      "major_id": "time_cycle",
-      "name": "Day length",
-      "status": "foundation_setting_or_hook"
+      "id": "day_night_04",
+      "major_id": "day_night",
+      "name": "Headlight dependent visibility",
+      "status": "planned"
     },
     {
-      "id": "time_cycle_03",
-      "major_id": "time_cycle",
-      "name": "Night ambient",
-      "status": "foundation_setting_or_hook"
+      "id": "water_01",
+      "major_id": "water",
+      "name": "Coastal water surfaces",
+      "status": "planned"
     },
     {
-      "id": "time_cycle_04",
-      "major_id": "time_cycle",
-      "name": "Sunrise time",
-      "status": "foundation_setting_or_hook"
+      "id": "water_02",
+      "major_id": "water",
+      "name": "Shoreline transitions",
+      "status": "planned"
     },
     {
-      "id": "time_cycle_05",
-      "major_id": "time_cycle",
-      "name": "Sunset time",
-      "status": "foundation_setting_or_hook"
+      "id": "water_03",
+      "major_id": "water",
+      "name": "Water reflections",
+      "status": "planned"
     },
     {
-      "id": "time_cycle_06",
-      "major_id": "time_cycle",
-      "name": "Clock format",
-      "status": "foundation_setting_or_hook"
+      "id": "water_04",
+      "major_id": "water",
+      "name": "Animated wave motion",
+      "status": "planned"
     },
     {
-      "id": "lighting_audio_01",
-      "major_id": "lighting_audio",
-      "name": "Headlight intensity",
-      "status": "initialized_queued"
+      "id": "traffic_01",
+      "major_id": "traffic",
+      "name": "Traffic density and spawn",
+      "status": "planned"
     },
     {
-      "id": "lighting_audio_02",
-      "major_id": "lighting_audio",
-      "name": "Indicator interval",
-      "status": "initialized_queued"
+      "id": "traffic_02",
+      "major_id": "traffic",
+      "name": "Vehicle variety",
+      "status": "planned"
     },
     {
-      "id": "lighting_audio_03",
-      "major_id": "lighting_audio",
-      "name": "Master volume",
-      "status": "initialized_queued"
+      "id": "traffic_03",
+      "major_id": "traffic",
+      "name": "Lane positioning",
+      "status": "planned"
     },
     {
-      "id": "lighting_audio_04",
-      "major_id": "lighting_audio",
-      "name": "Engine volume",
-      "status": "initialized_queued"
+      "id": "traffic_04",
+      "major_id": "traffic",
+      "name": "Traffic despawn and pooling",
+      "status": "planned"
     },
     {
-      "id": "lighting_audio_05",
-      "major_id": "lighting_audio",
-      "name": "Environment volume",
-      "status": "initialized_queued"
+      "id": "traffic_ai_01",
+      "major_id": "traffic_ai",
+      "name": "Adaptive cruise speeds",
+      "status": "planned"
     },
     {
-      "id": "lighting_audio_06",
-      "major_id": "lighting_audio",
-      "name": "Mute toggle",
-      "status": "initialized_queued"
+      "id": "traffic_ai_02",
+      "major_id": "traffic_ai",
+      "name": "Following distance",
+      "status": "planned"
     },
     {
-      "id": "interface_01",
-      "major_id": "interface",
-      "name": "HUD scale",
-      "status": "foundation_setting_or_hook"
+      "id": "traffic_ai_03",
+      "major_id": "traffic_ai",
+      "name": "Intersection yielding",
+      "status": "planned"
     },
     {
-      "id": "interface_02",
-      "major_id": "interface",
-      "name": "HUD opacity",
-      "status": "foundation_setting_or_hook"
+      "id": "traffic_ai_04",
+      "major_id": "traffic_ai",
+      "name": "Signal and indicator behaviour",
+      "status": "planned"
     },
     {
-      "id": "interface_03",
-      "major_id": "interface",
-      "name": "Speed units",
-      "status": "foundation_setting_or_hook"
+      "id": "racing_ai_01",
+      "major_id": "racing_ai",
+      "name": "Opponent path following",
+      "status": "planned"
     },
     {
-      "id": "interface_04",
-      "major_id": "interface",
-      "name": "Minimap toggle",
-      "status": "foundation_setting_or_hook"
+      "id": "racing_ai_02",
+      "major_id": "racing_ai",
+      "name": "Overtake and defend logic",
+      "status": "planned"
     },
     {
-      "id": "interface_05",
-      "major_id": "interface",
-      "name": "Telemetry toggle",
-      "status": "foundation_setting_or_hook"
+      "id": "racing_ai_03",
+      "major_id": "racing_ai",
+      "name": "Racing line selection",
+      "status": "planned"
     },
     {
-      "id": "interface_06",
-      "major_id": "interface",
-      "name": "Pause on focus loss",
-      "status": "foundation_setting_or_hook"
+      "id": "racing_ai_04",
+      "major_id": "racing_ai",
+      "name": "Difficulty profiles",
+      "status": "planned"
     },
     {
-      "id": "mobile_input_01",
-      "major_id": "mobile_input",
-      "name": "Touch button size",
-      "status": "foundation_setting_or_hook"
+      "id": "events_01",
+      "major_id": "events",
+      "name": "Checkpoint time trials",
+      "status": "planned"
     },
     {
-      "id": "mobile_input_02",
-      "major_id": "mobile_input",
-      "name": "Touch opacity",
-      "status": "foundation_setting_or_hook"
+      "id": "events_02",
+      "major_id": "events",
+      "name": "Drift challenges",
+      "status": "planned"
     },
     {
-      "id": "mobile_input_03",
-      "major_id": "mobile_input",
-      "name": "Steering sensitivity",
-      "status": "foundation_setting_or_hook"
+      "id": "events_03",
+      "major_id": "events",
+      "name": "Speed zones",
+      "status": "planned"
     },
     {
-      "id": "mobile_input_04",
-      "major_id": "mobile_input",
-      "name": "Steering deadzone",
-      "status": "foundation_setting_or_hook"
+      "id": "events_04",
+      "major_id": "events",
+      "name": "Event results and rewards",
+      "status": "planned"
     },
     {
-      "id": "mobile_input_05",
-      "major_id": "mobile_input",
-      "name": "Touch layout",
-      "status": "foundation_setting_or_hook"
+      "id": "missions_01",
+      "major_id": "missions",
+      "name": "Delivery and exploration tasks",
+      "status": "planned"
     },
     {
-      "id": "mobile_input_06",
-      "major_id": "mobile_input",
-      "name": "Haptics toggle",
-      "status": "foundation_setting_or_hook"
+      "id": "missions_02",
+      "major_id": "missions",
+      "name": "Distance challenges",
+      "status": "planned"
     },
     {
-      "id": "performance_01",
-      "major_id": "performance",
-      "name": "Shadow distance",
-      "status": "initialized_queued"
+      "id": "missions_03",
+      "major_id": "missions",
+      "name": "Photo discoveries",
+      "status": "planned"
     },
     {
-      "id": "performance_02",
-      "major_id": "performance",
-      "name": "Texture quality",
-      "status": "initialized_queued"
+      "id": "missions_04",
+      "major_id": "missions",
+      "name": "Mission retry and tracking",
+      "status": "planned"
     },
     {
-      "id": "performance_03",
-      "major_id": "performance",
-      "name": "Effects quality",
-      "status": "initialized_queued"
+      "id": "progression_01",
+      "major_id": "progression",
+      "name": "Career milestones",
+      "status": "planned"
     },
     {
-      "id": "performance_04",
-      "major_id": "performance",
-      "name": "Anti-aliasing",
-      "status": "initialized_queued"
+      "id": "progression_02",
+      "major_id": "progression",
+      "name": "District completion",
+      "status": "planned"
     },
     {
-      "id": "performance_05",
-      "major_id": "performance",
-      "name": "Resolution scale",
-      "status": "initialized_queued"
+      "id": "progression_03",
+      "major_id": "progression",
+      "name": "Vehicle unlock progression",
+      "status": "planned"
     },
     {
-      "id": "performance_06",
-      "major_id": "performance",
-      "name": "FPS display",
-      "status": "initialized_queued"
+      "id": "progression_04",
+      "major_id": "progression",
+      "name": "Reward notifications",
+      "status": "planned"
     },
     {
-      "id": "streaming_01",
-      "major_id": "streaming",
-      "name": "Chunk load radius",
-      "status": "initialized_queued"
+      "id": "economy_01",
+      "major_id": "economy",
+      "name": "Credit earning and spending",
+      "status": "planned"
     },
     {
-      "id": "streaming_02",
-      "major_id": "streaming",
-      "name": "Chunk unload radius",
-      "status": "initialized_queued"
+      "id": "economy_02",
+      "major_id": "economy",
+      "name": "Price and reward balance",
+      "status": "planned"
     },
     {
-      "id": "streaming_03",
-      "major_id": "streaming",
-      "name": "LOD distance",
-      "status": "initialized_queued"
+      "id": "economy_03",
+      "major_id": "economy",
+      "name": "Offline-only transactions",
+      "status": "planned"
     },
     {
-      "id": "streaming_04",
-      "major_id": "streaming",
-      "name": "Prop density",
-      "status": "initialized_queued"
+      "id": "economy_04",
+      "major_id": "economy",
+      "name": "Economy integrity checks",
+      "status": "planned"
     },
     {
-      "id": "streaming_05",
-      "major_id": "streaming",
-      "name": "Occlusion culling",
-      "status": "initialized_queued"
+      "id": "fuel_service_01",
+      "major_id": "fuel_service",
+      "name": "Fuel consumption",
+      "status": "planned"
     },
     {
-      "id": "streaming_06",
-      "major_id": "streaming",
-      "name": "Pool capacity",
-      "status": "initialized_queued"
+      "id": "fuel_service_02",
+      "major_id": "fuel_service",
+      "name": "Service station interaction",
+      "status": "planned"
     },
     {
-      "id": "damage_01",
-      "major_id": "damage",
-      "name": "Damage display",
-      "status": "initialized_queued"
+      "id": "fuel_service_03",
+      "major_id": "fuel_service",
+      "name": "Repair service",
+      "status": "planned"
     },
     {
-      "id": "damage_02",
-      "major_id": "damage",
-      "name": "Impact flash",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "damage_03",
-      "major_id": "damage",
-      "name": "Damage cap",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "damage_04",
-      "major_id": "damage",
-      "name": "Repair cooldown",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "damage_05",
-      "major_id": "damage",
-      "name": "Handling damage scale",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "damage_06",
-      "major_id": "damage",
-      "name": "Reset damage on recovery",
-      "status": "initialized_queued"
+      "id": "fuel_service_04",
+      "major_id": "fuel_service",
+      "name": "Refuel service pricing",
+      "status": "planned"
     },
     {
       "id": "navigation_01",
       "major_id": "navigation",
-      "name": "Waypoint size",
-      "status": "initialized_queued"
+      "name": "Waypoint placement",
+      "status": "planned"
     },
     {
       "id": "navigation_02",
       "major_id": "navigation",
-      "name": "Route visibility",
-      "status": "initialized_queued"
+      "name": "Route guidance",
+      "status": "planned"
     },
     {
       "id": "navigation_03",
       "major_id": "navigation",
-      "name": "Destination distance",
-      "status": "initialized_queued"
+      "name": "Destination markers",
+      "status": "planned"
     },
     {
       "id": "navigation_04",
       "major_id": "navigation",
-      "name": "District display",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "navigation_05",
-      "major_id": "navigation",
-      "name": "Navigation update",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "navigation_06",
-      "major_id": "navigation",
-      "name": "Map zoom",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "photo_replay_01",
-      "major_id": "photo_replay",
-      "name": "Photo FOV",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "photo_replay_02",
-      "major_id": "photo_replay",
-      "name": "Photo exposure",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "photo_replay_03",
-      "major_id": "photo_replay",
-      "name": "Hide HUD",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "photo_replay_04",
-      "major_id": "photo_replay",
-      "name": "Replay interval",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "photo_replay_05",
-      "major_id": "photo_replay",
-      "name": "Replay speed",
-      "status": "initialized_queued"
-    },
-    {
-      "id": "photo_replay_06",
-      "major_id": "photo_replay",
-      "name": "Camera easing",
-      "status": "initialized_queued"
+      "name": "Map and zoom foundation",
+      "status": "planned"
     },
     {
       "id": "discovery_01",
       "major_id": "discovery",
-      "name": "Discovery reward",
-      "status": "foundation_setting_or_hook"
+      "name": "Hidden vehicle discoveries",
+      "status": "planned"
     },
     {
       "id": "discovery_02",
       "major_id": "discovery",
-      "name": "Banner duration",
-      "status": "foundation_setting_or_hook"
+      "name": "Landmark collectibles",
+      "status": "planned"
     },
     {
       "id": "discovery_03",
       "major_id": "discovery",
-      "name": "Marker style",
-      "status": "foundation_setting_or_hook"
+      "name": "Exploration rewards",
+      "status": "planned"
     },
     {
       "id": "discovery_04",
       "major_id": "discovery",
-      "name": "Landmark radius",
-      "status": "foundation_setting_or_hook"
+      "name": "Discovery journal",
+      "status": "planned"
     },
     {
-      "id": "discovery_05",
-      "major_id": "discovery",
-      "name": "Discovery audio",
-      "status": "foundation_setting_or_hook"
+      "id": "hud_ui_01",
+      "major_id": "hud_ui",
+      "name": "Speed and gear telemetry",
+      "status": "planned"
     },
     {
-      "id": "discovery_06",
-      "major_id": "discovery",
-      "name": "Completion tracker",
-      "status": "foundation_setting_or_hook"
+      "id": "hud_ui_02",
+      "major_id": "hud_ui",
+      "name": "Responsive HUD layout",
+      "status": "planned"
     },
     {
-      "id": "settings_save_01",
-      "major_id": "settings_save",
-      "name": "Autosave interval",
-      "status": "foundation_setting_or_hook"
+      "id": "hud_ui_03",
+      "major_id": "hud_ui",
+      "name": "Minimap and route display",
+      "status": "planned"
     },
     {
-      "id": "settings_save_02",
-      "major_id": "settings_save",
-      "name": "Profile slots",
-      "status": "foundation_setting_or_hook"
+      "id": "hud_ui_04",
+      "major_id": "hud_ui",
+      "name": "HUD visibility controls",
+      "status": "planned"
     },
     {
-      "id": "settings_save_03",
-      "major_id": "settings_save",
-      "name": "Reset settings",
-      "status": "foundation_setting_or_hook"
+      "id": "mobile_controls_01",
+      "major_id": "mobile_controls",
+      "name": "Touch steering layouts",
+      "status": "planned"
     },
     {
-      "id": "settings_save_04",
-      "major_id": "settings_save",
-      "name": "Schema version",
-      "status": "foundation_setting_or_hook"
+      "id": "mobile_controls_02",
+      "major_id": "mobile_controls",
+      "name": "Button size and opacity",
+      "status": "planned"
     },
     {
-      "id": "settings_save_05",
-      "major_id": "settings_save",
-      "name": "Last vehicle save",
-      "status": "foundation_setting_or_hook"
+      "id": "mobile_controls_03",
+      "major_id": "mobile_controls",
+      "name": "Sensitivity and deadzone",
+      "status": "planned"
     },
     {
-      "id": "settings_save_06",
-      "major_id": "settings_save",
-      "name": "Last district save",
-      "status": "foundation_setting_or_hook"
+      "id": "mobile_controls_04",
+      "major_id": "mobile_controls",
+      "name": "Multi-touch reliability",
+      "status": "planned"
+    },
+    {
+      "id": "accessibility_01",
+      "major_id": "accessibility",
+      "name": "Left/right-hand layouts",
+      "status": "planned"
+    },
+    {
+      "id": "accessibility_02",
+      "major_id": "accessibility",
+      "name": "Colour and contrast options",
+      "status": "planned"
+    },
+    {
+      "id": "accessibility_03",
+      "major_id": "accessibility",
+      "name": "Text scaling",
+      "status": "planned"
+    },
+    {
+      "id": "accessibility_04",
+      "major_id": "accessibility",
+      "name": "Reduced motion options",
+      "status": "planned"
+    },
+    {
+      "id": "settings_01",
+      "major_id": "settings",
+      "name": "Graphics presets",
+      "status": "planned"
+    },
+    {
+      "id": "settings_02",
+      "major_id": "settings",
+      "name": "Audio sliders",
+      "status": "planned"
+    },
+    {
+      "id": "settings_03",
+      "major_id": "settings",
+      "name": "Control remapping",
+      "status": "planned"
+    },
+    {
+      "id": "settings_04",
+      "major_id": "settings",
+      "name": "Display and unit options",
+      "status": "planned"
+    },
+    {
+      "id": "save_system_01",
+      "major_id": "save_system",
+      "name": "Versioned profile schema",
+      "status": "planned"
+    },
+    {
+      "id": "save_system_02",
+      "major_id": "save_system",
+      "name": "Atomic save strategy",
+      "status": "planned"
+    },
+    {
+      "id": "save_system_03",
+      "major_id": "save_system",
+      "name": "Backup and restore",
+      "status": "planned"
+    },
+    {
+      "id": "save_system_04",
+      "major_id": "save_system",
+      "name": "Corrupt-save recovery",
+      "status": "planned"
+    },
+    {
+      "id": "performance_01",
+      "major_id": "performance",
+      "name": "Frame pacing diagnostics",
+      "status": "planned"
+    },
+    {
+      "id": "performance_02",
+      "major_id": "performance",
+      "name": "Visibility and culling",
+      "status": "planned"
+    },
+    {
+      "id": "performance_03",
+      "major_id": "performance",
+      "name": "CPU and GPU budgets",
+      "status": "planned"
+    },
+    {
+      "id": "performance_04",
+      "major_id": "performance",
+      "name": "Thermal-aware presets",
+      "status": "planned"
+    },
+    {
+      "id": "rendering_01",
+      "major_id": "rendering",
+      "name": "PBR material workflow",
+      "status": "planned"
+    },
+    {
+      "id": "rendering_02",
+      "major_id": "rendering",
+      "name": "Anti-aliasing and scaling",
+      "status": "planned"
+    },
+    {
+      "id": "rendering_03",
+      "major_id": "rendering",
+      "name": "Shadow quality tiers",
+      "status": "planned"
+    },
+    {
+      "id": "rendering_04",
+      "major_id": "rendering",
+      "name": "Colour grading and glow",
+      "status": "planned"
+    },
+    {
+      "id": "audio_world_01",
+      "major_id": "audio_world",
+      "name": "Regional ambience",
+      "status": "planned"
+    },
+    {
+      "id": "audio_world_02",
+      "major_id": "audio_world",
+      "name": "Wind and foliage audio",
+      "status": "planned"
+    },
+    {
+      "id": "audio_world_03",
+      "major_id": "audio_world",
+      "name": "Road and environment sounds",
+      "status": "planned"
+    },
+    {
+      "id": "audio_world_04",
+      "major_id": "audio_world",
+      "name": "Music playlist integration",
+      "status": "planned"
+    },
+    {
+      "id": "replay_01",
+      "major_id": "replay",
+      "name": "Transform recording",
+      "status": "planned"
+    },
+    {
+      "id": "replay_02",
+      "major_id": "replay",
+      "name": "Replay playback",
+      "status": "planned"
+    },
+    {
+      "id": "replay_03",
+      "major_id": "replay",
+      "name": "Telemetry graphs",
+      "status": "planned"
+    },
+    {
+      "id": "replay_04",
+      "major_id": "replay",
+      "name": "Replay camera controls",
+      "status": "planned"
+    },
+    {
+      "id": "photo_mode_01",
+      "major_id": "photo_mode",
+      "name": "Hide HUD and composition",
+      "status": "planned"
+    },
+    {
+      "id": "photo_mode_02",
+      "major_id": "photo_mode",
+      "name": "Exposure and focus controls",
+      "status": "planned"
+    },
+    {
+      "id": "photo_mode_03",
+      "major_id": "photo_mode",
+      "name": "Vehicle orbit camera",
+      "status": "planned"
+    },
+    {
+      "id": "photo_mode_04",
+      "major_id": "photo_mode",
+      "name": "Photo pose presets",
+      "status": "planned"
+    },
+    {
+      "id": "multiplayer_ready_01",
+      "major_id": "multiplayer_ready",
+      "name": "Meet location foundations",
+      "status": "planned"
+    },
+    {
+      "id": "multiplayer_ready_02",
+      "major_id": "multiplayer_ready",
+      "name": "Vehicle showcase areas",
+      "status": "planned"
+    },
+    {
+      "id": "multiplayer_ready_03",
+      "major_id": "multiplayer_ready",
+      "name": "Offline NPC gatherings",
+      "status": "planned"
+    },
+    {
+      "id": "multiplayer_ready_04",
+      "major_id": "multiplayer_ready",
+      "name": "Shared-session readiness",
+      "status": "planned"
+    },
+    {
+      "id": "garage_lifestyle_01",
+      "major_id": "garage_lifestyle",
+      "name": "Garage display presentation",
+      "status": "planned"
+    },
+    {
+      "id": "garage_lifestyle_02",
+      "major_id": "garage_lifestyle",
+      "name": "Car meet activities",
+      "status": "planned"
+    },
+    {
+      "id": "garage_lifestyle_03",
+      "major_id": "garage_lifestyle",
+      "name": "Vehicle collection showcase",
+      "status": "planned"
+    },
+    {
+      "id": "garage_lifestyle_04",
+      "major_id": "garage_lifestyle",
+      "name": "Cosmetic rewards",
+      "status": "planned"
+    },
+    {
+      "id": "weather_driving_01",
+      "major_id": "weather_driving",
+      "name": "Wet grip tuning",
+      "status": "planned"
+    },
+    {
+      "id": "weather_driving_02",
+      "major_id": "weather_driving",
+      "name": "Water spray effects",
+      "status": "planned"
+    },
+    {
+      "id": "weather_driving_03",
+      "major_id": "weather_driving",
+      "name": "Weather-specific visibility",
+      "status": "planned"
+    },
+    {
+      "id": "weather_driving_04",
+      "major_id": "weather_driving",
+      "name": "Surface transition response",
+      "status": "planned"
+    },
+    {
+      "id": "world_interaction_01",
+      "major_id": "world_interaction",
+      "name": "Fuel station interaction",
+      "status": "planned"
+    },
+    {
+      "id": "world_interaction_02",
+      "major_id": "world_interaction",
+      "name": "Service location markers",
+      "status": "planned"
+    },
+    {
+      "id": "world_interaction_03",
+      "major_id": "world_interaction",
+      "name": "Rest-stop discovery",
+      "status": "planned"
+    },
+    {
+      "id": "world_interaction_04",
+      "major_id": "world_interaction",
+      "name": "Environmental trigger zones",
+      "status": "planned"
+    },
+    {
+      "id": "quality_assurance_01",
+      "major_id": "quality_assurance",
+      "name": "Static validation suite",
+      "status": "planned"
+    },
+    {
+      "id": "quality_assurance_02",
+      "major_id": "quality_assurance",
+      "name": "Godot import and parse checks",
+      "status": "planned"
+    },
+    {
+      "id": "quality_assurance_03",
+      "major_id": "quality_assurance",
+      "name": "Scene smoke tests",
+      "status": "planned"
+    },
+    {
+      "id": "quality_assurance_04",
+      "major_id": "quality_assurance",
+      "name": "Device benchmark reporting",
+      "status": "planned"
     }
   ]
 }
