@@ -1,24 +1,30 @@
 # RoadLife 3D
 
-A clean Godot 4.8 project for an Android-first open-world driving simulator.
+Android-first Godot 4.8 driving-simulator foundation, targeting stable performance on mid-range mobile hardware.
 
-## Initial foundation
+## Initialized foundation
+- Procedural test road, ground, roadside trees, landmark and mountain blockout.
+- Drivable vehicle with acceleration, braking, reverse, speed-sensitive steering, handbrake grip, gear/RPM estimate, fuel use and a basic non-fatal damage scalar.
+- Three camera positions, headlights, touch HUD and utility buttons.
+- Clear/rain/fog state cycling, day/night clock, district discovery rewards and local profile persistence.
+- Mobile GL Compatibility renderer.
+- Exactly 25 major and 150 minor upgrade entries in data/upgrade_catalog.json.
 
-- Godot 4.8 project configuration using the Compatibility renderer.
-- Runtime-generated test environment and lighting.
-- Basic drivable placeholder vehicle.
-- Keyboard controls: W/Up accelerate, S/Down brake or reverse, A/Left and D/Right steer, Space handbrake.
-- Simple speed readout.
+## Upgrade status
+The catalog distinguishes foundation-active systems, settings/hooks, and queued system contracts. Queued entries are initialized and linked to a major system; they are not claimed as completed gameplay.
 
-## Open in Godot
+## Open in Godot 4.8
+1. Import project.godot.
+2. Let the editor finish importing.
+3. Run scenes/main.tscn.
+4. Keyboard: W/Up accelerate, S/Down brake/reverse, A/D steer, Space handbrake, C camera, L lights, R recover.
+5. Touch controls are built into the HUD.
 
-1. Clone or download this repository.
-2. Open Godot 4.8.
-3. Choose Import and select this folder's project.godot.
-4. Let Godot import the project, then press the Play button.
+## Tests
+Run python -m pip install pytest, then python -m pytest -q.
+With Godot 4.8 installed, run godot --headless --path . --editor --quit and godot --headless --path . --script res://tests/smoke_test.gd.
 
-## Important
+The GitHub workflow runs Python catalog/project checks. Engine import, scene runtime, Android export and real-device performance tests must still be run with Godot 4.8 and Android export templates.
 
-This is the initial playable foundation, not the finished game. The blockout road, trees and vehicle are temporary placeholders. Later passes should add tuned vehicle physics, mobile touch controls, polished UI, art assets, world streaming, traffic and optimized environments.
-
-GitHub is the source of truth. Inspect existing files before extending systems, integrate changes, then run the project and report actual errors rather than assuming it works.
+## Scope
+This is an expanded playable foundation, not a finished open-world release. Detailed vehicle art, fully simulated traffic, streamed regions, production cockpit instrumentation, garage progression, missions, replay capture and Android device optimization remain future implementation work.

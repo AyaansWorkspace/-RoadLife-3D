@@ -1,0 +1,70 @@
+extends CanvasLayer
+var player: CharacterBody3D
+var director: Node
+var speed_label: Label
+var gear_label: Label
+var rpm_label: Label
+var fuel_label: Label
+var status_label: Label
+var _last_position := Vector3.ZERO
+
+func setup(vehicle: CharacterBody3D, game_director: Node) -> void:
+	player = vehicle
+	director = game_director
+	_build_hud()
+	_last_position = player.global_position
+	player.call("bind_hud", speed_label, gear_label, rpm_label, fuel_label)
+
+func _process(_delta: float) -> void:
+	if not is_instance_valid(player): return
+	var distance := player.global_position.distance_to(_last_position)
+	if is_instance_valid(director): director.call("add_distance", distance)
+	_last_position = player.global_position
+	status_label.text = "%s | %02d:%02d" % [str(director.weather), int(director.clock_hours), int(fposmod(director.clock_hours * 60.0, 60.0))]
+
+func _build_hud() -> void:
+	var panel := ColorRect.new()
+	panel.color = Color(0.015, 0.025, 0.04, 0.68)
+	panel.position = Vector2(18, 16)
+	panel.size = Vector2(310, 132)
+	add_child(panel)
+	speed_label = _label("000 km/h", Vector2(32, 22), 30)
+	gear_label = _label("1", Vector2(32, 64), 22)
+	rpm_label = _label("850 RPM", Vector2(92, 68), 18)
+	fuel_label = _label("FUEL 100%", Vector2(32, 101), 15)
+	status_label = _label("Clear | 10:00", Vector2(350, 24), 17)
+	_add_action_button("ACCEL", Vector2(1090, 570), Vector2(150, 90), "accelerate")
+	_add_action_button("BRAKE / REV", Vector2(920, 570), Vector2(150, 90), "brake")
+	_add_action_button("LEFT", Vector2(26, 570), Vector2(110, 90), "steer_left")
+	_add_action_button("RIGHT", Vector2(146, 570), Vector2(110, 90), "steer_right")
+	_add_action_button("HANDBRAKE", Vector2(760, 590), Vector2(145, 65), "handbrake")
+	_add_button(Vector2(1080, 22), "CAM", func(): player.call("toggle_camera"))
+	_add_button(Vector2(1160, 22), "LIGHTS", func(): player.call("toggle_lights"))
+	_add_button(Vector2(1080, 72), "WEATHER", func(): director.call("cycle_weather"))
+	_add_button(Vector2(1160, 72), "RECOVER", func(): player.call("recover_vehicle"))
+
+func _label(value: String, at: Vector2, font_size: int) -> Label:
+	var label := Label.new()
+	label.text = value
+	label.position = at
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", Color(0.92, 0.96, 1.0))
+	add_child(label)
+	return label
+
+func _add_action_button(caption: String, at: Vector2, button_size: Vector2, action: String) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.position = at
+	button.size = button_size
+	button.button_down.connect(func(): Input.action_press(action))
+	button.button_up.connect(func(): Input.action_release(action))
+	add_child(button)
+
+func _add_button(at: Vector2, caption: String, callback: Callable) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.position = at
+	button.size = Vector2(76, 40)
+	button.pressed.connect(callback)
+	add_child(button)
