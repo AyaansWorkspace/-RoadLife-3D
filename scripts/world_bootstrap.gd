@@ -27,7 +27,7 @@ func _ready() -> void:
 	garage.name = "GarageManager"
 	garage.set_script(load("res://scripts/garage_manager.gd"))
 	add_child(garage)
-	garage.call("setup", player, director)
+	garage.call("setup", player, director, world_systems)
 	var settings := Node.new()
 	settings.name = "SettingsManager"
 	settings.set_script(load("res://scripts/settings_manager.gd"))
