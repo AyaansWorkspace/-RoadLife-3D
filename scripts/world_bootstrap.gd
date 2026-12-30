@@ -35,6 +35,17 @@ func _ready() -> void:
 	audio_manager.call("setup", self, player)
 	hud.call("bind_systems", world_systems, garage, settings, audio_manager)
 
+	var progression := Node.new()
+	progression.name = "ProgressionManager"
+	progression.set_script(load("res://scripts/progression_manager.gd"))
+	add_child(progression)
+	progression.call("setup", director, garage, world_systems, player)
+	var frontend := CanvasLayer.new()
+	frontend.name = "GameFrontend"
+	frontend.set_script(load("res://scripts/game_frontend.gd"))
+	add_child(frontend)
+	frontend.call("setup", player, director, garage, settings, audio_manager, progression, world_systems)
+
 func _build_environment() -> void:
 	var world_environment := WorldEnvironment.new()
 	world_environment.name = "WorldEnvironment"
