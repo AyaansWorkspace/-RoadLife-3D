@@ -166,6 +166,7 @@ static func build(car: Node3D, spec: RoadLifeVehicleSpec = null, paint_color: Co
 		hub.material_override = dark_trim
 			tyre.add_child(hub)
 	_add_vehicle_identity_details(car, vehicle_class, spec, paint, dark_trim, alloy, headlamp, tail_lamp)
+	_add_surface_detail_pass(car, spec, paint, dark_trim, alloy, headlamp, tail_lamp)
 
 static func _add_vehicle_identity_details(car: Node3D, vehicle_class: String, spec: RoadLifeVehicleSpec, paint: Material, dark_trim: Material, alloy: Material, headlamp: Material, tail_lamp: Material) -> void:
 	## Class-specific visual families; these are not bespoke production meshes.
@@ -217,6 +218,55 @@ static func _add_vehicle_identity_details(car: Node3D, vehicle_class: String, sp
 		_add_box(car, "EVFrontLightBar", Vector3(width * 0.70, 0.075, 0.045), Vector3(0, 0.72, -length * 0.49), headlamp)
 		_add_box(car, "EVClosedFrontPanel", Vector3(width * 0.36, 0.24, 0.045), Vector3(0, 0.49, -length * 0.49), paint)
 		_add_box(car, "ChargePort", Vector3(0.09, 0.13, 0.035), Vector3(width * 0.49, 0.78, 0.58), alloy)
+
+
+static func _add_surface_detail_pass(car: Node3D, spec: RoadLifeVehicleSpec, paint: Material, dark_trim: Material, alloy: Material, headlamp: Material, tail_lamp: Material) -> void:
+	## Shared detail pass adds restrained, reusable geometry while keeping each vehicle's
+	## class silhouette and dimensions driven by its own RoadLifeVehicleSpec.
+	var length := spec.body_length_m if spec != null else 4.24
+	var width := spec.body_width_m if spec != null else 1.88
+	var wheelbase := spec.wheelbase_m if spec != null else 2.62
+	var radius := spec.wheel_radius_m if spec != null else 0.36
+	var design_id := spec.design_id if spec != null else 1
+	var accent_color := Color(0.04, 0.28, 0.46) if design_id % 3 == 0 else Color(0.72, 0.30, 0.055) if design_id % 3 == 1 else Color(0.36, 0.39, 0.43)
+	var accent := _material(accent_color, 0.72, 0.25)
+	var brake := _material(Color(0.34, 0.045, 0.025), 0.62, 0.3)
+	# Hood character lines and functional-looking heat extraction.
+	for side in [-1.0, 1.0]:
+		_add_box(car, "HoodCharacterLine", Vector3(0.025, 0.018, length * 0.22), Vector3(side * width * 0.22, 0.858, -length * 0.285), accent)
+		_add_box(car, "HoodVent", Vector3(width * 0.075, 0.025, 0.25), Vector3(side * width * 0.29, 0.865, -length * 0.22), dark_trim)
+		_add_box(car, "FrontCornerAero", Vector3(0.055, 0.11, 0.31), Vector3(side * width * 0.445, 0.39, -length * 0.445), accent)
+		_add_box(car, "RearDiffuserFin", Vector3(0.045, 0.15, 0.32), Vector3(side * width * 0.23, 0.31, length * 0.465), alloy)
+	# Front grille slats and rear lower valance create readable depth from a distance.
+	for slat in range(4):
+		_add_box(car, "FrontGrilleSlat", Vector3(width * 0.29, 0.018, 0.025), Vector3(0, 0.445 + float(slat) * 0.035, -length * 0.492), alloy)
+	_add_box(car, "RearValanceAccent", Vector3(width * 0.42, 0.035, 0.035), Vector3(0, 0.48, length * 0.49), accent)
+	# A subtle roof centre rib and rear deck strakes vary by design ID.
+	if design_id % 4 != 0:
+		_add_box(car, "RoofCenterRib", Vector3(0.035, 0.025, length * 0.16), Vector3(0, spec.cabin_height_m + 0.015, 0.02), accent)
+	for side in [-1.0, 1.0]:
+		_add_box(car, "RearDeckStrake", Vector3(0.035, 0.035, length * 0.10), Vector3(side * width * 0.29, 0.80, length * 0.34), dark_trim)
+	# Add brake discs, calipers and restrained spoke bars to the four wheel pivots.
+	for wheel_name in ["WheelFL", "WheelFR", "WheelRL", "WheelRR"]:
+		var wheel := car.get_node_or_null(NodePath(wheel_name)) as Node3D
+		if wheel == null:
+			continue
+		var disc := MeshInstance3D.new()
+		disc.name = "VentilatedBrakeDisc"
+		var disc_mesh := CylinderMesh.new()
+		disc_mesh.top_radius = radius * 0.62
+		disc_mesh.bottom_radius = radius * 0.62
+		disc_mesh.height = 0.045
+		disc.mesh = disc_mesh
+		disc.rotation_degrees.z = 90
+		disc.material_override = alloy
+		wheel.add_child(disc)
+		var caliper := _add_box(wheel, "BrakeCaliper", Vector3(0.10, radius * 0.42, 0.12), Vector3(0.075, radius * 0.18, 0), brake)
+		caliper.rotation_degrees.x = 8.0
+		for spoke in range(8):
+			var angle := TAU * float(spoke) / 8.0
+			var spoke_node := _add_box(wheel, "ForgedSpoke", Vector3(0.025, radius * 0.56, 0.025), Vector3(0.095, sin(angle) * radius * 0.30, cos(angle) * radius * 0.30), alloy)
+			spoke_node.rotation.x = angle
 
 static func _add_shell(parent: Node3D, node_name: String, stations: Array[Dictionary], material: Material) -> void:
 	var tool := SurfaceTool.new()
