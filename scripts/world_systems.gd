@@ -35,6 +35,7 @@ var _last_district := ""
 var _last_chunk_center := Vector2i(2147483647, 2147483647)
 var _collectibles: Array[Node3D] = []
 var _collectible_total := 0
+var _collected_ids: Array[int] = []
 var _car_meet_active := false
 var _car_meet_elapsed := 0.0
 var _car_meet_position := Vector3(34, 0.0, -32)
@@ -319,6 +320,12 @@ func _update_district() -> void:
 
 
 func _create_collectibles() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load("user://roadlife_world.cfg") == OK:
+		var saved_ids: Array = cfg.get_value("world", "collected_ids", [])
+		for saved_id in saved_ids:
+			_collected_ids.append(int(saved_id))
+	_collectible_total = _collected_ids.size()
 	var positions := [
 		Vector3(-18, 1.2, -255), Vector3(28, 1.2, -390),
 		Vector3(-34, 1.2, 285), Vector3(156, 1.2, 72),
@@ -329,6 +336,8 @@ func _create_collectibles() -> void:
 		var pickup := Node3D.new()
 		pickup.name = "RoadLifeCollectible_%02d" % index
 		pickup.position = positions[index]
+		pickup.set_meta("collectible_id", index)
+		pickup.visible = not _collected_ids.has(index)
 		var ring_node := MeshInstance3D.new()
 		var ring := TorusMesh.new()
 		ring.inner_radius = 0.48
@@ -349,11 +358,21 @@ func _update_collectibles() -> void:
 			continue
 		if player.global_position.distance_to(pickup.global_position) < 5.0:
 			pickup.visible = false
-			_collectible_total += 1
+			var collectible_id := int(pickup.get_meta("collectible_id", -1))
+			if collectible_id >= 0 and not _collected_ids.has(collectible_id):
+				_collected_ids.append(collectible_id)
+			_collectible_total = _collected_ids.size()
+			_save_collected_items()
 			if is_instance_valid(director):
 				director.call("award_credits", 350)
 				if director.has_method("discover_district"):
 					director.call("discover_district", "Hidden Roadside Find %02d" % _collectible_total)
+
+
+func _save_collected_items() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("world", "collected_ids", _collected_ids)
+	cfg.save("user://roadlife_world.cfg")
 
 func set_waypoint(target: Vector3) -> void:
 	_checkpoint_position = target
