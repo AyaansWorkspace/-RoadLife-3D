@@ -489,6 +489,9 @@ func _create_checkpoint() -> void:
 	add_child(_checkpoint)
 
 func start_checkpoint_event() -> void:
+	if is_instance_valid(_sprint_rival):
+		_sprint_rival.queue_free()
+		_sprint_rival = null
 	_event_active = true
 	_event_elapsed = 0.0
 	_event_score = 0
@@ -499,6 +502,9 @@ func start_checkpoint_event() -> void:
 
 
 func start_speed_trap_event() -> void:
+	if is_instance_valid(_sprint_rival):
+		_sprint_rival.queue_free()
+		_sprint_rival = null
 	_event_active = true
 	_event_elapsed = 30.0
 	_event_score = 0
@@ -520,6 +526,9 @@ func start_sprint_event() -> void:
 	add_child(_sprint_rival)
 
 func start_drift_event() -> void:
+	if is_instance_valid(_sprint_rival):
+		_sprint_rival.queue_free()
+		_sprint_rival = null
 	_event_active = true
 	_event_elapsed = 60.0
 	_event_score = 0
