@@ -29,6 +29,10 @@ func _run_smoke() -> void:
 	if instance.get_node_or_null("GameFrontend") != null and not paused: failures += 1
 	var garage := instance.get_node_or_null("GarageManager")
 	if garage != null and int(garage.call("get_vehicle_count")) != 70: failures += 1
+	if world != null and int(world.call("get_traffic_count")) < 5: failures += 1
+	if world != null and int(world.call("get_collectible_total")) != 8: failures += 1
+	var acquisition := instance.get_node_or_null("AcquisitionManager")
+	if acquisition != null and (acquisition.call("get_board") as Array).size() != 20: failures += 1
 	if failures > 0:
 		push_error("RoadLife smoke test failed: %d missing nodes" % failures)
 		quit(1)
