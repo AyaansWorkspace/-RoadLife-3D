@@ -19,6 +19,7 @@ This document distinguishes implemented code from features that still require pr
 - Added six-speed ratio-based RPM approximation, automatic shifting, manual/sequential shift buttons, traction control, ABS modulation and launch-control toggle.
 - Added openable door, hood, trunk and sunroof geometry with pivot animation.
 - Added cockpit gear lever and driver-arm geometry with a basic shift animation.
+- Added saved per-vehicle paint and three procedural livery styles, with credit-priced garage controls.
 - Added live G-force, damage and drift telemetry.
 - Improved procedural engine, road, tyre and shift audio response.
 
@@ -31,12 +32,14 @@ This document distinguishes implemented code from features that still require pr
 - Added four visible service-station locations; repairs and refuelling require proximity to a station.
 - Added a Harbor City car-meet venue and a stay-at-location car-meet activity.
 - Added sprint and speed-trap event modes alongside checkpoint and drift events.
+- Added cautious, steady and assertive traffic speed profiles with simple same-lane spacing behaviour.
 - Added ghost-car replay playback from the captured transform buffer.
 
 ### Progression and collection
 - Added persistent daily check-in streak rewards.
 - Added distance, drift and district-discovery contracts.
 - Added achievement tracking and rewards.
+- Expanded contracts to include event completion, hidden exploration, top speed, showroom collection and car-meet attendance.
 - Added deterministic auction listings with fixed in-game credit prices.
 - Added acquisition requirements for manufacturer challenges, One-of-One mastery and the final completion vehicle.
 - Added hidden unlock triggers for the first, second and final hidden-location vehicles.
