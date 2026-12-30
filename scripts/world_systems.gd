@@ -21,6 +21,8 @@ var _event_elapsed := 0.0
 var _event_score := 0
 var _event_mode := ""
 var _event_best_speed := 0.0
+var _events_completed := 0
+var _car_meets_completed := 0
 var _drift_score := 0
 var _replay_frames: Array[Transform3D] = []
 var _replay_timer := 0.0
@@ -430,6 +432,7 @@ func _update_car_meet(delta: float) -> void:
 	_car_meet_elapsed += delta
 	if _car_meet_elapsed >= 25.0:
 		_car_meet_active = false
+		_car_meets_completed += 1
 		if is_instance_valid(director):
 			director.call("award_credits", 650)
 			if director.has_method("discover_district"):
@@ -440,6 +443,12 @@ func get_collectible_count() -> int:
 
 func get_collectible_total() -> int:
 	return _collectibles.size()
+
+func get_events_completed() -> int:
+	return _events_completed
+
+func get_car_meets_completed() -> int:
+	return _car_meets_completed
 
 func get_car_meet_distance() -> int:
 	return int(player.global_position.distance_to(_car_meet_position)) if is_instance_valid(player) else 0
@@ -523,6 +532,7 @@ func _update_drift(delta: float) -> void:
 func _complete_event() -> void:
 	_event_active = false
 	_event_mode = ""
+	_events_completed += 1
 	_checkpoint.visible = true
 	var reward := 300 + _event_score
 	if is_instance_valid(director) and director.has_method("award_credits"):
