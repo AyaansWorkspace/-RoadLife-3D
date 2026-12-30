@@ -27,6 +27,12 @@ func apply_quality(root: Node) -> void:
         _:
             viewport.msaa_3d = Viewport.MSAA_DISABLED
             viewport.scaling_3d_scale = 0.9
+    var world := root.find_child("WorldSystems", true, false)
+    if is_instance_valid(world) and world.has_method("set_traffic_density"):
+        world.call("set_traffic_density", 4 if quality_preset == "Performance" else (9 if quality_preset == "High" else 7))
+    var weather := root.find_child("WeatherEffects", true, false)
+    if is_instance_valid(weather) and weather.has_method("set_quality"):
+        weather.call("set_quality", quality_preset)
 
 func apply_audio() -> void:
 	var master_bus := AudioServer.get_bus_index("Master")
