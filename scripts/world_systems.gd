@@ -21,6 +21,8 @@ var _event_elapsed := 0.0
 var _event_score := 0
 var _event_mode := ""
 var _event_best_speed := 0.0
+var _sprint_rival: Node3D
+var _sprint_rival_speed := 26.0
 var _events_completed := 0
 var _car_meets_completed := 0
 var _drift_score := 0
@@ -508,6 +510,14 @@ func start_sprint_event() -> void:
 	start_checkpoint_event()
 	_event_mode = "sprint"
 	_event_elapsed = 0.0
+	if is_instance_valid(_sprint_rival):
+		_sprint_rival.queue_free()
+	_sprint_rival = Node3D.new()
+	_sprint_rival.name = "SprintRival"
+	var factory: Script = load("res://scripts/vehicle_visual_factory.gd")
+	factory.build_traffic_lod(_sprint_rival, Color(0.06, 0.28, 0.78))
+	_sprint_rival.global_position = player.global_position + Vector3(4.0, 0.15, 8.0)
+	add_child(_sprint_rival)
 
 func start_drift_event() -> void:
 	_event_active = true
@@ -519,20 +529,33 @@ func start_drift_event() -> void:
 func _update_event(delta: float) -> void:
 	if not _event_active:
 		return
-	if _event_mode == "checkpoint" or _event_mode == "sprint":
+	if _event_mode == "checkpoint":
 		_event_elapsed += delta
 		if player.global_position.distance_to(_checkpoint_position) < 9.0 or _event_elapsed >= 90.0:
-			_complete_event()
+			_complete_event(true)
+	elif _event_mode == "sprint":
+		_event_elapsed += delta
+		if is_instance_valid(_sprint_rival):
+			var rival_direction := (_checkpoint_position - _sprint_rival.global_position).normalized()
+			_sprint_rival.global_position += rival_direction * _sprint_rival_speed * delta
+			if rival_direction.length() > 0.01:
+				_sprint_rival.look_at(_sprint_rival.global_position + rival_direction, Vector3.UP)
+		if player.global_position.distance_to(_checkpoint_position) < 9.0:
+			_complete_event(true)
+		elif is_instance_valid(_sprint_rival) and _sprint_rival.global_position.distance_to(_checkpoint_position) < 9.0:
+			_complete_event(false)
+		elif _event_elapsed >= 90.0:
+			_complete_event(false)
 	elif _event_mode == "drift":
 		_event_elapsed -= delta
 		if _event_elapsed <= 0.0:
-			_complete_event()
+			_complete_event(true)
 	elif _event_mode == "speed_trap":
 		_event_elapsed -= delta
 		_event_best_speed = maxf(_event_best_speed, absf(float(player.get("forward_speed"))) * 3.6)
 		_event_score = int(_event_best_speed * 8.0)
 		if _event_elapsed <= 0.0:
-			_complete_event()
+			_complete_event(true)
 
 func _update_drift(delta: float) -> void:
 	var speed := Vector2(player.velocity.x, player.velocity.z).length()
@@ -547,15 +570,20 @@ func _update_drift(delta: float) -> void:
 		if _event_active and _event_mode == "drift":
 			_event_score += gained
 
-func _complete_event() -> void:
+func _complete_event(won: bool = true) -> void:
+	var completed_mode := _event_mode
 	_event_active = false
 	_event_mode = ""
 	_events_completed += 1
 	_save_collected_items()
 	_checkpoint.visible = true
-	var reward := 300 + _event_score
+	var reward := (300 + _event_score) if won else 100
 	if is_instance_valid(director) and director.has_method("award_credits"):
 		director.call("award_credits", reward)
+	event_completed.emit(completed_mode, _event_score, won)
+	if is_instance_valid(_sprint_rival):
+		_sprint_rival.queue_free()
+		_sprint_rival = null
 	_checkpoint_position = player.global_position + Vector3(0, 0, -180)
 	_checkpoint.global_position = _checkpoint_position
 
