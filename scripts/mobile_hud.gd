@@ -9,6 +9,8 @@ var status_label: Label
 var garage_label: Label
 var waypoint_label: Label
 var district_label: Label
+var fps_label: Label
+var _hud_panel: ColorRect
 var world_systems: Node
 var garage: Node
 var settings: Node
@@ -36,16 +38,23 @@ func _process(_delta: float) -> void:
 		director.call("add_distance", distance)
 	_last_position = player.global_position
 	status_label.text = "%s | %02d:%02d | CR %d" % [str(director.get("weather")), int(director.get("clock_hours")), int(fposmod(float(director.get("clock_hours")) * 60.0, 60.0)), int(director.get("credits"))]
+	if is_instance_valid(settings):
+		player.set("speed_unit", str(settings.get("units")))
+		if is_instance_valid(_hud_panel):
+			_hud_panel.color.a = float(settings.get("hud_opacity"))
+		if is_instance_valid(fps_label):
+			fps_label.visible = bool(settings.get("show_fps"))
+			fps_label.text = "FPS %d" % Engine.get_frames_per_second()
 	if is_instance_valid(garage):
 		var stats: Dictionary = player.call("get_vehicle_stats")
 		garage_label.text = "%s | %d HP | %d Nm | %d km/h" % [str(stats.get("name", "Vehicle")), int(stats.get("horsepower", 0)), int(stats.get("torque_nm", 0)), int(stats.get("max_speed_kmh", 0))]
 
 func _build_hud() -> void:
-	var panel := ColorRect.new()
-	panel.color = Color(0.015, 0.025, 0.04, 0.68)
-	panel.position = Vector2(18, 16)
-	panel.size = Vector2(310, 132)
-	add_child(panel)
+	_hud_panel = ColorRect.new()
+	_hud_panel.color = Color(0.015, 0.025, 0.04, 0.68)
+	_hud_panel.position = Vector2(18, 16)
+	_hud_panel.size = Vector2(310, 132)
+	add_child(_hud_panel)
 	speed_label = _label("000 km/h", Vector2(32, 22), 30)
 	gear_label = _label("1", Vector2(32, 64), 22)
 	rpm_label = _label("850 RPM", Vector2(92, 68), 18)
@@ -57,6 +66,8 @@ func _build_hud() -> void:
 	waypoint_label.name = "WaypointLabel"
 	garage_label = _label("Kitsune GT | RWD | 280 HP", Vector2(350, 104), 14)
 	garage_label.name = "GarageLabel"
+	fps_label = _label("FPS 60", Vector2(980, 22), 14)
+	fps_label.visible = false
 	_add_action_button("ACCEL", Vector2(1090, 570), Vector2(150, 90), "accelerate")
 	_add_action_button("BRAKE / REV", Vector2(920, 570), Vector2(150, 90), "brake")
 	_add_action_button("LEFT", Vector2(26, 570), Vector2(110, 90), "steer_left")
@@ -80,6 +91,10 @@ func _build_hud() -> void:
 	_add_button(Vector2(1160, 322), "SOUND", func(): audio_manager.call("toggle_audio") if is_instance_valid(audio_manager) else null)
 	_add_button(Vector2(1080, 422), "LEFT SIG", func(): player.call("set_indicator", -1))
 	_add_button(Vector2(1160, 422), "RIGHT SIG", func(): player.call("set_indicator", 1))
+	_add_button(Vector2(1160, 472), "PAUSE", func():
+		var frontend := get_parent().get_node_or_null("GameFrontend")
+		if is_instance_valid(frontend): frontend.call("open_pause")
+	)
 
 func _show_dyno() -> void:
 	var stats: Dictionary = player.call("get_vehicle_stats")
