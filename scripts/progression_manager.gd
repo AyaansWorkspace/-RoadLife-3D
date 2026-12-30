@@ -18,6 +18,7 @@ var daily_streak := 0
 var last_daily_date := ""
 var total_drift_points := 0
 var total_contracts_completed := 0
+var highest_speed_kmh := 0.0
 var claimed_achievements: Array[String] = []
 var contract_progress: Dictionary = {}
 var contract_claimed: Dictionary = {}
@@ -46,6 +47,8 @@ func setup(game_director: Node, garage_manager: Node, world_systems: Node, vehic
 func _process(delta: float) -> void:
 	if not is_instance_valid(director) or not is_instance_valid(world):
 		return
+	var current_speed := absf(float(player.get("forward_speed"))) * 3.6
+	highest_speed_kmh = maxf(highest_speed_kmh, current_speed)
 	var distance := float(director.get("total_distance_km"))
 	contract_progress["DISTANCE_5"] = maxf(float(contract_progress.get("DISTANCE_5", 0.0)), distance)
 	var drift := int(world.call("get_drift_score"))
@@ -153,6 +156,7 @@ func _save() -> void:
 	cfg.set_value("career", "last_daily_date", last_daily_date)
 	cfg.set_value("career", "total_drift_points", total_drift_points)
 	cfg.set_value("career", "total_contracts_completed", total_contracts_completed)
+	cfg.set_value("career", "highest_speed_kmh", highest_speed_kmh)
 	cfg.set_value("career", "claimed_achievements", claimed_achievements)
 	cfg.set_value("career", "contract_progress", contract_progress)
 	cfg.set_value("career", "contract_claimed", contract_claimed)
@@ -166,6 +170,7 @@ func _load() -> void:
 	last_daily_date = str(cfg.get_value("career", "last_daily_date", ""))
 	total_drift_points = maxi(0, int(cfg.get_value("career", "total_drift_points", 0)))
 	total_contracts_completed = maxi(0, int(cfg.get_value("career", "total_contracts_completed", 0)))
+	highest_speed_kmh = maxf(0.0, float(cfg.get_value("career", "highest_speed_kmh", 0.0)))
 	claimed_achievements.assign(cfg.get_value("career", "claimed_achievements", []))
 	contract_progress = cfg.get_value("career", "contract_progress", {})
 	contract_claimed = cfg.get_value("career", "contract_claimed", {})
