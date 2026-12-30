@@ -342,6 +342,8 @@ func _update_district() -> void:
 func _create_collectibles() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load("user://roadlife_world.cfg") == OK:
+		_events_completed = maxi(0, int(cfg.get_value("world", "events_completed", 0)))
+		_car_meets_completed = maxi(0, int(cfg.get_value("world", "car_meets_completed", 0)))
 		var saved_ids: Array = cfg.get_value("world", "collected_ids", [])
 		for saved_id in saved_ids:
 			_collected_ids.append(int(saved_id))
@@ -392,6 +394,8 @@ func _update_collectibles() -> void:
 func _save_collected_items() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("world", "collected_ids", _collected_ids)
+	cfg.set_value("world", "events_completed", _events_completed)
+	cfg.set_value("world", "car_meets_completed", _car_meets_completed)
 	cfg.save("user://roadlife_world.cfg")
 
 func set_waypoint(target: Vector3) -> void:
@@ -433,6 +437,7 @@ func _update_car_meet(delta: float) -> void:
 	if _car_meet_elapsed >= 25.0:
 		_car_meet_active = false
 		_car_meets_completed += 1
+		_save_collected_items()
 		if is_instance_valid(director):
 			director.call("award_credits", 650)
 			if director.has_method("discover_district"):
@@ -533,6 +538,7 @@ func _complete_event() -> void:
 	_event_active = false
 	_event_mode = ""
 	_events_completed += 1
+	_save_collected_items()
 	_checkpoint.visible = true
 	var reward := 300 + _event_score
 	if is_instance_valid(director) and director.has_method("award_credits"):
