@@ -124,6 +124,31 @@ static func build(car: Node3D, spec: RoadLifeVehicleSpec = null, paint_color: Co
 		_add_box(car, "HeadRest", Vector3(0.25, 0.20, 0.16), Vector3(seat_x, 1.34, 0.69), dark_trim)
 	_add_box(car, "InstrumentCluster", Vector3(0.56, 0.12, 0.16), Vector3(0, 1.08, -0.99), alloy)
 
+	var gear_lever := Node3D.new()
+	gear_lever.name = "GearLeverPivot"
+	gear_lever.position = Vector3(0.18, 0.79, 0.10)
+	car.add_child(gear_lever)
+	_add_cylinder(gear_lever, "GearLeverStem", 0.025, 0.22, Vector3(0, 0.12, 0), alloy)
+	var gear_knob := MeshInstance3D.new()
+	gear_knob.name = "GearLeverKnob"
+	var knob_mesh := SphereMesh.new()
+	knob_mesh.radius = 0.065
+	knob_mesh.height = 0.13
+	gear_knob.mesh = knob_mesh
+	gear_knob.position = Vector3(0, 0.25, 0)
+	gear_knob.material_override = dark_trim
+	gear_lever.add_child(gear_knob)
+	var driver_left_arm := Node3D.new()
+	driver_left_arm.name = "DriverLeftArmPivot"
+	driver_left_arm.position = Vector3(-0.30, 0.88, -0.35)
+	car.add_child(driver_left_arm)
+	_add_box(driver_left_arm, "DriverLeftForearm", Vector3(0.13, 0.13, 0.46), Vector3(0.04, 0.02, -0.10), dark_trim)
+	var driver_right_arm := Node3D.new()
+	driver_right_arm.name = "DriverRightArmPivot"
+	driver_right_arm.position = Vector3(0.30, 0.88, -0.35)
+	car.add_child(driver_right_arm)
+	_add_box(driver_right_arm, "DriverRightForearm", Vector3(0.13, 0.13, 0.46), Vector3(-0.04, 0.02, -0.10), dark_trim)
+
 	var wheelbase := spec.wheelbase_m if spec != null else 2.72
 	var track := spec.track_width_m if spec != null else 1.92
 	var tyre_radius := spec.wheel_radius_m if spec != null else 0.38
