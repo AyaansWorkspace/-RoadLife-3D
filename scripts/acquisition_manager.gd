@@ -8,10 +8,10 @@ var world: Node
 var player: Node
 var progression: Node
 const AUCTION_PRICES := {
-	"LEG-03": 8500000,
-	"MYT-02": 12000000,
-	"MYT-03": 16000000,
-	"MYT-06": 10500000
+	"LEG-03": 85000,
+	"MYT-02": 120000,
+	"MYT-03": 160000,
+	"MYT-06": 105000
 }
 const CONTRACT_IDS := ["LEG-04", "MYT-04", "LEG-05", "MYT-05", "LEG-06"]
 const ONE_OF_ONE_IDS := ["OOO-01", "OOO-02", "OOO-03", "OOO-04", "OOO-05", "OOO-06"]
@@ -72,6 +72,7 @@ func _is_eligible(row: Dictionary) -> bool:
 	var collectibles := int(world.call("get_collectible_count"))
 	var speed := float(progression.get("highest_speed_kmh"))
 	var owned_count := int(garage.call("get_owned_count"))
+	var showroom_owned := int(garage.call("get_owned_showroom_count"))
 	if AUCTION_PRICES.has(id):
 		return true
 	match id:
@@ -85,7 +86,7 @@ func _is_eligible(row: Dictionary) -> bool:
 		"OOO-01": return distance >= 100.0 and drift >= 10000
 		"OOO-02": return collectibles >= 3 and distance >= 25.0
 		"OOO-03": return speed >= 300.0
-		"OOO-04": return owned_count >= 50
+		"OOO-04": return showroom_owned >= 50
 		"OOO-05": return collectibles >= 8
 		"OOO-06": return drift >= 20000
 		"FIN-01": return owned_count >= 69 and distance >= 100.0 and drift >= 20000
