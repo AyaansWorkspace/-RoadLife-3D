@@ -47,6 +47,9 @@ var _car_meet_elapsed := 0.0
 var _car_meet_position := Vector3(245, 0.0, 30)
 var _service_station_positions: Array[Vector3] = [Vector3(10, 0.0, 5), Vector3(260, 0.0, 40), Vector3(-105, 0.0, 355), Vector3(18, 0.0, -330)]
 var _waypoint_active := true
+var _drift_smoke: GPUParticles3D
+var _skidmark_timer := 0.0
+var _skidmarks: Array[MeshInstance3D] = []
 
 func setup(vehicle: CharacterBody3D, game_director: Node, hud: CanvasLayer) -> void:
 	player = vehicle
@@ -58,6 +61,7 @@ func setup(vehicle: CharacterBody3D, game_director: Node, hud: CanvasLayer) -> v
 	_create_service_stations()
 	_create_car_meet_location()
 	_create_traffic()
+	_create_drift_effects()
 	_update_chunks()
 
 func _process(delta: float) -> void:
@@ -67,6 +71,7 @@ func _process(delta: float) -> void:
 	_update_traffic(delta)
 	_update_district()
 	_update_drift(delta)
+	_update_drift_visuals(delta)
 	_update_event(delta)
 	_update_collectibles()
 	_update_car_meet(delta)
@@ -569,6 +574,69 @@ func _update_event(delta: float) -> void:
 		_event_score = int(_event_best_speed * 8.0)
 		if _event_elapsed <= 0.0:
 			_complete_event(_event_best_speed >= 140.0)
+
+func _create_drift_effects() -> void:
+	_drift_smoke = GPUParticles3D.new()
+	_drift_smoke.name = "RearTyreSmoke"
+	_drift_smoke.amount = 48
+	_drift_smoke.lifetime = 0.85
+	_drift_smoke.explosiveness = 0.0
+	_drift_smoke.emitting = false
+	var process_material := ParticleProcessMaterial.new()
+	process_material.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	process_material.emission_sphere_radius = 0.8
+	process_material.direction = Vector3(0.0, 0.8, 0.0)
+	process_material.spread = 42.0
+	process_material.initial_velocity_min = 0.8
+	process_material.initial_velocity_max = 2.8
+	process_material.gravity = Vector3(0.0, 1.1, 0.0)
+	process_material.scale_min = 0.55
+	process_material.scale_max = 1.35
+	_drift_smoke.process_material = process_material
+	var smoke_mesh := QuadMesh.new()
+	smoke_mesh.size = Vector2(0.42, 0.42)
+	var smoke_material := StandardMaterial3D.new()
+	smoke_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	smoke_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	smoke_material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	smoke_material.albedo_color = Color(0.58, 0.59, 0.61, 0.28)
+	smoke_mesh.material = smoke_material
+	_drift_smoke.draw_pass_1 = smoke_mesh
+	add_child(_drift_smoke)
+
+func _update_drift_visuals(delta: float) -> void:
+	if not is_instance_valid(_drift_smoke):
+		return
+	var drifting := bool(player.get("drift_active")) and absf(float(player.get("forward_speed"))) > 12.0
+	_drift_smoke.emitting = drifting
+	_drift_smoke.global_position = player.global_position + player.global_transform.basis * Vector3(0.0, 0.55, 1.65)
+	if not drifting:
+		_skidmark_timer = 0.0
+		return
+	_skidmark_timer += delta
+	if _skidmark_timer < 0.075:
+		return
+	_skidmark_timer = 0.0
+	var mark_material := StandardMaterial3D.new()
+	mark_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mark_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mark_material.albedo_color = Color(0.018, 0.019, 0.021, 0.62)
+	for side in [-0.72, 0.72]:
+		var mark := MeshInstance3D.new()
+		mark.name = "DriftSkidMark"
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(0.13, 0.012, 0.62)
+		mark.mesh = mesh
+		mark.material_override = mark_material
+		mark.position = player.global_position + player.global_transform.basis * Vector3(side, -0.43, 1.45)
+		mark.position.y = 0.035
+		mark.rotation.y = player.rotation.y
+		add_child(mark)
+		_skidmarks.append(mark)
+	while _skidmarks.size() > 320:
+		var oldest := _skidmarks.pop_front()
+		if is_instance_valid(oldest):
+			oldest.queue_free()
 
 func _update_drift(delta: float) -> void:
 	var speed := Vector2(player.velocity.x, player.velocity.z).length()
