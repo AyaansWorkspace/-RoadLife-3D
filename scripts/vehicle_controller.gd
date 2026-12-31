@@ -106,6 +106,8 @@ func _rebuild_vehicle_visuals() -> void:
 		if bespoke_scene != null:
 			var bespoke_model := bespoke_scene.instantiate()
 			bespoke_model.name = "BespokeVehicleModel"
+			bespoke_model.set("body_color", paint_color if custom_paint_enabled else Color(0.025, 0.055, 0.085))
+			bespoke_model.set("livery_style", livery_style)
 			add_child(bespoke_model)
 			_cache_vehicle_visuals()
 			return
