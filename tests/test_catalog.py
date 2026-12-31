@@ -175,3 +175,29 @@ def test_streamed_world_chunks_have_regional_landmark_sets():
         "WarehouseLoadingDock",
     ]:
         assert feature in world
+
+
+def test_vehicle_identity_drift_and_bespoke_model_integration():
+    spec = (ROOT / "scripts/vehicle_spec.gd").read_text()
+    controller = (ROOT / "scripts/vehicle_controller.gd").read_text()
+    collection = (ROOT / "scripts/vehicle_collection.gd").read_text()
+    vortex = (ROOT / "scripts/vehicles/vortex_bolide_x01.gd").read_text()
+    assert "engine_redline_rpm" in spec
+    assert "gear_ratios" in spec
+    assert "drift_grip_multiplier" in spec
+    assert "drift_score" in controller
+    assert "drift_angle_degrees" in controller
+    assert 'vehicle_spec.registry_id == "OOO-01"' in controller
+    assert "vortex_bolide_x01.tscn" in controller
+    assert '"OOO-01"' in collection and '"LEG-06"' in collection
+    for part in ["XHeadlightBarA", "VentilatedBrakeDisc", "SteeringWheel", "DoorLeftPivot", "HoodPivot", "TrunkPivot"]:
+        assert part in vortex
+
+
+def test_mobile_quality_presets_and_visual_smoke_are_wired():
+    settings = (ROOT / "scripts/settings_manager.gd").read_text()
+    workflow = (ROOT / ".github/workflows/validation.yml").read_text()
+    assert '["Performance", "Balanced", "High", "Ultra"]' in settings
+    assert "Viewport.MSAA_4X" in settings
+    assert "vehicle_visual_smoke_test.gd" in workflow
+    assert (ROOT / "tests/vehicle_visual_smoke_test.gd").is_file()
