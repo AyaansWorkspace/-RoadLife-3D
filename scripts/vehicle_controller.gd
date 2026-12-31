@@ -91,10 +91,10 @@ func _cache_vehicle_visuals() -> void:
 		_wheels.append(node as Node3D)
 	for node in find_children("Indicator*", "MeshInstance3D", true, false):
 		_indicator_lights.append(node as MeshInstance3D)
-	_body_visual = get_node_or_null("BodyShell") as MeshInstance3D
-	_steering_wheel = get_node_or_null("SteeringWheel") as MeshInstance3D
-	_gear_lever = get_node_or_null("GearLeverPivot") as Node3D
-	_driver_right_arm = get_node_or_null("DriverRightArmPivot") as Node3D
+	_body_visual = find_child("BodyShell", true, false) as MeshInstance3D
+	_steering_wheel = find_child("SteeringWheel", true, false) as MeshInstance3D
+	_gear_lever = find_child("GearLeverPivot", true, false) as Node3D
+	_driver_right_arm = find_child("DriverRightArmPivot", true, false) as Node3D
 
 func _rebuild_vehicle_visuals() -> void:
 	for child in get_children():
@@ -184,8 +184,13 @@ func _apply_motion(delta: float) -> void:
 	var grip_multiplier := 0.72
 	if vehicle_spec != null:
 		grip_multiplier = vehicle_spec.drift_grip_multiplier
-	var active_grip := grip * (0.34 if handbrake_active else grip_multiplier)
-	lateral_speed = move_toward(lateral_speed, target_lateral, active_grip * delta * 2.5)
+	var downforce_factor := 1.0
+	var steering_bias := 1.0
+	if vehicle_spec != null:
+		downforce_factor += clampf(speed_factor * speed_factor * vehicle_spec.aerodynamic_downforce * 0.12, 0.0, 0.28)
+		steering_bias += (0.52 - vehicle_spec.front_weight_bias) * 0.18
+	var active_grip := grip * downforce_factor * (0.34 if handbrake_active else grip_multiplier)
+	lateral_speed = move_toward(lateral_speed, target_lateral, active_grip * steering_bias * delta * 2.5)
 	velocity.x = forward.x * forward_speed + right.x * lateral_speed
 	velocity.z = forward.z * forward_speed + right.z * lateral_speed
 	if not is_on_floor():
@@ -314,11 +319,11 @@ func toggle_vehicle_panels() -> void:
 	var hood_angle := -0.42 if panels_open else 0.0
 	var trunk_angle := 0.48 if panels_open else 0.0
 	var roof_angle := 0.35 if panels_open else 0.0
-	var left_door := get_node_or_null("DoorLeftPivot") as Node3D
-	var right_door := get_node_or_null("DoorRightPivot") as Node3D
-	var hood := get_node_or_null("HoodPivot") as Node3D
-	var trunk := get_node_or_null("TrunkPivot") as Node3D
-	var sunroof := get_node_or_null("SunroofPivot") as Node3D
+	var left_door := find_child("DoorLeftPivot", true, false) as Node3D
+	var right_door := find_child("DoorRightPivot", true, false) as Node3D
+	var hood := find_child("HoodPivot", true, false) as Node3D
+	var trunk := find_child("TrunkPivot", true, false) as Node3D
+	var sunroof := find_child("SunroofPivot", true, false) as Node3D
 	if is_instance_valid(left_door): left_door.rotation.y = -door_angle
 	if is_instance_valid(right_door): right_door.rotation.y = door_angle
 	if is_instance_valid(hood): hood.rotation.x = hood_angle
