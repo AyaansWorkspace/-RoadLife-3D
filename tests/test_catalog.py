@@ -101,7 +101,10 @@ def test_validation_workflow_runs_python_and_godot():
     assert "python -m pytest -q" in workflow
     assert "godot --headless --path . --editor --quit" in workflow
     assert "godot --headless --path . --script res://tests/smoke_test.gd" in workflow
-    assert "cancel-in-progress: true" in workflow
+    assert "cancel-in-progress: false" in workflow
+    assert "Download exact source snapshot" in workflow
+    assert "tarball/\\${GITHUB_SHA}" in workflow
+    assert "actions/checkout@v4" not in workflow
 
 
 def test_gdscript_brackets_are_balanced():
