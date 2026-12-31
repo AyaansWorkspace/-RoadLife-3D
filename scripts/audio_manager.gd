@@ -27,6 +27,9 @@ func setup(parent: Node, vehicle: Node) -> void:
 	parent.add_child(_player)
 	_player.play()
 	_playback = _player.get_stream_playback() as AudioStreamGeneratorPlayback
+	var settings_node := get_tree().root.find_child("SettingsManager", true, false)
+	if is_instance_valid(settings_node) and settings_node.has_method("apply_audio"):
+		settings_node.call("apply_audio")
 	set_process(true)
 	_vehicle = vehicle
 
