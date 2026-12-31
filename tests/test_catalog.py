@@ -269,3 +269,12 @@ def test_distance_rewards_have_one_runtime_owner_and_hud_uses_telemetry():
     assert 'director.call("add_distance", distance)' not in hud
     assert 'hud.call("bind_runtime_services", runtime_services)' in bootstrap
     assert 'runtime_services.call("get_telemetry")' in hud
+
+
+
+def test_vehicle_acceleration_uses_rpm_torque_curve_and_power_limit():
+    vehicle = (ROOT / "scripts/vehicle_controller.gd").read_text()
+    assert "func _torque_curve_multiplier()" in vehicle
+    assert "vehicle_spec.horsepower * 745.7" in vehicle
+    assert "power_limited_acceleration" in vehicle
+    assert "vehicle_spec.mass_kg" in vehicle
