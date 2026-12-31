@@ -210,3 +210,15 @@ def test_vehicle_audio_profiles_are_used_by_runtime_audio():
     assert '"w16_quad_turbo"' in (ROOT / "scripts/vehicle_collection.gd").read_text()
     assert '"electric_motor"' in audio
     assert 'AudioServer.get_bus_index("SFX")' in (ROOT / "scripts/settings_manager.gd").read_text()
+
+
+
+def test_runtime_services_are_integrated_and_smoke_covered():
+    runtime = (ROOT / "scripts/roadlife_runtime_services.gd").read_text()
+    bootstrap = (ROOT / "scripts/world_bootstrap.gd").read_text()
+    smoke = (ROOT / "tests/smoke_test.gd").read_text()
+    for feature in ["_consume_fuel", "_evaluate", "get_telemetry", "get_contracts", "BACKUP_PATH"]:
+        assert feature in runtime
+    assert 'res://scripts/roadlife_runtime_services.gd' in bootstrap
+    assert 'runtime_services.name = "RuntimeServices"' in bootstrap
+    assert 'get_node_or_null("RuntimeServices")' in smoke
