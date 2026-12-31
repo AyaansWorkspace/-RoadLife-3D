@@ -9,6 +9,8 @@ func _run_smoke() -> void:
 		return
 	var instance := packed.instantiate()
 	root.add_child(instance)
+	var main_menu_paused := paused
+	paused = false # Let the smoke test advance even though the front end opens its menu paused.
 	await process_frame
 	var failures := 0
 	if instance.get_node_or_null("PlayerVehicle") == null: failures += 1
@@ -30,7 +32,7 @@ func _run_smoke() -> void:
 	if runtime == null: failures += 1
 	elif (runtime.call("get_contracts") as Array).size() != 5: failures += 1
 	elif (runtime.call("get_telemetry") as Dictionary).is_empty(): failures += 1
-	if instance.get_node_or_null("GameFrontend") != null and not paused: failures += 1
+	if instance.get_node_or_null("GameFrontend") != null and not main_menu_paused: failures += 1
 	var garage := instance.get_node_or_null("GarageManager")
 	if garage != null and int(garage.call("get_vehicle_count")) != 70: failures += 1
 	if world != null and int(world.call("get_traffic_count")) < 5: failures += 1
