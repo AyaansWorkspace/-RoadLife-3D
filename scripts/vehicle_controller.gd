@@ -148,9 +148,11 @@ func _read_controls(delta: float) -> void:
 	var brake_input := Input.get_action_strength("brake")
 	steering_input = Input.get_axis("steer_left", "steer_right")
 	var damage_factor := 1.0 - clampf(damage * 0.25, 0.0, 0.25)
-	var speed_ratio := clampf(absf(forward_speed) / maxf(max_speed, 0.1), 0.0, 1.0)
 	var gear_factor := 1.0
 	var engine_acceleration := acceleration
+	var mass_factor := 1.0
+	if vehicle_spec != null:
+		mass_factor = clampf(1420.0 / maxf(vehicle_spec.mass_kg, 500.0), 0.72, 1.3)
 	if vehicle_spec != null:
 		var gear_ratio := 1.0
 		if vehicle_spec.transmission != "Single Speed" and not gear_ratios.is_empty():
@@ -165,9 +167,6 @@ func _read_controls(delta: float) -> void:
 		var lateral_slip := absf(velocity.dot(global_transform.basis.x))
 		if lateral_slip > 2.2:
 			throttle *= clampf(1.0 - (lateral_slip - 2.2) * 0.12, 0.42, 1.0)
-	var mass_factor := 1.0
-	if vehicle_spec != null:
-		mass_factor = clampf(1420.0 / maxf(vehicle_spec.mass_kg, 500.0), 0.72, 1.3)
 	if throttle > 0.0 and fuel > 0.0:
 		forward_speed = move_toward(forward_speed, max_speed * damage_factor, engine_acceleration * damage_factor * throttle * delta)
 	elif brake_input > 0.0:
