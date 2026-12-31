@@ -258,3 +258,14 @@ def test_timed_events_cannot_be_won_without_meeting_objectives():
     assert "_complete_event(_event_score >= 1200)" in world
     assert "_complete_event(_event_best_speed >= 140.0)" in world
     assert "elif _event_elapsed >= 90.0:" in world
+
+
+
+def test_distance_rewards_have_one_runtime_owner_and_hud_uses_telemetry():
+    runtime = (ROOT / "scripts/roadlife_runtime_services.gd").read_text()
+    hud = (ROOT / "scripts/mobile_hud.gd").read_text()
+    bootstrap = (ROOT / "scripts/world_bootstrap.gd").read_text()
+    assert 'director.call("add_distance", travelled)' in runtime
+    assert 'director.call("add_distance", distance)' not in hud
+    assert 'hud.call("bind_runtime_services", runtime_services)' in bootstrap
+    assert 'runtime_services.call("get_telemetry")' in hud
