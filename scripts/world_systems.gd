@@ -52,6 +52,7 @@ var _skidmark_timer := 0.0
 var _skidmarks: Array[MeshInstance3D] = []
 var _skidmark_material: StandardMaterial3D
 var _skidmark_mesh: BoxMesh
+var _max_skidmarks := 320
 
 func setup(vehicle: CharacterBody3D, game_director: Node, hud: CanvasLayer) -> void:
 	player = vehicle
@@ -325,6 +326,26 @@ func set_traffic_density(count: int) -> void:
 	_traffic.clear()
 	traffic_count = target
 	_create_traffic()
+
+func set_quality(preset: String) -> void:
+	if is_instance_valid(_drift_smoke):
+		match preset:
+			"Performance":
+				_drift_smoke.amount = 20
+				_max_skidmarks = 120
+			"High":
+				_drift_smoke.amount = 64
+				_max_skidmarks = 420
+			"Ultra":
+				_drift_smoke.amount = 72
+				_max_skidmarks = 520
+			_:
+				_drift_smoke.amount = 40
+				_max_skidmarks = 240
+	while _skidmarks.size() > _max_skidmarks:
+		var oldest := _skidmarks.pop_front()
+		if is_instance_valid(oldest):
+			oldest.queue_free()
 
 func _update_traffic(delta: float) -> void:
 	for car in _traffic:
@@ -635,7 +656,7 @@ func _update_drift_visuals(delta: float) -> void:
 		mark.rotation.y = player.rotation.y
 		add_child(mark)
 		_skidmarks.append(mark)
-	while _skidmarks.size() > 320:
+	while _skidmarks.size() > _max_skidmarks:
 		var oldest := _skidmarks.pop_front()
 		if is_instance_valid(oldest):
 			oldest.queue_free()
