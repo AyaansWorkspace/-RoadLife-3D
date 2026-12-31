@@ -4,6 +4,7 @@ signal notification_requested(message: String)
 signal progression_changed()
 
 const SAVE_PATH := "user://roadlife_progression.cfg"
+const SAVE_STORE := preload("res://scripts/save_store.gd")
 const DAILY_REWARDS := [500, 750, 1000, 1250, 1500, 2000, 3000]
 const CONTRACTS := [
 	{"id":"DISTANCE_5","title":"Open Road","description":"Drive 5 kilometres.","kind":"distance","target":5.0,"reward":1200},
@@ -188,11 +189,11 @@ func _save() -> void:
 	cfg.set_value("career", "claimed_achievements", claimed_achievements)
 	cfg.set_value("career", "contract_progress", contract_progress)
 	cfg.set_value("career", "contract_claimed", contract_claimed)
-	cfg.save(SAVE_PATH)
+	SAVE_STORE.save_config(cfg, SAVE_PATH)
 
 func _load() -> void:
-	var cfg := ConfigFile.new()
-	if cfg.load(SAVE_PATH) != OK:
+	var cfg: ConfigFile = SAVE_STORE.load_config(SAVE_PATH)
+	if not bool(cfg.get_value("_save_store", "loaded", false)):
 		return
 	daily_streak = clampi(int(cfg.get_value("career", "daily_streak", 0)), 0, DAILY_REWARDS.size())
 	last_daily_date = str(cfg.get_value("career", "last_daily_date", ""))
