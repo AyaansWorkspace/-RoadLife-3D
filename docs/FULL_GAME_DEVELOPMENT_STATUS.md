@@ -75,7 +75,7 @@ This document distinguishes implemented code from features that still require pr
 The Eternal Automotive Legend title/cosmetic bundle remains separate from the 70 vehicle entries.
 
 ### Reliability and gameplay corrections
-- Added rear-tyre smoke and bounded drift skidmarks, with particle and mark budgets scaled by Performance/Balanced/High/Ultra settings.
+- Added rear-tyre smoke and bounded drift skidmarks placed against the actual road/terrain collision surface, with particle and mark budgets scaled by Performance/Balanced/High/Ultra settings.
 - Added a shared atomic ConfigFile save utility with temporary-file writes, backup rotation and backup recovery.
 - Migrated the profile, settings, garage, progression and world-discovery saves to the shared persistence utility.
 - Removed duplicate fuel consumption from the runtime telemetry service; the vehicle controller is now the single owner of fuel simulation.
@@ -88,7 +88,7 @@ The Eternal Automotive Legend title/cosmetic bundle remains separate from the 70
 
 The source changes have been committed to the development branch. The smoke and Python checks now cover the runtime service, persistence integration, event win conditions, powertrain hooks and the 70-entry garage catalogue.
 
-**Godot 4.8 has not completed a validation run.** The latest GitHub Actions attempts are still blocked/failing at the checkout step before project import and test commands. No claim is made that the current branch parses, imports, launches, or performs correctly until checkout succeeds and Godot tests execute. Android touch, device FPS, heat, memory, save migration, visual review and export remain unverified.
+**Godot 4.8 has not completed a validation run.** The workflow now fetches full branch history to address the stale-commit shallow-checkout failure; the updated validation run still needs to finish before project import and test results can be confirmed. No claim is made that the current branch parses, imports, launches, or performs correctly until checkout succeeds and Godot tests execute. Android touch, device FPS, heat, memory, save migration, visual review and export remain unverified.
 
 ## Still not production-complete
 
