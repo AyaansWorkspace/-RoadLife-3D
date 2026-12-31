@@ -55,5 +55,21 @@ static func build() -> Array[RoadLifeVehicleSpec]:
 		spec.cabin_height_m = float(row.cabin_height)
 		spec.front_design = str(row.style)
 		spec.rear_design = str(row.style)
+		spec.vehicle_identity_tag = str(row.style)
+		spec.drift_grip_multiplier = 0.43 if str(row.drive) == "RWD" else (0.62 if str(row.drive) == "FWD" else 0.54)
+		spec.final_drive_ratio = 3.6 if str(row.cls).to_lower().contains("track") or str(row.cls).to_lower().contains("rally") else 3.35
+		var row_class := str(row.cls).to_lower()
+		if str(row.trans) == "Single Speed":
+			spec.engine_character = "instant_electric_torque"
+			spec.audio_profile = "electric_motor"
+		elif row_class.contains("muscle") or row_class.contains("off-road"):
+			spec.engine_character = "low_rpm_torque"
+			spec.audio_profile = "cross_plane_v8"
+		elif row_class.contains("track") or row_class.contains("prototype") or row_class.contains("rally"):
+			spec.engine_character = "sharp_high_response"
+			spec.audio_profile = "race_engine"
+		else:
+			spec.engine_character = "balanced_sport"
+			spec.audio_profile = "sport_engine"
 		result.append(spec)
 	return result
