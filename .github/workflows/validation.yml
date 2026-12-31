@@ -1,6 +1,6 @@
 name: RoadLife validation
 concurrency:
-  group: roadlife-validation-${{ github.ref }}
+  group: roadlife-validation-v2-${{ github.ref }}
   cancel-in-progress: true
 on:
   push:
