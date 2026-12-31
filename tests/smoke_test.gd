@@ -2,13 +2,17 @@ extends SceneTree
 func _initialize() -> void:
 	call_deferred("_run_smoke")
 func _run_smoke() -> void:
+	print("RoadLife smoke: loading main scene")
 	var packed := load("res://scenes/main.tscn") as PackedScene
 	if packed == null:
 		push_error("Main scene failed to load")
 		quit(1)
 		return
+	print("RoadLife smoke: instantiating main scene")
 	var instance := packed.instantiate()
+	print("RoadLife smoke: adding scene to tree")
 	root.add_child(instance)
+	print("RoadLife smoke: scene ready; checking services")
 	var main_menu_paused := paused
 	paused = false # Let the smoke test advance even though the front end opens its menu paused.
 	var failures := 0
@@ -38,6 +42,7 @@ func _run_smoke() -> void:
 	if world != null and int(world.call("get_collectible_total")) != 8: failures += 1
 	var acquisition := instance.get_node_or_null("AcquisitionManager")
 	if acquisition != null and (acquisition.call("get_board") as Array).size() != 20: failures += 1
+	print("RoadLife smoke: assertions complete; failures=%d" % failures)
 	if failures > 0:
 		push_error("RoadLife smoke test failed: %d missing nodes" % failures)
 		quit(1)
