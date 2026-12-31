@@ -11,7 +11,6 @@ func _run_smoke() -> void:
 	root.add_child(instance)
 	var main_menu_paused := paused
 	paused = false # Let the smoke test advance even though the front end opens its menu paused.
-	await process_frame
 	var failures := 0
 	if instance.get_node_or_null("PlayerVehicle") == null: failures += 1
 	var camera := instance.get_node_or_null("PlayerVehicle/CameraPivot/ChaseCamera") as Camera3D
