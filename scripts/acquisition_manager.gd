@@ -74,7 +74,12 @@ func _is_eligible(row: Dictionary) -> bool:
 	var owned_count := int(garage.call("get_owned_count"))
 	var showroom_owned := int(garage.call("get_owned_showroom_count"))
 	if AUCTION_PRICES.has(id):
-		return true
+		match id:
+			"LEG-03": return distance >= 15.0 and districts >= 2 and showroom_owned >= 8
+			"MYT-02": return distance >= 35.0 and drift >= 2500 and showroom_owned >= 15
+			"MYT-03": return speed >= 250.0 and collectibles >= 4 and showroom_owned >= 25
+			"MYT-06": return distance >= 50.0 and drift >= 5000 and districts >= 4 and showroom_owned >= 35
+		return false
 	match id:
 		"LEG-01", "LEG-02", "LEG-07":
 			return false # Hidden discoveries are granted by their world triggers.
@@ -94,7 +99,13 @@ func _is_eligible(row: Dictionary) -> bool:
 
 func _requirement_text(id: String) -> String:
 	if AUCTION_PRICES.has(id):
-		return "Auction listing — fixed bid: %d CR" % int(AUCTION_PRICES[id])
+		var auction_requirement := "Auction listing — fixed bid: %d CR. " % int(AUCTION_PRICES[id])
+		match id:
+			"LEG-03": return auction_requirement + "Drive 15 km, discover 2 districts and own 8 showroom cars."
+			"MYT-02": return auction_requirement + "Drive 35 km, earn 2,500 drift points and own 15 showroom cars."
+			"MYT-03": return auction_requirement + "Reach 250 km/h, find 4 collectibles and own 25 showroom cars."
+			"MYT-06": return auction_requirement + "Drive 50 km, earn 5,000 drift points, discover 4 districts and own 35 showroom cars."
+		return auction_requirement + "Complete the auction entry requirements."
 	match id:
 		"LEG-01": return "Discover the hidden Sakura Coast garage."
 		"LEG-02": return "Discover the Sakura Coast district."
