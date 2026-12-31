@@ -289,3 +289,11 @@ def test_drift_effects_are_mobile_budgeted_and_quality_scaled():
     assert 'name = "DriftSkidMark"' in world
     assert "_max_skidmarks" in world
     assert 'world.call("set_quality", quality_preset)' in settings
+
+
+
+def test_skidmarks_follow_actual_road_or_terrain_surface():
+    world = (ROOT / "scripts/world_systems.gd").read_text()
+    assert "PhysicsRayQueryParameters3D.create" in world
+    assert "direct_space_state.intersect_ray" in world
+    assert "mark.position.y = _surface_height_at(mark.position)" in world
