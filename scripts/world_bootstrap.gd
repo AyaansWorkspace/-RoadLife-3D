@@ -49,6 +49,11 @@ func _ready() -> void:
 	acquisition.set_script(load("res://scripts/acquisition_manager.gd"))
 	add_child(acquisition)
 	acquisition.call("setup", garage, director, world_systems, player, progression)
+	var runtime_services := Node.new()
+	runtime_services.name = "RuntimeServices"
+	runtime_services.set_script(load("res://scripts/roadlife_runtime_services.gd"))
+	add_child(runtime_services)
+	runtime_services.call("setup", director, garage, world_systems, player)
 	var frontend := CanvasLayer.new()
 	frontend.name = "GameFrontend"
 	frontend.set_script(load("res://scripts/game_frontend.gd"))
