@@ -222,3 +222,31 @@ def test_runtime_services_are_integrated_and_smoke_covered():
     assert 'res://scripts/roadlife_runtime_services.gd' in bootstrap
     assert 'runtime_services.name = "RuntimeServices"' in bootstrap
     assert 'get_node_or_null("RuntimeServices")' in smoke
+
+
+
+def test_shared_save_store_protects_all_major_profiles():
+    store = (ROOT / "scripts/save_store.gd").read_text()
+    assert "static func save_config" in store
+    assert "static func load_config" in store
+    assert 'path + ".tmp"' in store
+    assert 'path + ".bak"' in store
+    assert "DirAccess.rename_absolute" in store
+    for path in [
+        "scripts/game_director.gd",
+        "scripts/settings_manager.gd",
+        "scripts/garage_manager.gd",
+        "scripts/progression_manager.gd",
+        "scripts/world_systems.gd",
+    ]:
+        source = (ROOT / path).read_text()
+        assert 'preload("res://scripts/save_store.gd")' in source
+        assert "SAVE_STORE.save_config" in source
+        assert "SAVE_STORE.load_config" in source
+
+
+def test_runtime_service_does_not_double_consume_vehicle_fuel():
+    runtime = (ROOT / "scripts/roadlife_runtime_services.gd").read_text()
+    vehicle = (ROOT / "scripts/vehicle_controller.gd").read_text()
+    assert "_consume_fuel" not in runtime
+    assert "fuel = maxf(0.0, fuel -" in vehicle
