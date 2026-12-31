@@ -1,4 +1,6 @@
 extends Node3D
+const SAVE_PATH := "user://roadlife_world.cfg"
+const SAVE_STORE := preload("res://scripts/save_store.gd")
 ## Integrated first-pass world, traffic, event, drift, navigation and replay services.
 ## Lightweight procedural systems intended for later art and gameplay replacement.
 
@@ -355,8 +357,8 @@ func _update_district() -> void:
 
 
 func _create_collectibles() -> void:
-	var cfg := ConfigFile.new()
-	if cfg.load("user://roadlife_world.cfg") == OK:
+	var cfg: ConfigFile = SAVE_STORE.load_config(SAVE_PATH)
+	if bool(cfg.get_value("_save_store", "loaded", false)):
 		_events_completed = maxi(0, int(cfg.get_value("world", "events_completed", 0)))
 		_car_meets_completed = maxi(0, int(cfg.get_value("world", "car_meets_completed", 0)))
 		var saved_ids: Array = cfg.get_value("world", "collected_ids", [])
@@ -411,7 +413,7 @@ func _save_collected_items() -> void:
 	cfg.set_value("world", "collected_ids", _collected_ids)
 	cfg.set_value("world", "events_completed", _events_completed)
 	cfg.set_value("world", "car_meets_completed", _car_meets_completed)
-	cfg.save("user://roadlife_world.cfg")
+	SAVE_STORE.save_config(cfg, SAVE_PATH)
 
 func set_waypoint(target: Vector3) -> void:
 	_checkpoint_position = target
