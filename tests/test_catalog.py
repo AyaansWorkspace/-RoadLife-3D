@@ -278,3 +278,14 @@ def test_vehicle_acceleration_uses_rpm_torque_curve_and_power_limit():
     assert "vehicle_spec.horsepower * 745.7" in vehicle
     assert "power_limited_acceleration" in vehicle
     assert "vehicle_spec.mass_kg" in vehicle
+
+
+
+def test_drift_effects_are_mobile_budgeted_and_quality_scaled():
+    world = (ROOT / "scripts/world_systems.gd").read_text()
+    settings = (ROOT / "scripts/settings_manager.gd").read_text()
+    assert "_create_drift_effects()" in world
+    assert 'name = "RearTyreSmoke"' in world
+    assert 'name = "DriftSkidMark"' in world
+    assert "_max_skidmarks" in world
+    assert 'world.call("set_quality", quality_preset)' in settings
