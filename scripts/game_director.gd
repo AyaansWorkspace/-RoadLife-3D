@@ -1,6 +1,8 @@
 extends Node
 signal district_discovered(district_name: String)
 signal weather_changed(weather_name: String)
+const SAVE_STORE := preload("res://scripts/save_store.gd")
+const PROFILE_PATH := "user://roadlife_profile.cfg"
 var clock_hours := 10.0
 var time_scale := 0.035
 var weather := "Clear"
@@ -85,23 +87,24 @@ func save_profile() -> void:
 	cfg.set_value("settings", "clock_hours", clock_hours)
 	cfg.set_value("settings", "weather", weather)
 	cfg.set_value("settings", "quality", quality_preset)
-	cfg.save("user://roadlife_profile.cfg")
+	SAVE_STORE.save_config(cfg, PROFILE_PATH)
 
 func _exit_tree() -> void:
 	save_profile()
 
 func load_profile() -> void:
-	var cfg := ConfigFile.new()
-	if cfg.load("user://roadlife_profile.cfg") != OK: return
+	var cfg: ConfigFile = SAVE_STORE.load_config(PROFILE_PATH)
+	if not bool(cfg.get_value("_save_store", "loaded", false)): return
 	var old_schema := int(cfg.get_value("profile", "schema_version", 1))
-	credits = maxi(0, int(cfg.get_value("profile", "credits", credits)))
+	credits = clampi(int(cfg.get_value("profile", "credits", credits)), 0, 2000000000)
 	if old_schema < 2:
 		_distance_reward_meter = 0.0
-	total_distance_km = float(cfg.get_value("profile", "distance_km", 0.0))
+	total_distance_km = maxf(0.0, float(cfg.get_value("profile", "distance_km", 0.0)))
 	var saved_districts: Array = cfg.get_value("profile", "districts", [])
 	discovered_districts.clear()
 	for district in saved_districts:
 		discovered_districts.append(str(district))
-	clock_hours = float(cfg.get_value("settings", "clock_hours", clock_hours))
-	weather = str(cfg.get_value("settings", "weather", weather))
+	clock_hours = fposmod(float(cfg.get_value("settings", "clock_hours", clock_hours)), 24.0)
+	var saved_weather := str(cfg.get_value("settings", "weather", weather))
+	weather = saved_weather if saved_weather in ["Clear", "Rain", "Fog"] else "Clear"
 	quality_preset = str(cfg.get_value("settings", "quality", quality_preset))
