@@ -300,3 +300,12 @@ def test_skidmarks_follow_actual_road_or_terrain_surface():
     assert "PhysicsRayQueryParameters3D.create" in world
     assert "direct_space_state.intersect_ray" in world
     assert "mark.position.y = _surface_height_at(mark.position)" in world
+
+
+
+def test_high_impact_collision_spawns_directional_sparks():
+    vehicle = (ROOT / "scripts/vehicle_controller.gd").read_text()
+    assert "_spawn_impact_sparks(get_slide_collision(0))" in vehicle
+    assert "func _spawn_impact_sparks(collision: KinematicCollision3D)" in vehicle
+    assert "collision.get_normal()" in vehicle
+    assert "sparks.one_shot = true" in vehicle
