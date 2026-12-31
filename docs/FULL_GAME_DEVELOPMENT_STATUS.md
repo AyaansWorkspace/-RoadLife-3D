@@ -74,9 +74,18 @@ This document distinguishes implemented code from features that still require pr
 
 The Eternal Automotive Legend title/cosmetic bundle remains separate from the 70 vehicle entries.
 
+### Reliability and gameplay corrections
+- Added a shared atomic ConfigFile save utility with temporary-file writes, backup rotation and backup recovery.
+- Migrated the profile, settings, garage, progression and world-discovery saves to the shared persistence utility.
+- Removed duplicate fuel consumption from the runtime telemetry service; the vehicle controller is now the single owner of fuel simulation.
+- Removed duplicate distance-reward accumulation from the HUD; runtime telemetry is the single owner and the HUD reads its shared snapshot.
+- Connected runtime telemetry to the mobile HUD, including fuel percentage, drift score and accumulated distance.
+- Added RPM-dependent torque delivery and a horsepower/mass/speed power ceiling to vehicle acceleration.
+- Corrected timed event outcomes: checkpoint timeouts fail, drift events require a score threshold, and speed traps require a minimum recorded speed.
+
 ## Verification status
 
-The source changes have been committed to the branch. The expanded smoke test now checks the new startup service nodes and the 70-entry garage catalogue.
+The source changes have been committed to the development branch. The smoke and Python checks now cover the runtime service, persistence integration, event win conditions, powertrain hooks and the 70-entry garage catalogue.
 
 **Godot 4.8 has not been run in this environment.** No claim is made that the current branch parses, imports, launches, or performs correctly until the project is opened and tested in Godot. Android touch, device FPS, heat, memory, save migration, visual review and export remain unverified.
 
