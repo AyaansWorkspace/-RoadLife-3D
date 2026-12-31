@@ -91,7 +91,8 @@ func build_vehicle() -> void:
 		var z_pos := -1.34 if axle == "Front" else 1.38
 		for side in [-1.0, 1.0]:
 			var wheel_root := Node3D.new()
-			wheel_root.name = axle + ("Left" if side < 0.0 else "Right") + "WheelPivot"
+			var wheel_code := "FL" if axle == "Front" and side < 0.0 else "FR" if axle == "Front" else "RL" if side < 0.0 else "RR"
+			wheel_root.name = "Wheel" + wheel_code
 			wheel_root.position = Vector3(side * 1.01, 0.43, z_pos)
 			add_child(wheel_root)
 			var tyre_mesh := CylinderMesh.new()
@@ -108,6 +109,12 @@ func build_vehicle() -> void:
 				var spoke_node := _add_box_to(wheel_root, "RimSpoke", Vector3(0.035, 0.31, 0.035), Vector3(side * 0.151, sin(angle) * 0.145, cos(angle) * 0.145), alloy)
 				spoke_node.rotation.x = angle
 			_add_mesh_to(wheel_root, "CenterLock", SphereMesh.new(), blue, Vector3(side * 0.16, 0, 0), Vector3.ZERO, Vector3(0.10, 0.10, 0.10))
+			var brake_disc := CylinderMesh.new()
+			brake_disc.top_radius = 0.255
+			brake_disc.bottom_radius = 0.255
+			brake_disc.height = 0.045
+			_add_mesh_to(wheel_root, "VentilatedBrakeDisc", brake_disc, alloy, Vector3(side * 0.12, 0, 0), Vector3(0, 0, 90))
+			_add_box_to(wheel_root, "PerformanceBrakeCaliper", Vector3(0.10, 0.20, 0.13), Vector3(side * 0.145, 0.18, 0.04), blue)
 
 	# Minimal cockpit blockout: seats, dash, steering wheel and console.
 	var interior := _make_material(Color(0.025, 0.03, 0.04), 0.12, 0.62)
@@ -118,6 +125,28 @@ func build_vehicle() -> void:
 	_add_box("PassengerSeatBase", Vector3(0.43, 0.15, 0.52), Vector3(0.36, 0.66, 0.40), interior)
 	_add_box("PassengerSeatBack", Vector3(0.43, 0.56, 0.17), Vector3(0.36, 0.96, 0.63), interior)
 	_add_box("InstrumentDisplay", Vector3(0.46, 0.12, 0.055), Vector3(-0.30, 1.105, -0.94), blue)
+	var steering_ring := TorusMesh.new()
+	steering_ring.inner_radius = 0.19
+	steering_ring.outer_radius = 0.225
+	_add_mesh_to(self, "SteeringWheel", steering_ring, alloy, Vector3(-0.36, 1.015, -0.49), Vector3(72, 0, 0))
+	_add_box("SteeringWheelHub", Vector3(0.11, 0.075, 0.07), Vector3(-0.36, 1.015, -0.49), carbon)
+	var gear_lever := Node3D.new()
+	gear_lever.name = "GearLeverPivot"
+	gear_lever.position = Vector3(0.18, 0.80, 0.10)
+	add_child(gear_lever)
+	_add_box_to(gear_lever, "GearLeverStem", Vector3(0.035, 0.22, 0.035), Vector3(0, 0.11, 0), alloy)
+	_add_box_to(gear_lever, "GearLeverKnob", Vector3(0.11, 0.075, 0.09), Vector3(0, 0.24, 0), blue)
+	var driver_arm := Node3D.new()
+	driver_arm.name = "DriverRightArmPivot"
+	driver_arm.position = Vector3(0.30, 0.88, -0.34)
+	add_child(driver_arm)
+	_add_box_to(driver_arm, "DriverRightForearm", Vector3(0.13, 0.13, 0.42), Vector3(-0.04, 0.02, -0.10), interior)
+	# Track-specific cooling exits and diffuser strakes add readable silhouette detail.
+	for side in [-1.0, 1.0]:
+		_add_box("FrontBonnetVent", Vector3(0.22, 0.035, 0.34), Vector3(side * 0.48, 0.715, -1.72), carbon)
+		_add_box("RearCoolingLouvre", Vector3(0.16, 0.035, 0.62), Vector3(side * 0.38, 0.865, 1.30), carbon)
+	for fin in range(5):
+		_add_box("DiffuserVerticalFin", Vector3(0.035, 0.13, 0.42), Vector3(-0.62 + float(fin) * 0.31, 0.32, 2.04), carbon)
 
 func _add_section_mesh(node_name: String, sections: Array[Dictionary], material: Material) -> void:
 	var surface := SurfaceTool.new()
