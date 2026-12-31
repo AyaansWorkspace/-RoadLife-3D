@@ -189,7 +189,7 @@ static func build(car: Node3D, spec: RoadLifeVehicleSpec = null, paint_color: Co
 		hub.mesh = hub_mesh
 		hub.scale = Vector3(1.0, 1.0, 0.55)
 		hub.material_override = dark_trim
-			tyre.add_child(hub)
+		tyre.add_child(hub)
 	_add_vehicle_identity_details(car, vehicle_class, spec, paint, dark_trim, alloy, headlamp, tail_lamp)
 	_add_surface_detail_pass(car, spec, paint, dark_trim, alloy, headlamp, tail_lamp)
 
