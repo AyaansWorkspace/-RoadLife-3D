@@ -2,6 +2,7 @@ extends Node
 ## Central mobile graphics, audio and control settings with validated persistence.
 
 const SAVE_PATH := "user://roadlife_settings.cfg"
+const SAVE_STORE := preload("res://scripts/save_store.gd")
 const QUALITY_PRESETS := ["Performance", "Balanced", "High", "Ultra"]
 
 var quality_preset := "Balanced"
@@ -103,11 +104,11 @@ func save_settings() -> void:
 	cfg.set_value("settings", "steering_sensitivity", steering_sensitivity)
 	cfg.set_value("settings", "show_fps", show_fps)
 	cfg.set_value("settings", "units", units)
-	cfg.save(SAVE_PATH)
+	SAVE_STORE.save_config(cfg, SAVE_PATH)
 
 func load_settings() -> void:
-	var cfg := ConfigFile.new()
-	if cfg.load(SAVE_PATH) != OK:
+	var cfg: ConfigFile = SAVE_STORE.load_config(SAVE_PATH)
+	if not bool(cfg.get_value("_save_store", "loaded", false)):
 		return
 	var saved_quality := str(cfg.get_value("settings", "quality", quality_preset))
 	quality_preset = saved_quality if QUALITY_PRESETS.has(saved_quality) else "Balanced"
