@@ -1,7 +1,7 @@
 name: RoadLife validation
 concurrency:
   group: roadlife-validation-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 on:
   push:
     branches: [main, roadlife-175-upgrade-foundation, roadlife-vortex-bespoke-model]
