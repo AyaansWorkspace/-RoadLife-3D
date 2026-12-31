@@ -45,7 +45,7 @@ func build_vehicle() -> void:
 	red_led.emission = Color(1.0, 0.015, 0.008)
 	red_led.emission_energy_multiplier = 1.4
 
-	_add_section_mesh("MainCarbonMonocoque", BODY_STATIONS, paint)
+	_add_section_mesh("BodyShell", BODY_STATIONS, paint)
 	_add_box("FrontSplitter", Vector3(2.12, 0.065, 0.48), Vector3(0, 0.285, -2.18), carbon)
 	_add_box("SplitterAccent", Vector3(1.55, 0.025, 0.34), Vector3(0, 0.326, -2.12), blue)
 	_add_box("FrontBumperLower", Vector3(1.68, 0.19, 0.18), Vector3(0, 0.405, -2.18), carbon)
@@ -85,6 +85,29 @@ func build_vehicle() -> void:
 		_add_box("RearWingPylon", Vector3(0.075, 0.39, 0.12), Vector3(side * 0.58, 1.15, 1.80), carbon)
 		_add_box("WingEndplate", Vector3(0.055, 0.29, 0.42), Vector3(side * 0.99, 1.36, 1.88), blue)
 	_add_box("RearCenterBrakeLight", Vector3(0.42, 0.045, 0.025), Vector3(0, 0.77, 2.205), red_led)
+	# Dedicated openable panels; pivots match the controller panel animation contract.
+	for side in [-1.0, 1.0]:
+		var door_pivot := Node3D.new()
+		door_pivot.name = "DoorLeftPivot" if side < 0.0 else "DoorRightPivot"
+		door_pivot.position = Vector3(side * 0.70, 0.78, 0.02)
+		add_child(door_pivot)
+		_add_box_to(door_pivot, "ScissorDoorPanel", Vector3(0.075, 0.43, 1.08), Vector3(side * 0.035, 0.0, 0.0), paint)
+		_add_box_to(door_pivot, "ScissorDoorCarbonLower", Vector3(0.085, 0.12, 0.98), Vector3(side * 0.04, -0.16, 0.0), carbon)
+	var hood_pivot := Node3D.new()
+	hood_pivot.name = "HoodPivot"
+	hood_pivot.position = Vector3(0, 0.79, -1.45)
+	add_child(hood_pivot)
+	_add_box_to(hood_pivot, "FrontClamshellPanel", Vector3(1.50, 0.055, 0.90), Vector3(0, 0.02, -0.18), paint)
+	var trunk_pivot := Node3D.new()
+	trunk_pivot.name = "TrunkPivot"
+	trunk_pivot.position = Vector3(0, 0.78, 1.48)
+	add_child(trunk_pivot)
+	_add_box_to(trunk_pivot, "RearEngineCoverPanel", Vector3(1.42, 0.055, 0.72), Vector3(0, 0.02, 0.20), paint)
+	var sunroof_pivot := Node3D.new()
+	sunroof_pivot.name = "SunroofPivot"
+	sunroof_pivot.position = Vector3(0, 1.40, 0.02)
+	add_child(sunroof_pivot)
+	_add_box_to(sunroof_pivot, "CanopyVentPanel", Vector3(0.62, 0.035, 0.58), Vector3(0, 0.02, 0.0), carbon)
 
 	# Four independent wheel assemblies with a simple forged multi-spoke visual.
 	for axle in ["Front", "Rear"]:
