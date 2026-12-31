@@ -16,13 +16,12 @@ var world_systems: Node
 var garage: Node
 var settings: Node
 var audio_manager: Node
-var _last_position := Vector3.ZERO
+var runtime_services: Node
 
 func setup(vehicle: CharacterBody3D, game_director: Node) -> void:
 	player = vehicle
 	director = game_director
 	_build_hud()
-	_last_position = player.global_position
 	player.call("bind_hud", speed_label, gear_label, rpm_label, fuel_label)
 
 func bind_systems(world: Node, garage_service: Node, settings_service: Node, audio_service: Node) -> void:
@@ -31,13 +30,11 @@ func bind_systems(world: Node, garage_service: Node, settings_service: Node, aud
 	settings = settings_service
 	audio_manager = audio_service
 
+func bind_runtime_services(service: Node) -> void:
+	runtime_services = service
+
 func _process(_delta: float) -> void:
 	if not is_instance_valid(player): return
-	var distance := player.global_position.distance_to(_last_position)
-	# Ignore teleports/recovery jumps so they cannot grant distance rewards.
-	if distance < 25.0 and is_instance_valid(director):
-		director.call("add_distance", distance)
-	_last_position = player.global_position
 	status_label.text = "%s | %02d:%02d | CR %d" % [str(director.get("weather")), int(director.get("clock_hours")), int(fposmod(float(director.get("clock_hours")) * 60.0, 60.0)), int(director.get("credits"))]
 	if is_instance_valid(settings):
 		player.set("speed_unit", str(settings.get("units")))
@@ -58,7 +55,9 @@ func _process(_delta: float) -> void:
 	if is_instance_valid(garage):
 		var stats: Dictionary = player.call("get_vehicle_stats")
 		garage_label.text = "%s | %d HP | %d Nm | %d km/h" % [str(stats.get("name", "Vehicle")), int(stats.get("horsepower", 0)), int(stats.get("torque_nm", 0)), int(stats.get("max_speed_kmh", 0))]
-		telemetry_label.text = "G %.2f | DAMAGE %d%% | DRIFT %d" % [float(stats.get("g_force", 0.0)), int(float(stats.get("damage", 0.0)) * 100.0), int(world_systems.call("get_drift_score")) if is_instance_valid(world_systems) else 0]
+		var telemetry: Dictionary = runtime_services.call("get_telemetry") if is_instance_valid(runtime_services) else {}
+		var distance_km := float(telemetry.get("distance_km", director.get("total_distance_km")))
+		telemetry_label.text = "G %.2f | DMG %d%% | DRIFT %d | FUEL %d%% | %.1f KM" % [float(stats.get("g_force", 0.0)), int(float(stats.get("damage", 0.0)) * 100.0), int(telemetry.get("drift_score", 0)), int(float(stats.get("fuel_percent", 0.0))), distance_km]
 
 func _build_hud() -> void:
 	_hud_panel = ColorRect.new()
