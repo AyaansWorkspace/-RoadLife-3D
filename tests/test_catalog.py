@@ -201,3 +201,12 @@ def test_mobile_quality_presets_and_visual_smoke_are_wired():
     assert "Viewport.MSAA_4X" in settings
     assert "vehicle_visual_smoke_test.gd" in workflow
     assert (ROOT / "tests/vehicle_visual_smoke_test.gd").is_file()
+
+
+def test_vehicle_audio_profiles_are_used_by_runtime_audio():
+    audio = (ROOT / "scripts/audio_manager.gd").read_text()
+    assert "vehicle_spec" in audio
+    assert "_audio_profile" in audio
+    assert '"w16_quad_turbo"' in (ROOT / "scripts/vehicle_collection.gd").read_text()
+    assert '"electric_motor"' in audio
+    assert 'AudioServer.get_bus_index("SFX")' in (ROOT / "scripts/settings_manager.gd").read_text()
