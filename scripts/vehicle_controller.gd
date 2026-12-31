@@ -36,6 +36,12 @@ var custom_paint_enabled := false
 var livery_style := 0
 var final_drive_ratio := 3.35
 var gear_ratios := [3.15, 2.18, 1.62, 1.28, 1.02, 0.82]
+var drift_active := false
+var drift_angle_degrees := 0.0
+var drift_score := 0.0
+var drift_combo := 1.0
+var _drift_idle_time := 0.0
+var _drift_peak_angle := 0.0
 var indicator_mode := 0
 var _photo_mode := false
 var _camera: Camera3D
@@ -65,6 +71,8 @@ func _ready() -> void:
 		grip = vehicle_spec.lateral_grip
 		handbrake_grip = vehicle_spec.handbrake_grip
 		fuel_capacity = vehicle_spec.fuel_capacity_l
+		gear_ratios = vehicle_spec.gear_ratios.duplicate()
+		final_drive_ratio = vehicle_spec.final_drive_ratio
 	fuel = clampf(fuel, 0.0, fuel_capacity)
 	_camera = get_node_or_null("CameraPivot/ChaseCamera") as Camera3D
 	_body_visual = get_node_or_null("BodyShell") as MeshInstance3D
@@ -162,14 +170,36 @@ func _apply_motion(delta: float) -> void:
 	var forward := -global_transform.basis.z
 	var right := global_transform.basis.x
 	var lateral_speed := velocity.dot(right)
-	var active_grip := handbrake_grip if handbrake_active else grip
-	lateral_speed = move_toward(lateral_speed, 0.0, active_grip * delta)
+	var target_lateral := -steering_input * minf(absf(forward_speed) * 0.42, 12.0) * direction_sign
+	if absf(forward_speed) < 2.0:
+		target_lateral = 0.0
+	var grip_multiplier := 0.72
+	if vehicle_spec != null:
+		grip_multiplier = vehicle_spec.drift_grip_multiplier
+	var active_grip := grip * (0.34 if handbrake_active else grip_multiplier)
+	lateral_speed = move_toward(lateral_speed, target_lateral, active_grip * delta * 2.5)
 	velocity.x = forward.x * forward_speed + right.x * lateral_speed
 	velocity.z = forward.z * forward_speed + right.z * lateral_speed
 	if not is_on_floor():
 		velocity.y -= gravity_strength * delta
 	else:
 		velocity.y = -0.5
+	var slip_ratio := absf(lateral_speed) / maxf(absf(forward_speed), 0.1)
+	drift_angle_degrees = rad_to_deg(atan(slip_ratio))
+	drift_active = absf(forward_speed) > 8.0 and drift_angle_degrees >= 11.0 and absf(steering_input) > 0.08
+	if drift_active:
+		_drift_idle_time = 0.0
+		_drift_peak_angle = maxf(_drift_peak_angle, drift_angle_degrees)
+		var angle_quality := clampf(1.0 - absf(drift_angle_degrees - 28.0) / 38.0, 0.15, 1.0)
+		var speed_quality := clampf(absf(forward_speed) / 24.0, 0.35, 1.5)
+		drift_combo = minf(5.0, drift_combo + delta * 0.28)
+		drift_score += absf(forward_speed) * angle_quality * speed_quality * drift_combo * delta * 1.8
+	else:
+		_drift_idle_time += delta
+		if _drift_idle_time > 0.7:
+			drift_combo = maxf(1.0, drift_combo - delta * 1.8)
+		if _drift_idle_time > 1.6:
+			_drift_peak_angle = 0.0
 	var impact_speed_before := Vector2(velocity.x, velocity.z).length()
 	move_and_slide()
 	if get_slide_collision_count() > 0:
@@ -291,6 +321,8 @@ func apply_vehicle_spec(spec: RoadLifeVehicleSpec) -> void:
 	vehicle_spec = spec
 	panels_open = false
 	manual_shift_mode = spec.transmission == "Manual" or spec.transmission == "Sequential"
+	gear_ratios = spec.gear_ratios.duplicate()
+	final_drive_ratio = spec.final_drive_ratio
 	gear = 1
 	acceleration = spec.acceleration_mps2
 	braking = spec.braking_mps2
@@ -366,5 +398,11 @@ func get_vehicle_stats() -> Dictionary:
 		"damage": damage,
 		"fuel_percent": fuel / maxf(fuel_capacity, 0.1) * 100.0,
 		"drivetrain": vehicle_spec.drivetrain,
-		"transmission": vehicle_spec.transmission
+		"transmission": vehicle_spec.transmission,
+		"drift_active": drift_active,
+		"drift_angle_degrees": drift_angle_degrees,
+		"drift_score": drift_score,
+		"drift_combo": drift_combo,
+		"engine_character": vehicle_spec.engine_character,
+		"audio_profile": vehicle_spec.audio_profile
 	}
