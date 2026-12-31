@@ -88,7 +88,7 @@ The Eternal Automotive Legend title/cosmetic bundle remains separate from the 70
 
 The source changes have been committed to the development branch. The smoke and Python checks now cover the runtime service, persistence integration, event win conditions, powertrain hooks and the 70-entry garage catalogue.
 
-**Godot 4.8 has not completed a validation run.** The workflow now fetches full branch history to address the stale-commit shallow-checkout failure; the updated validation run still needs to finish before project import and test results can be confirmed. No claim is made that the current branch parses, imports, launches, or performs correctly until checkout succeeds and Godot tests execute. Android touch, device FPS, heat, memory, save migration, visual review and export remain unverified.
+**Godot 4.8 has not completed a validation run.** GitHub Actions checkout was also failing because the repository uses SHA-256 Git object IDs while the runner checkout client expected SHA-1. The workflow now downloads the exact commit source archive through the GitHub API instead of using Git checkout. The updated validation run still needs to finish before project import and test results can be confirmed. No claim is made that the current branch parses, imports, launches, or performs correctly until checkout succeeds and Godot tests execute. Android touch, device FPS, heat, memory, save migration, visual review and export remain unverified.
 
 ## Still not production-complete
 
