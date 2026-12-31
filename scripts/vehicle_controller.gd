@@ -99,8 +99,16 @@ func _cache_vehicle_visuals() -> void:
 func _rebuild_vehicle_visuals() -> void:
 	for child in get_children():
 		var child_name := str(child.name)
-		if child is MeshInstance3D or child_name.begins_with("Wheel") or child_name in ["DoorLeftPivot", "DoorRightPivot", "HoodPivot", "TrunkPivot", "SunroofPivot", "GearLeverPivot", "DriverLeftArmPivot", "DriverRightArmPivot"]:
+		if child is MeshInstance3D or child_name.begins_with("Wheel") or child_name in ["BespokeVehicleModel", "DoorLeftPivot", "DoorRightPivot", "HoodPivot", "TrunkPivot", "SunroofPivot", "GearLeverPivot", "DriverLeftArmPivot", "DriverRightArmPivot"]:
 			child.free()
+	if vehicle_spec != null and vehicle_spec.registry_id == "OOO-01":
+		var bespoke_scene := load("res://scenes/vehicles/vortex_bolide_x01.tscn") as PackedScene
+		if bespoke_scene != null:
+			var bespoke_model := bespoke_scene.instantiate()
+			bespoke_model.name = "BespokeVehicleModel"
+			add_child(bespoke_model)
+			_cache_vehicle_visuals()
+			return
 	var factory: Script = load("res://scripts/vehicle_visual_factory.gd")
 	factory.build(self, vehicle_spec, paint_color, custom_paint_enabled, livery_style)
 	_cache_vehicle_visuals()
@@ -213,21 +221,23 @@ func _apply_motion(delta: float) -> void:
 func _update_powertrain(delta: float) -> void:
 	var speed_kmh := absf(forward_speed) * 3.6
 	var single_speed := vehicle_spec != null and vehicle_spec.transmission == "Single Speed"
+	var redline := vehicle_spec.engine_redline_rpm if vehicle_spec != null else 7600.0
 	if not single_speed and not manual_shift_mode:
-		if rpm > 6900.0 and gear < gear_ratios.size():
+		if rpm > redline * 0.91 and gear < gear_ratios.size():
 			gear += 1
-		elif rpm < 2500.0 and gear > 1:
+		elif rpm < redline * 0.34 and gear > 1:
 			gear -= 1
 	var wheel_radius := vehicle_spec.wheel_radius_m if vehicle_spec != null else 0.36
 	var ratio := 1.0 if single_speed else float(gear_ratios[clampi(gear - 1, 0, gear_ratios.size() - 1)])
 	var wheel_revolutions := speed_kmh / 3.6 / maxf(TAU * wheel_radius, 0.1)
 	var calculated_rpm := wheel_revolutions * ratio * final_drive_ratio * 60.0
-	rpm = clampf(maxf(850.0, calculated_rpm), 850.0, 8200.0) if engine_on else 0.0
+	var idle_rpm := vehicle_spec.engine_idle_rpm if vehicle_spec != null else 850.0
+	rpm = clampf(maxf(idle_rpm, calculated_rpm), idle_rpm, redline * 1.08) if engine_on else 0.0
 	if forward_speed > 0.0 and fuel > 0.0 and engine_on:
 		var load := Input.get_action_strength("accelerate")
 		fuel = maxf(0.0, fuel - delta * (0.00028 + load * (0.00075 + rpm / 9000000.0)))
 	if launch_control_enabled and absf(forward_speed) < 2.0 and Input.is_action_pressed("accelerate"):
-		rpm = 4200.0
+		rpm = minf(redline * 0.58, 5200.0)
 
 func shift_up() -> void:
 	if manual_shift_mode and gear < gear_ratios.size():
