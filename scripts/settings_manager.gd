@@ -44,6 +44,8 @@ func apply_quality(root: Node) -> void:
 	if is_instance_valid(world) and world.has_method("set_traffic_density"):
 		var traffic_count := 4 if quality_preset == "Performance" else (9 if quality_preset == "High" else (11 if quality_preset == "Ultra" else 7))
 		world.call("set_traffic_density", traffic_count)
+	if is_instance_valid(world) and world.has_method("set_quality"):
+		world.call("set_quality", quality_preset)
 	var weather := root.find_child("WeatherEffects", true, false)
 	if is_instance_valid(weather) and weather.has_method("set_quality"):
 		weather.call("set_quality", quality_preset)
