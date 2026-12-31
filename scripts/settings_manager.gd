@@ -17,6 +17,10 @@ var units := "kmh"
 func _ready() -> void:
 	load_settings()
 	apply_audio()
+	call_deferred("_apply_saved_quality")
+
+func _apply_saved_quality() -> void:
+	apply_quality(get_tree().root)
 
 func apply_quality(root: Node) -> void:
 	if not is_instance_valid(root):
