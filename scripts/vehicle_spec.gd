@@ -34,3 +34,16 @@ extends Resource
 @export var rarity := "Showroom"
 @export var acquisition_method := "ShowroomPurchase"
 @export var showroom_eligible := true
+
+@export_group("Vehicle identity and dynamics")
+@export_range(2500.0, 10000.0, 50.0) var engine_redline_rpm := 7600.0
+@export_range(500.0, 1800.0, 50.0) var engine_idle_rpm := 850.0
+@export var gear_ratios: Array[float] = [3.15, 2.18, 1.62, 1.28, 1.02, 0.82]
+@export_range(2.0, 5.5, 0.01) var final_drive_ratio := 3.35
+@export_range(20.0, 45.0, 0.5) var steering_lock_degrees := 34.0
+@export_range(0.2, 1.0, 0.01) var drift_grip_multiplier := 0.48
+@export_range(0.0, 3.0, 0.01) var aerodynamic_downforce := 0.65
+@export_range(0.25, 0.75, 0.01) var front_weight_bias := 0.52
+@export var engine_character := "balanced"
+@export var audio_profile := "sport_v6"
+@export var vehicle_identity_tag := "road"
