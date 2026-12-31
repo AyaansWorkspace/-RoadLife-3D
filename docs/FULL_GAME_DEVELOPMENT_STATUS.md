@@ -49,6 +49,15 @@ This document distinguishes implemented code from features that still require pr
 - Added hidden unlock triggers for the first, second and final hidden-location vehicles.
 - Added lifetime top-speed tracking for the Jesko mastery requirement.
 
+### Integrated runtime services
+- Added a live runtime service node connected during world bootstrap, not a disconnected demo script.
+- Added five persistent, reward-bearing contracts for distance, drift score, exploration, event completion and top speed.
+- Added five persistent achievements for first-distance, drift, collectible, event and night-driving milestones.
+- Added distance-based fuel consumption scaled by throttle and the selected vehicle's power, with the engine stopping when fuel is exhausted.
+- Added a shared telemetry snapshot for speed, lifetime top speed, fuel, drift score, distance, events and collectibles.
+- Added periodic persistence with a temporary write, backup rotation and recovery fallback.
+- Added scene smoke-test assertions and Python source-integration checks for the new service.
+
 ### Settings
 - Added persistent speed units, FPS counter, master volume, HUD scale, HUD opacity and steering sensitivity settings.
 - Applied selected speed unit, HUD scale/opacity and steering sensitivity to the mobile HUD and vehicle.
