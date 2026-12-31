@@ -311,3 +311,15 @@ def test_high_impact_collision_spawns_directional_sparks():
     assert "func _spawn_impact_sparks(collision: KinematicCollision3D)" in vehicle
     assert "collision.get_normal()" in vehicle
     assert "sparks.one_shot = true" in vehicle
+
+
+
+def test_auction_exclusives_have_distinct_progression_gates():
+    acquisition = (ROOT / "scripts/acquisition_manager.gd").read_text()
+    for requirement in [
+        '"LEG-03": return distance >= 15.0 and districts >= 2 and showroom_owned >= 8',
+        '"MYT-02": return distance >= 35.0 and drift >= 2500 and showroom_owned >= 15',
+        '"MYT-03": return speed >= 250.0 and collectibles >= 4 and showroom_owned >= 25',
+        '"MYT-06": return distance >= 50.0 and drift >= 5000 and districts >= 4 and showroom_owned >= 35',
+    ]:
+        assert requirement in acquisition
