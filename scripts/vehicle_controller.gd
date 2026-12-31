@@ -149,10 +149,18 @@ func _read_controls(delta: float) -> void:
 	steering_input = Input.get_axis("steer_left", "steer_right")
 	var damage_factor := 1.0 - clampf(damage * 0.25, 0.0, 0.25)
 	var speed_ratio := clampf(absf(forward_speed) / maxf(max_speed, 0.1), 0.0, 1.0)
-	var torque_factor := 1.18 - 0.42 * speed_ratio
 	var gear_factor := 1.0
-	if vehicle_spec != null and vehicle_spec.transmission != "Single Speed":
-		gear_factor = float(gear_ratios[clampi(gear - 1, 0, gear_ratios.size() - 1)]) / float(gear_ratios[0])
+	var engine_acceleration := acceleration
+	if vehicle_spec != null:
+		var gear_ratio := 1.0
+		if vehicle_spec.transmission != "Single Speed" and not gear_ratios.is_empty():
+			gear_ratio = float(gear_ratios[clampi(gear - 1, 0, gear_ratios.size() - 1)])
+			gear_factor = gear_ratio / maxf(float(gear_ratios[0]), 0.1)
+		var torque_multiplier := _torque_curve_multiplier()
+		engine_acceleration = acceleration * torque_multiplier * gear_factor * mass_factor
+		var power_watts := vehicle_spec.horsepower * 745.7
+		var power_limited_acceleration := power_watts * 0.88 / (maxf(absf(forward_speed), 5.0) * maxf(vehicle_spec.mass_kg, 500.0))
+		engine_acceleration = minf(engine_acceleration, power_limited_acceleration)
 	if traction_control_enabled:
 		var lateral_slip := absf(velocity.dot(global_transform.basis.x))
 		if lateral_slip > 2.2:
@@ -161,7 +169,7 @@ func _read_controls(delta: float) -> void:
 	if vehicle_spec != null:
 		mass_factor = clampf(1420.0 / maxf(vehicle_spec.mass_kg, 500.0), 0.72, 1.3)
 	if throttle > 0.0 and fuel > 0.0:
-		forward_speed = move_toward(forward_speed, max_speed * damage_factor, acceleration * torque_factor * gear_factor * mass_factor * throttle * delta)
+		forward_speed = move_toward(forward_speed, max_speed * damage_factor, engine_acceleration * damage_factor * throttle * delta)
 	elif brake_input > 0.0:
 		if forward_speed > 0.35:
 			var abs_factor := 0.88 if abs_enabled and absf(velocity.dot(global_transform.basis.x)) > 3.5 else 1.0
@@ -224,6 +232,15 @@ func _apply_motion(delta: float) -> void:
 			forward_speed = minf(forward_speed, impact_speed_after)
 		if impact_speed_before > 8.0 and lost_speed > 2.5:
 			damage = clampf(damage + minf(lost_speed * 0.0015, 0.08), 0.0, 1.0)
+
+func _torque_curve_multiplier() -> float:
+	if vehicle_spec == null:
+		return 1.0
+	var redline := maxf(vehicle_spec.engine_redline_rpm, 1000.0)
+	var rpm_fraction := clampf(rpm / redline, 0.0, 1.08)
+	if rpm_fraction <= 0.48:
+		return lerpf(0.66, 1.0, rpm_fraction / 0.48)
+	return lerpf(1.0, 0.70, clampf((rpm_fraction - 0.48) / 0.60, 0.0, 1.0))
 
 func _update_powertrain(delta: float) -> void:
 	var speed_kmh := absf(forward_speed) * 3.6
