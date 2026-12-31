@@ -43,7 +43,7 @@ jobs:
       - name: Import and parse project
         run: godot --headless --path . --editor --quit
       - name: Run scene smoke test
-        run: godot --headless --path . --script res://tests/smoke_test.gd
+        run: timeout 120s godot --headless --path . --script res://tests/smoke_test.gd
       - name: Verify exact 70-vehicle collection
         run: godot --headless --path . --script res://tests/vehicle_collection_smoke_test.gd
 
