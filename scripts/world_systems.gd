@@ -542,8 +542,10 @@ func _update_event(delta: float) -> void:
 		return
 	if _event_mode == "checkpoint":
 		_event_elapsed += delta
-		if player.global_position.distance_to(_checkpoint_position) < 9.0 or _event_elapsed >= 90.0:
+		if player.global_position.distance_to(_checkpoint_position) < 9.0:
 			_complete_event(true)
+		elif _event_elapsed >= 90.0:
+			_complete_event(false)
 	elif _event_mode == "sprint":
 		_event_elapsed += delta
 		if is_instance_valid(_sprint_rival):
@@ -560,13 +562,13 @@ func _update_event(delta: float) -> void:
 	elif _event_mode == "drift":
 		_event_elapsed -= delta
 		if _event_elapsed <= 0.0:
-			_complete_event(true)
+			_complete_event(_event_score >= 1200)
 	elif _event_mode == "speed_trap":
 		_event_elapsed -= delta
 		_event_best_speed = maxf(_event_best_speed, absf(float(player.get("forward_speed"))) * 3.6)
 		_event_score = int(_event_best_speed * 8.0)
 		if _event_elapsed <= 0.0:
-			_complete_event(true)
+			_complete_event(_event_best_speed >= 140.0)
 
 func _update_drift(delta: float) -> void:
 	var speed := Vector2(player.velocity.x, player.velocity.z).length()
