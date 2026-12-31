@@ -250,3 +250,11 @@ def test_runtime_service_does_not_double_consume_vehicle_fuel():
     vehicle = (ROOT / "scripts/vehicle_controller.gd").read_text()
     assert "_consume_fuel" not in runtime
     assert "fuel = maxf(0.0, fuel -" in vehicle
+
+
+
+def test_timed_events_cannot_be_won_without_meeting_objectives():
+    world = (ROOT / "scripts/world_systems.gd").read_text()
+    assert "_complete_event(_event_score >= 1200)" in world
+    assert "_complete_event(_event_best_speed >= 140.0)" in world
+    assert "elif _event_elapsed >= 90.0:" in world
