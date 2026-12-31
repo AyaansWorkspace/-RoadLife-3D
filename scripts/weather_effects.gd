@@ -85,6 +85,9 @@ func set_quality(preset: String) -> void:
 		"High":
 			rain.amount = 420
 			petals.amount = 100
+		"Ultra":
+			rain.amount = 520
+			petals.amount = 135
 		_:
 			rain.amount = 260
 			petals.amount = 55
