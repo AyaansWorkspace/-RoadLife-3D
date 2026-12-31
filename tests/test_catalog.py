@@ -33,7 +33,7 @@ def test_project_entry_points_and_vehicle_resources():
     assert (ROOT / "scripts/vehicle_roster.gd").is_file()
     roster = (ROOT / "scripts/vehicle_roster.gd").read_text()
     assert roster.count('"name":') == 30
-    assert "RoadLifeVehicleRoster.build()" in (ROOT / "scripts/garage_manager.gd").read_text()
+    assert "RoadLifeVehicleRoster.build()" in (ROOT / "scripts/vehicle_collection.gd").read_text()
 
 
 def test_integrated_scripts_are_referenced_and_present():
@@ -220,8 +220,10 @@ def test_runtime_services_are_integrated_and_smoke_covered():
     runtime = (ROOT / "scripts/roadlife_runtime_services.gd").read_text()
     bootstrap = (ROOT / "scripts/world_bootstrap.gd").read_text()
     smoke = (ROOT / "tests/smoke_test.gd").read_text()
-    for feature in ["_consume_fuel", "_evaluate", "get_telemetry", "get_contracts", "BACKUP_PATH"]:
+    for feature in ["_evaluate", "get_telemetry", "get_contracts", "SAVE_PATH"]:
         assert feature in runtime
+    assert "_consume_fuel" not in runtime
+    assert "Fuel is owned by vehicle_controller" in runtime
     assert 'res://scripts/roadlife_runtime_services.gd' in bootstrap
     assert 'runtime_services.name = "RuntimeServices"' in bootstrap
     assert 'get_node_or_null("RuntimeServices")' in smoke
