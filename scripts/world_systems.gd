@@ -50,6 +50,8 @@ var _waypoint_active := true
 var _drift_smoke: GPUParticles3D
 var _skidmark_timer := 0.0
 var _skidmarks: Array[MeshInstance3D] = []
+var _skidmark_material: StandardMaterial3D
+var _skidmark_mesh: BoxMesh
 
 func setup(vehicle: CharacterBody3D, game_director: Node, hud: CanvasLayer) -> void:
 	player = vehicle
@@ -603,6 +605,12 @@ func _create_drift_effects() -> void:
 	smoke_mesh.material = smoke_material
 	_drift_smoke.draw_pass_1 = smoke_mesh
 	add_child(_drift_smoke)
+	_skidmark_material = StandardMaterial3D.new()
+	_skidmark_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_skidmark_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_skidmark_material.albedo_color = Color(0.018, 0.019, 0.021, 0.62)
+	_skidmark_mesh = BoxMesh.new()
+	_skidmark_mesh.size = Vector3(0.13, 0.012, 0.62)
 
 func _update_drift_visuals(delta: float) -> void:
 	if not is_instance_valid(_drift_smoke):
@@ -617,17 +625,11 @@ func _update_drift_visuals(delta: float) -> void:
 	if _skidmark_timer < 0.075:
 		return
 	_skidmark_timer = 0.0
-	var mark_material := StandardMaterial3D.new()
-	mark_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mark_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mark_material.albedo_color = Color(0.018, 0.019, 0.021, 0.62)
 	for side in [-0.72, 0.72]:
 		var mark := MeshInstance3D.new()
 		mark.name = "DriftSkidMark"
-		var mesh := BoxMesh.new()
-		mesh.size = Vector3(0.13, 0.012, 0.62)
-		mark.mesh = mesh
-		mark.material_override = mark_material
+		mark.mesh = _skidmark_mesh
+		mark.material_override = _skidmark_material
 		mark.position = player.global_position + player.global_transform.basis * Vector3(side, -0.43, 1.45)
 		mark.position.y = 0.035
 		mark.rotation.y = player.rotation.y
