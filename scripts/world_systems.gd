@@ -666,7 +666,7 @@ func _update_drift_visuals(delta: float) -> void:
 func _surface_height_at(world_position: Vector3) -> float:
 	var query := PhysicsRayQueryParameters3D.create(world_position + Vector3.UP * 1.5, world_position - Vector3.UP * 2.0)
 	query.exclude = [player.get_rid()]
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
 	return float(hit.position.y) + 0.018 if not hit.is_empty() else 0.14
 
 func _update_drift(delta: float) -> void:
