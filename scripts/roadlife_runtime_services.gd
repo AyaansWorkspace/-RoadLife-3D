@@ -1,5 +1,5 @@
 extends Node
-## Persistent contracts, achievements, fuel use and live telemetry.
+## Persistent contracts, achievements and live telemetry. Fuel is owned by vehicle_controller.
 signal contract_completed(contract_id: String, reward: int)
 signal achievement_unlocked(achievement_id: String, reward: int)
 signal telemetry_updated(data: Dictionary)
@@ -54,7 +54,6 @@ func _process(delta: float) -> void:
 		if float(director.get("clock_hours")) >= 20.0 or float(director.get("clock_hours")) < 5.0:
 			metrics["night_km"] = float(metrics.get("night_km", 0.0)) + travelled / 1000.0
 		director.call("add_distance", travelled)
-		_consume_fuel(travelled)
 	var speed := absf(float(player.get("forward_speed"))) * 3.6
 	_top_speed = maxf(_top_speed, speed)
 	metrics["top_speed"] = _top_speed
@@ -76,19 +75,6 @@ func _process(delta: float) -> void:
 	if _telemetry_clock >= 0.25:
 		_telemetry_clock = 0.0
 		telemetry_updated.emit(get_telemetry())
-
-func _consume_fuel(distance_m: float) -> void:
-	var fuel_now := float(player.get("fuel"))
-	if fuel_now <= 0.0:
-		return
-	var spec: Resource = player.get("vehicle_spec")
-	var power_factor := 1.0
-	if spec != null:
-		power_factor = clampf(float(spec.get("horsepower")) / 300.0, 0.55, 3.0)
-	var litres := distance_m * (0.000055 + Input.get_action_strength("accelerate") * 0.00012 * power_factor)
-	player.set("fuel", maxf(0.0, fuel_now - litres))
-	if fuel_now > 0.0 and float(player.get("fuel")) <= 0.0:
-		player.set("engine_on", false)
 
 func _evaluate() -> void:
 	for row in CONTRACTS:
