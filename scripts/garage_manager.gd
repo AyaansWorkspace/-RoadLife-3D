@@ -1,6 +1,8 @@
 extends Node
 ## Local garage, vehicle selection and simple non-pay-to-win tuning.
 signal vehicle_changed(vehicle_name: String)
+const SAVE_PATH := "user://roadlife_garage.cfg"
+const SAVE_STORE := preload("res://scripts/save_store.gd")
 var vehicle_specs: Array[RoadLifeVehicleSpec] = []
 var selected_index := 0
 var owned: Array[bool] = []
@@ -19,8 +21,8 @@ func setup(vehicle: CharacterBody3D, game_director: Node, world: Node = null) ->
 	owned.resize(vehicle_specs.size())
 	owned.fill(false)
 	owned[0] = true
-	var cfg := ConfigFile.new()
-	if cfg.load("user://roadlife_garage.cfg") == OK:
+	var cfg: ConfigFile = SAVE_STORE.load_config(SAVE_PATH)
+	if bool(cfg.get_value("_save_store", "loaded", false)):
 		selected_index = clampi(int(cfg.get_value("garage", "selected", 0)), 0, vehicle_specs.size() - 1)
 		var loaded_owned: Array = cfg.get_value("garage", "owned", owned)
 		for i in range(mini(owned.size(), loaded_owned.size())):
@@ -194,4 +196,4 @@ func _save() -> void:
 	cfg.set_value("garage", "upgrade_level", upgrade_level)
 	cfg.set_value("garage", "upgrade_levels", upgrade_levels)
 	cfg.set_value("garage", "vehicle_customizations", vehicle_customizations)
-	cfg.save("user://roadlife_garage.cfg")
+	SAVE_STORE.save_config(cfg, SAVE_PATH)
