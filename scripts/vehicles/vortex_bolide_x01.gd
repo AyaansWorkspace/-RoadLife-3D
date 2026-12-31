@@ -7,6 +7,7 @@ extends Node3D
 @export var body_color: Color = Color(0.025, 0.055, 0.085)
 @export var accent_color: Color = Color(0.02, 0.42, 0.82)
 @export var rebuild_on_ready: bool = true
+@export_range(0, 3) var livery_style := 0
 
 const BODY_STATIONS: Array[Dictionary] = [
 	{"z": -2.28, "w": 0.78, "bottom": 0.34, "top": 0.70},
@@ -85,6 +86,15 @@ func build_vehicle() -> void:
 		_add_box("RearWingPylon", Vector3(0.075, 0.39, 0.12), Vector3(side * 0.58, 1.15, 1.80), carbon)
 		_add_box("WingEndplate", Vector3(0.055, 0.29, 0.42), Vector3(side * 0.99, 1.36, 1.88), blue)
 	_add_box("RearCenterBrakeLight", Vector3(0.42, 0.045, 0.025), Vector3(0, 0.77, 2.205), red_led)
+	if livery_style == 1:
+		for side in [-1.0, 1.0]:
+			_add_box("BolideDualHoodStripe", Vector3(0.055, 0.025, 0.82), Vector3(side * 0.13, 0.925, -1.48), blue)
+			_add_box("BolideDualRoofStripe", Vector3(0.055, 0.025, 1.05), Vector3(side * 0.13, 1.455, -0.02), blue)
+	elif livery_style == 2:
+		for side in [-1.0, 1.0]:
+			_add_box("BolideSideLivery", Vector3(0.035, 0.055, 1.75), Vector3(side * 1.015, 0.77, 0.35), blue)
+	elif livery_style == 3:
+		_add_box("BolideCenterLiveryPanel", Vector3(0.42, 0.025, 0.82), Vector3(0, 0.925, -1.48), blue)
 	# Dedicated openable panels; pivots match the controller panel animation contract.
 	for side in [-1.0, 1.0]:
 		var door_pivot := Node3D.new()
