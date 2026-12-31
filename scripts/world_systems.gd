@@ -1,4 +1,6 @@
 extends Node3D
+
+signal event_completed(mode: String, score: int, won: bool)
 const SAVE_PATH := "user://roadlife_world.cfg"
 const SAVE_STORE := preload("res://scripts/save_store.gd")
 ## Integrated first-pass world, traffic, event, drift, navigation and replay services.
@@ -304,9 +306,9 @@ func _create_traffic() -> void:
 		var lane := -4.3 if i % 2 == 0 else 4.3
 		car.set_meta("lane", lane)
 		var personality := i % 3 # 0 cautious, 1 steady, 2 assertive
-		var personality_speed := [0.78, 1.0, 1.18][personality]
+		var personality_speed: float = [0.78, 1.0, 1.18][personality]
 		car.set_meta("personality", personality)
-		var cruise_speed := lerpf(traffic_min_speed, traffic_max_speed, float(i) / maxf(1.0, float(traffic_count - 1))) * personality_speed
+		var cruise_speed: float = lerpf(traffic_min_speed, traffic_max_speed, float(i) / maxf(1.0, float(traffic_count - 1))) * personality_speed
 		car.set_meta("cruise_speed", cruise_speed)
 		car.set_meta("speed", cruise_speed)
 		car.set_meta("offset", float(i) * 38.0 + 35.0)
@@ -343,7 +345,7 @@ func set_quality(preset: String) -> void:
 				_drift_smoke.amount = 40
 				_max_skidmarks = 240
 	while _skidmarks.size() > _max_skidmarks:
-		var oldest := _skidmarks.pop_front()
+		var oldest: MeshInstance3D = _skidmarks.pop_front()
 		if is_instance_valid(oldest):
 			oldest.queue_free()
 
