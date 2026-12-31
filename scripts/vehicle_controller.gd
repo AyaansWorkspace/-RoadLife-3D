@@ -231,6 +231,41 @@ func _apply_motion(delta: float) -> void:
 			forward_speed = minf(forward_speed, impact_speed_after)
 		if impact_speed_before > 8.0 and lost_speed > 2.5:
 			damage = clampf(damage + minf(lost_speed * 0.0015, 0.08), 0.0, 1.0)
+			_spawn_impact_sparks(get_slide_collision(0))
+
+func _spawn_impact_sparks(collision: KinematicCollision3D) -> void:
+	if collision == null or get_tree().current_scene == null:
+		return
+	var sparks := GPUParticles3D.new()
+	sparks.name = "VehicleImpactSparks"
+	sparks.amount = 20
+	sparks.lifetime = 0.42
+	sparks.one_shot = true
+	sparks.explosiveness = 1.0
+	var process_material := ParticleProcessMaterial.new()
+	process_material.direction = collision.get_normal()
+	process_material.spread = 48.0
+	process_material.initial_velocity_min = 5.0
+	process_material.initial_velocity_max = 12.0
+	process_material.gravity = Vector3(0.0, -9.8, 0.0)
+	process_material.angular_velocity_min = -220.0
+	process_material.angular_velocity_max = 220.0
+	process_material.damping_min = 2.0
+	process_material.damping_max = 5.0
+	sparks.process_material = process_material
+	var spark_mesh := QuadMesh.new()
+	spark_mesh.size = Vector2(0.045, 0.045)
+	var spark_material := StandardMaterial3D.new()
+	spark_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	spark_material.albedo_color = Color(1.0, 0.48, 0.12)
+	spark_material.emission_enabled = true
+	spark_material.emission = Color(1.0, 0.24, 0.035)
+	spark_mesh.material = spark_material
+	sparks.draw_pass_1 = spark_mesh
+	get_tree().current_scene.add_child(sparks)
+	sparks.global_position = collision.get_position()
+	sparks.finished.connect(sparks.queue_free)
+	sparks.emitting = true
 
 func _torque_curve_multiplier() -> float:
 	if vehicle_spec == null:
