@@ -82,6 +82,7 @@ The Eternal Automotive Legend title/cosmetic bundle remains separate from the 70
 - Removed duplicate distance-reward accumulation from the HUD; runtime telemetry is the single owner and the HUD reads its shared snapshot.
 - Connected runtime telemetry to the mobile HUD, including fuel percentage, drift score and accumulated distance.
 - Added RPM-dependent torque delivery and a horsepower/mass/speed power ceiling to vehicle acceleration.
+- Added short-lived, directional impact sparks for sufficiently hard vehicle collisions.
 - Corrected timed event outcomes: checkpoint timeouts fail, drift events require a score threshold, and speed traps require a minimum recorded speed.
 
 ## Verification status
