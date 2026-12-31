@@ -103,7 +103,7 @@ def test_validation_workflow_runs_python_and_godot():
     assert "godot --headless --path . --script res://tests/smoke_test.gd" in workflow
     assert "cancel-in-progress: false" in workflow
     assert "Download exact source snapshot" in workflow
-    assert "tarball/\\${GITHUB_SHA}" in workflow
+    assert "tarball/${GITHUB_SHA}" in workflow
     assert "actions/checkout@v4" not in workflow
 
 
