@@ -652,7 +652,7 @@ func _update_drift_visuals(delta: float) -> void:
 		mark.mesh = _skidmark_mesh
 		mark.material_override = _skidmark_material
 		mark.position = player.global_position + player.global_transform.basis * Vector3(side, -0.43, 1.45)
-		mark.position.y = 0.035
+		mark.position.y = _surface_height_at(mark.position)
 		mark.rotation.y = player.rotation.y
 		add_child(mark)
 		_skidmarks.append(mark)
@@ -660,6 +660,12 @@ func _update_drift_visuals(delta: float) -> void:
 		var oldest := _skidmarks.pop_front()
 		if is_instance_valid(oldest):
 			oldest.queue_free()
+
+func _surface_height_at(world_position: Vector3) -> float:
+	var query := PhysicsRayQueryParameters3D.create(world_position + Vector3.UP * 1.5, world_position - Vector3.UP * 2.0)
+	query.exclude = [player.get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	return float(hit.position.y) + 0.018 if not hit.is_empty() else 0.14
 
 func _update_drift(delta: float) -> void:
 	var speed := Vector2(player.velocity.x, player.velocity.z).length()
