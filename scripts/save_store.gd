@@ -34,9 +34,11 @@ static func save_config(config: ConfigFile, path: String) -> bool:
 static func load_config(path: String) -> ConfigFile:
 	var config := ConfigFile.new()
 	if config.load(path) == OK:
+		config.set_value("_save_store", "loaded", true)
 		return config
 	var backup := ConfigFile.new()
 	if backup.load(path + ".bak") == OK:
+		backup.set_value("_save_store", "loaded", true)
 		push_warning("SaveStore: recovered profile from backup for %s" % path)
 		return backup
 	return ConfigFile.new()
