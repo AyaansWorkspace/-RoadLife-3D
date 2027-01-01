@@ -355,7 +355,7 @@ def test_turn_signal_audio_and_hud_feedback_are_connected():
     assert "_on_indicator_state_changed" in audio
     assert "_indicator_click_envelope" in audio
     assert "IndicatorStatus" in hud
-    assert "set_indicator(-1)" in hud and "set_indicator(1)" in hud
+    assert 'player.call("set_indicator", -1)' in hud and 'player.call("set_indicator", 1)' in hud
 
  
 def test_hud_buttons_call_existing_runtime_methods():
