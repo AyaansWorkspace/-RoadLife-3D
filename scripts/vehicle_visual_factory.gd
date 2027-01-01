@@ -195,6 +195,7 @@ static func build(car: Node3D, spec: RoadLifeVehicleSpec = null, paint_color: Co
 
 	_add_openable_panels(car, spec, paint, dark_trim, alloy)
 	_add_livery_details(car, spec, livery_style, alloy)
+	RoadLifeVehicleEnhancement.apply(car, spec, paint_color if use_exact_paint else paint.albedo_color)
 
 
 
