@@ -440,7 +440,7 @@ func _update_indicator_visibility(force_on: bool) -> void:
 		var lamp_name := str(lamp.name).to_lower()
 		var is_left := lamp_name.contains("left") or lamp_name.ends_with("_l")
 		var is_right := lamp_name.contains("right") or lamp_name.ends_with("_r")
-		lamp.visible = lit and ((indicator_mode < 0 and is_left) or (indicator_mode > 0 and is_right))
+		lamp.visible = lit and ((indicator_mode == 2) or (indicator_mode < 0 and is_left) or (indicator_mode > 0 and is_right))
 	indicator_state_changed.emit(indicator_mode, lit)
 
 func set_photo_mode(enabled: bool) -> void:
