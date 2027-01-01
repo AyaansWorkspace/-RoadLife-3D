@@ -117,12 +117,36 @@ static func build(car: Node3D, spec: RoadLifeVehicleSpec = null, paint_color: Co
 
 	_add_box(car, "Dashboard", Vector3(1.52, 0.17, 0.42), Vector3(0, 0.96, -0.80), dark_trim)
 	_add_box(car, "CenterConsole", Vector3(0.28, 0.16, 0.76), Vector3(0, 0.76, 0.02), dark_trim)
-	_add_torus(car, "SteeringWheel", 0.23, 0.275, Vector3(0, 1.02, -0.50), alloy, Vector3(72, 0, 0))
+	var steering_wheel := _add_torus(car, "SteeringWheel", 0.158, 0.192, Vector3(0, 1.035, -0.50), dark_trim, Vector3(72, 0, 0))
+	var steering_hub := MeshInstance3D.new()
+	steering_hub.name = "SteeringWheelHub"
+	var steering_hub_mesh := SphereMesh.new()
+	steering_hub_mesh.radius = 0.075
+	steering_hub_mesh.height = 0.07
+	steering_hub.mesh = steering_hub_mesh
+	steering_hub.material_override = alloy
+	steering_wheel.add_child(steering_hub)
+	for spoke_index in range(3):
+		var spoke := MeshInstance3D.new()
+		spoke.name = "SteeringWheelSpoke_%d" % spoke_index
+		var spoke_mesh := BoxMesh.new()
+		spoke_mesh.size = Vector3(0.035, 0.16, 0.035)
+		spoke.mesh = spoke_mesh
+		spoke.rotation.z = float(spoke_index) * TAU / 3.0
+		spoke.material_override = alloy
+		steering_wheel.add_child(spoke)
 	for seat_x in [-0.40, 0.40]:
 		_add_box(car, "SeatBase", Vector3(0.48, 0.16, 0.55), Vector3(seat_x, 0.65, 0.43), dark_trim)
 		_add_box(car, "SeatBack", Vector3(0.46, 0.62, 0.18), Vector3(seat_x, 0.96, 0.66), dark_trim)
 		_add_box(car, "HeadRest", Vector3(0.25, 0.20, 0.16), Vector3(seat_x, 1.34, 0.69), dark_trim)
-	_add_box(car, "InstrumentCluster", Vector3(0.56, 0.12, 0.16), Vector3(0, 1.08, -0.99), alloy)
+	_add_box(car, "InstrumentCluster", Vector3(0.72, 0.15, 0.22), Vector3(0, 1.075, -0.99), dark_trim)
+	var gauge_material := _material(Color(0.035, 0.12, 0.15), 0.25, 0.18)
+	gauge_material.emission_enabled = true
+	gauge_material.emission = Color(0.04, 0.34, 0.46)
+	gauge_material.emission_energy_multiplier = 0.32
+	for gauge_x in [-0.19, 0.19]:
+		_add_torus(car, "CockpitGaugeRing", 0.075, 0.092, Vector3(gauge_x, 1.10, -1.105), alloy, Vector3(90, 0, 0))
+		_add_box(car, "CockpitGaugeScreen", Vector3(0.13, 0.075, 0.018), Vector3(gauge_x, 1.10, -1.11), gauge_material)
 
 	var gear_lever := Node3D.new()
 	gear_lever.name = "GearLeverPivot"
@@ -184,12 +208,42 @@ static func build(car: Node3D, spec: RoadLifeVehicleSpec = null, paint_color: Co
 		tyre.add_child(rim)
 		var hub := MeshInstance3D.new()
 		var hub_mesh := SphereMesh.new()
-		hub_mesh.radius = tyre_radius * 0.27
-		hub_mesh.height = tyre_radius * 0.34
+		hub_mesh.radius = tyre_radius * 0.22
+		hub_mesh.height = tyre_radius * 0.28
 		hub.mesh = hub_mesh
 		hub.scale = Vector3(1.0, 1.0, 0.55)
 		hub.material_override = dark_trim
 		tyre.add_child(hub)
+		var outward := -1.0 if float(wheel_data.x) < 0.0 else 1.0
+		for spoke_index in range(5):
+			var spoke := MeshInstance3D.new()
+			spoke.name = "ForgedAlloySpoke_%02d" % spoke_index
+			var spoke_mesh := BoxMesh.new()
+			spoke_mesh.size = Vector3(0.055, tyre_radius * 0.68, 0.052)
+			spoke.mesh = spoke_mesh
+			spoke.position = Vector3(outward * 0.155, 0.0, 0.0)
+			spoke.rotation.x = float(spoke_index) * TAU / 5.0
+			spoke.material_override = alloy
+			wheel.add_child(spoke)
+		var brake_disc := MeshInstance3D.new()
+		brake_disc.name = "VentilatedBrakeDisc"
+		var disc_mesh := CylinderMesh.new()
+		disc_mesh.top_radius = tyre_radius * 0.53
+		disc_mesh.bottom_radius = tyre_radius * 0.53
+		disc_mesh.height = 0.035
+		disc_mesh.radial_segments = 24
+		brake_disc.mesh = disc_mesh
+		brake_disc.rotation.z = PI * 0.5
+		brake_disc.material_override = _material(Color(0.22, 0.25, 0.28), 0.72, 0.42)
+		wheel.add_child(brake_disc)
+		var caliper := MeshInstance3D.new()
+		caliper.name = "PerformanceBrakeCaliper"
+		var caliper_mesh := BoxMesh.new()
+		caliper_mesh.size = Vector3(0.11, tyre_radius * 0.46, 0.12)
+		caliper.mesh = caliper_mesh
+		caliper.position = Vector3(outward * 0.19, tyre_radius * 0.30, tyre_radius * 0.18)
+		caliper.material_override = _material(Color(0.66, 0.075, 0.025), 0.32, 0.38)
+		wheel.add_child(caliper)
 	_add_vehicle_identity_details(car, vehicle_class, spec, paint, dark_trim, alloy, headlamp, tail_lamp)
 	_add_surface_detail_pass(car, spec, paint, dark_trim, alloy, headlamp, tail_lamp)
 
