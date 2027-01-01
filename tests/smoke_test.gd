@@ -18,12 +18,13 @@ func _run_smoke() -> void:
 	var failures := 0
 	if instance.get_node_or_null("PlayerVehicle") == null: failures += 1
 	var camera := instance.get_node_or_null("PlayerVehicle/CameraPivot/ChaseCamera") as Camera3D
-	if camera == null or not camera.current: failures += 1
+	if camera == null or not camera.current or camera.position.z < 3.0: failures += 1
 	if instance.get_node_or_null("GameDirector") == null: failures += 1
 	if instance.get_node_or_null("MobileHUD") == null: failures += 1
 	var world := instance.get_node_or_null("WorldSystems")
 	if world == null: failures += 1
 	elif world.get_child_count() < 10: failures += 1
+	if world != null and world.find_child("Highway", true, false) == null: failures += 1
 	if world != null:
 		var canopy_batches := world.find_children("BatchedTreeCanopies", "MultiMeshInstance3D", true, false)
 		var ground_batches := world.find_children("BatchedGroundCover", "MultiMeshInstance3D", true, false)
@@ -44,6 +45,7 @@ func _run_smoke() -> void:
 	elif (runtime.call("get_contracts") as Array).size() != 5: failures += 1
 	elif (runtime.call("get_telemetry") as Dictionary).is_empty(): failures += 1
 	if instance.get_node_or_null("GameFrontend") != null and not main_menu_paused: failures += 1
+	if instance.get_node_or_null("GameFrontend") != null and (instance.get_node("GameFrontend").find_children("*", "Button", true, false).size() < 6): failures += 1
 	var frontend := instance.get_node_or_null("GameFrontend")
 	if frontend != null:
 		frontend.call("resume_game")
