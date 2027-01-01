@@ -353,11 +353,12 @@ func toggle_camera() -> void:
 	if not is_instance_valid(_camera):
 		return
 	camera_mode = (camera_mode + 1) % 6
-	var positions := [Vector3(0, 1.05, 0.0), Vector3(0, 2.8, 5.8), Vector3(0, 1.15, -1.45), Vector3(0, 0.45, -2.15), Vector3(0, 0.75, 8.0), Vector3(4.5, 1.8, 0.0)]
-	var pitches := [-10.0, -18.0, -2.0, 0.0, -1.0, -8.0]
+	# Mode 0 is a correctly framed cockpit view; mode 2 is the close bonnet camera.
+	var positions := [Vector3(0.0, 1.38, 0.34), Vector3(0.0, 2.85, 6.4), Vector3(0.0, 0.94, -1.42), Vector3(0.0, 0.62, -2.48), Vector3(0.0, 1.48, 5.35), Vector3(4.5, 1.85, 0.0)]
+	var pitches := [-4.0, -15.0, -5.0, -2.0, -5.0, -8.0]
 	_camera.position = positions[camera_mode]
 	_camera.rotation_degrees = Vector3(pitches[camera_mode], 0.0, 0.0)
-	_camera.fov = 82.0 if camera_mode == 3 else 75.0
+	_camera.fov = 68.0 if camera_mode == 0 else (72.0 if camera_mode == 2 else 76.0)
 
 
 func set_vehicle_customization(new_paint: Color, new_livery_style: int, use_custom_paint: bool = true) -> void:
