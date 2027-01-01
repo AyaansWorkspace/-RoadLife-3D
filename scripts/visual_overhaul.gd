@@ -38,8 +38,8 @@ static func _add_batched_trees(parent: Node3D, key: Vector2i, rng: RandomNumberG
 		_add_multimesh(parent, "BatchedTreeTrunks", _cylinder_mesh(0.18, 1.0), _mat(Color(0.22, 0.13, 0.075), 0.0, 0.98), trunk_transforms)
 		var canopy_color := Color(0.78, 0.48, 0.65) if sakura else (Color(0.16, 0.30, 0.17) if key.y > 2 else Color(0.12, 0.27, 0.16))
 		var canopy := SphereMesh.new()
-		canopy.radial_segments = 12
-		canopy.rings = 8
+		canopy.radial_segments = 20
+		canopy.rings = 12
 		canopy.radius = 1.0
 		canopy.height = 2.0
 		_add_multimesh(parent, "BatchedTreeCanopies", canopy, _mat(canopy_color, 0.0, 0.94), canopy_transforms)
@@ -59,16 +59,16 @@ static func _add_batched_ground_cover(parent: Node3D, key: Vector2i, rng: Random
 			stone_transforms.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(rock_size * 1.3, rock_size * 0.7, rock_size)), Vector3(x, rock_size * 0.35, z)))
 	if not shrub_transforms.is_empty():
 		var shrub_mesh := SphereMesh.new()
-		shrub_mesh.radial_segments = 10
-		shrub_mesh.rings = 6
+		shrub_mesh.radial_segments = 16
+		shrub_mesh.rings = 10
 		shrub_mesh.radius = 1.0
 		shrub_mesh.height = 1.4
 		var shrub_color := Color(0.30, 0.19, 0.25) if key.y < -2 else Color(0.09, 0.22, 0.12)
 		_add_multimesh(parent, "BatchedGroundCover", shrub_mesh, _mat(shrub_color, 0.0, 1.0), shrub_transforms)
 	if not stone_transforms.is_empty():
 		var rock_mesh := SphereMesh.new()
-		rock_mesh.radial_segments = 8
-		rock_mesh.rings = 5
+		rock_mesh.radial_segments = 14
+		rock_mesh.rings = 9
 		_add_multimesh(parent, "BatchedMountainStones", rock_mesh, _mat(Color(0.31, 0.34, 0.35), 0.0, 1.0), stone_transforms)
 
 static func _add_terrain_landforms(parent: Node3D, key: Vector2i, rng: RandomNumberGenerator) -> void:
@@ -79,8 +79,8 @@ static func _add_terrain_landforms(parent: Node3D, key: Vector2i, rng: RandomNum
 		var scale := Vector3(rng.randf_range(18.0, 27.0), rng.randf_range(3.5, 7.0), 72.0)
 		ridge_transforms.append(Transform3D(Basis(Vector3.UP, 0.0).scaled(scale), Vector3(side * 67.0, 1.2, 0.0)))
 	var ridge_mesh := SphereMesh.new()
-	ridge_mesh.radial_segments = 16
-	ridge_mesh.rings = 8
+	ridge_mesh.radial_segments = 24
+	ridge_mesh.rings = 14
 	_add_multimesh(parent, "DistantMountainRidges", ridge_mesh, _mat(Color(0.22, 0.27, 0.28), 0.0, 1.0), ridge_transforms)
 
 static func _add_batched_road_furniture(parent: Node3D, rng: RandomNumberGenerator) -> void:
@@ -115,8 +115,8 @@ static func _cylinder_mesh(radius: float, height: float) -> CylinderMesh:
 	mesh.top_radius = radius * 0.72
 	mesh.bottom_radius = radius
 	mesh.height = height
-	mesh.radial_segments = 8
-	mesh.rings = 1
+	mesh.radial_segments = 12
+	mesh.rings = 2
 	return mesh
 
 static func _mat(color: Color, metallic: float, roughness: float) -> StandardMaterial3D:
