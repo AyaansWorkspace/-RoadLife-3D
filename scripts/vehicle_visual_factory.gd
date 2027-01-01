@@ -477,14 +477,18 @@ static func _station_points(station: Dictionary) -> Array[Vector3]:
 	var top := float(station.hi)
 	var z := float(station.z)
 	var bevel := minf(0.14, maxf(0.025, (top - bottom) * 0.18))
+	var side_mid := bottom + (top - bottom) * 0.56
+	var upper_side := top - bevel
 	var points: Array[Vector3] = [
 		Vector3(-width + bevel, bottom, z),
 		Vector3(width - bevel, bottom, z),
 		Vector3(width, bottom + bevel, z),
-		Vector3(width, top - bevel, z),
-		Vector3(width - bevel, top, z),
-		Vector3(-width + bevel, top, z),
-		Vector3(-width, top - bevel, z),
+		Vector3(width, side_mid, z),
+		Vector3(width * 0.96, upper_side, z),
+		Vector3(width * 0.78, top, z),
+		Vector3(-width * 0.78, top, z),
+		Vector3(-width * 0.96, upper_side, z),
+		Vector3(-width, side_mid, z),
 		Vector3(-width, bottom + bevel, z)
 	]
 	return points
