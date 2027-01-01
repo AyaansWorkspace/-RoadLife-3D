@@ -8,9 +8,7 @@ static func apply(chunk: Node3D, key: Vector2i) -> void:
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(hash(key) ^ 0x51A7C0DE)
-	_add_terrain_ridges(chunk, key, rng)
-	_add_vegetation_clusters(chunk, key, rng)
-	_add_roadside_furniture(chunk, key)
+	# Vegetation and reflector posts are handled by the batched visual pass.
 	if key.x > 1:
 		_add_industrial_facade_pass(chunk, rng)
 	elif key.y < -2:
