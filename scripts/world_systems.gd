@@ -334,6 +334,13 @@ func set_traffic_density(count: int) -> void:
 	_create_traffic()
 
 func set_quality(preset: String) -> void:
+	var desired_radius := 1
+	if preset == "High" or preset == "Ultra":
+		desired_radius = 2
+	if load_radius != desired_radius:
+		load_radius = desired_radius
+		_last_chunk_center = Vector2i(2147483647, 2147483647)
+		_update_chunks()
 	if is_instance_valid(_drift_smoke):
 		match preset:
 			"Performance":
