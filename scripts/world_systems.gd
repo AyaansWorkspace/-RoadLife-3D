@@ -217,13 +217,13 @@ func _make_building(parent: Node3D, x: float, z: float, rng: RandomNumberGenerat
 		_add_box(parent, "FacadeFloorBand", Vector3(width + 0.10, 0.10, 0.08), Vector3(x, wy - 0.78, z - depth * 0.505), Color(0.19, 0.22, 0.24), false)
 		for column in range(3):
 			var wx := x - width * 0.31 + float(column) * width * 0.31
-			_add_box(parent, "BuildingWindow", Vector3(width * 0.19, 1.20, 0.045), Vector3(wx, wy, z - depth * 0.505), glass)
+			_add_material_box(parent, "BuildingWindow", Vector3(width * 0.19, 1.20, 0.045), Vector3(wx, wy, z - depth * 0.505), glass)
 			_add_box(parent, "WindowSill", Vector3(width * 0.22, 0.075, 0.09), Vector3(wx, wy - 0.64, z - depth * 0.51), frame_color, false)
 			_add_box(parent, "WindowHeader", Vector3(width * 0.22, 0.065, 0.09), Vector3(wx, wy + 0.64, z - depth * 0.51), frame_color, false)
 		# Side-facing windows break up the repeated blank cube silhouette.
 		for side_column in range(2):
 			var side_z := z - depth * 0.25 + float(side_column) * depth * 0.50
-			_add_box(parent, "SideBuildingWindow", Vector3(0.045, 1.12, depth * 0.20), Vector3(x + width * 0.505, wy, side_z), glass)
+			_add_material_box(parent, "SideBuildingWindow", Vector3(0.045, 1.12, depth * 0.20), Vector3(x + width * 0.505, wy, side_z), glass)
 		_add_box(parent, "FacadeVerticalPier", Vector3(0.12, 2.55, 0.11), Vector3(x - width * 0.48, wy, z - depth * 0.51), frame_color, false)
 	# A parapet, rooftop plant and service housings create a more believable roofline.
 	_add_box(parent, "RoofParapetFront", Vector3(width + 0.12, 0.48, 0.16), Vector3(x, height + 0.34, z - depth * 0.48), facade.lightened(0.10), false)
