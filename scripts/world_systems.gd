@@ -121,11 +121,12 @@ func _build_chunk(key: Vector2i) -> Node3D:
 		for dash in range(5):
 			_add_box(chunk, "LaneDash", Vector3(0.16, 0.025, 5), Vector3(0, 0.14, -48.0 + float(dash) * 24.0), Color(0.88, 0.84, 0.72), false)
 		for side in [-1.0, 1.0]:
-			_add_box(chunk, "LaneEdgeLine", Vector3(0.12, 0.026, chunk_size), Vector3(side * 7.35, 0.145, 0), Color(0.92, 0.88, 0.74), false)
-			_add_box(chunk, "LaneDivider", Vector3(0.10, 0.026, chunk_size), Vector3(side * 3.0, 0.145, 0), Color(0.84, 0.82, 0.72), false)
-			_add_box(chunk, "SafetyBarrier", Vector3(0.18, 0.82, chunk_size), Vector3(side * 10.4, 0.46, 0), Color(0.48, 0.52, 0.54), true)
-		for side in [-1.0, 1.0]:
-			_add_box(chunk, "RoadShoulder", Vector3(2.2, 0.08, chunk_size), Vector3(side * 9.0, 0.02, 0), Color(0.34, 0.32, 0.27), false)
+			_add_box(chunk, "LaneEdgeLine", Vector3(0.14, 0.028, chunk_size), Vector3(side * 7.35, 0.145, 0), Color(0.94, 0.91, 0.82), false)
+			for dash in range(10):
+				_add_box(chunk, "LaneDividerDash", Vector3(0.11, 0.028, 7.0), Vector3(side * 3.0, 0.145, -54.0 + float(dash) * 12.0), Color(0.88, 0.86, 0.78), false)
+			_add_box(chunk, "SafetyBarrier", Vector3(0.22, 0.92, chunk_size), Vector3(side * 10.55, 0.50, 0), Color(0.49, 0.54, 0.57), true)
+			_add_box(chunk, "RoadShoulder", Vector3(2.2, 0.09, chunk_size), Vector3(side * 9.0, 0.015, 0), Color(0.32, 0.30, 0.26), false)
+			_add_box(chunk, "AsphaltRumbleStrip", Vector3(0.42, 0.035, chunk_size), Vector3(side * 8.05, 0.105, 0), Color(0.66, 0.64, 0.56), false)
 	elif posmod(key.x, 3) == 0:
 		_add_box(chunk, "CrossRoad", Vector3(chunk_size, 0.1, 10), Vector3(0, 0.02, 0), Color(0.07, 0.075, 0.08), false)
 	if key.x == 0:
