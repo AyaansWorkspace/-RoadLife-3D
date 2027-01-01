@@ -414,6 +414,6 @@ def test_handbrake_button_directly_controls_vehicle_and_applies_braking():
     assert 'handbrake={"deadzone":0.2' in project
     assert "func set_handbrake_input(pressed: bool)" in vehicle
     assert "handbrake_pressed and not parking_brake_engaged" in vehicle
-    assert "braking * 0.62 * delta" in vehicle
+    assert "braking * 0.85 * delta" in vehicle
     assert "handbrake_grip_factor" in vehicle
     assert "elif not parking_brake_engaged:" in vehicle
