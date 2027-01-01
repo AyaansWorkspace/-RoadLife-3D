@@ -76,8 +76,8 @@ func build_vehicle() -> void:
 		_add_rotated_box("XHeadlightBarA", Vector3(0.34, 0.042, 0.028), lamp_center + Vector3(0, 0, -0.028), led, 42.0)
 		_add_rotated_box("XHeadlightBarB", Vector3(0.34, 0.042, 0.028), lamp_center + Vector3(0, 0, -0.032), led, -42.0)
 		_add_box("TailLight", Vector3(0.62, 0.075, 0.035), Vector3(side * 0.54, 0.69, 2.205), red_led)
-		_add_box("WheelArchFrontTrim", Vector3(0.10, 0.20, 0.80), Vector3(side * 1.00, 0.49, -1.35), carbon)
-		_add_box("WheelArchRearTrim", Vector3(0.10, 0.20, 0.80), Vector3(side * 1.00, 0.49, 1.40), carbon)
+		_add_wheel_arch("FrontWheelArch", side, -1.34, carbon, blue)
+		_add_wheel_arch("RearWheelArch", side, 1.38, carbon, blue)
 		_add_box("SideSkirt", Vector3(0.09, 0.13, 2.45), Vector3(side * 0.98, 0.39, 0.02), carbon)
 
 	_add_box("RearWingBlade", Vector3(2.02, 0.10, 0.43), Vector3(0, 1.35, 1.88), paint)
@@ -180,6 +180,61 @@ func build_vehicle() -> void:
 		_add_box("RearCoolingLouvre", Vector3(0.16, 0.035, 0.62), Vector3(side * 0.38, 0.865, 1.30), carbon)
 	for fin in range(5):
 		_add_box("DiffuserVerticalFin", Vector3(0.035, 0.13, 0.42), Vector3(-0.62 + float(fin) * 0.31, 0.32, 2.04), carbon)
+
+
+func _add_wheel_arch(node_name: String, side: float, center_z: float, carbon: Material, accent: Material) -> void:
+	# A curved, layered fender lip follows the tyre instead of using a rectangular trim block.
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var center_y := 0.43
+	var outer_radius := 0.53
+	var inner_radius := 0.455
+	var x_outer := side * 1.075
+	var x_inner := side * 1.025
+	var segments := 18
+	for i in range(segments):
+		var a0 := PI * float(i) / float(segments)
+		var a1 := PI * float(i + 1) / float(segments)
+		var outer_a := Vector3(x_outer, center_y + sin(a0) * outer_radius, center_z + cos(a0) * outer_radius)
+		var outer_b := Vector3(x_outer, center_y + sin(a1) * outer_radius, center_z + cos(a1) * outer_radius)
+		var inner_a := Vector3(x_inner, center_y + sin(a0) * inner_radius, center_z + cos(a0) * inner_radius)
+		var inner_b := Vector3(x_inner, center_y + sin(a1) * inner_radius, center_z + cos(a1) * inner_radius)
+		surface.add_vertex(outer_a)
+		surface.add_vertex(inner_a)
+		surface.add_vertex(outer_b)
+		surface.add_vertex(outer_b)
+		surface.add_vertex(inner_a)
+		surface.add_vertex(inner_b)
+	surface.generate_normals()
+	var arch := MeshInstance3D.new()
+	arch.name = node_name + ("Left" if side < 0.0 else "Right")
+	arch.mesh = surface.commit()
+	arch.material_override = carbon
+	add_child(arch)
+	# A fine painted edge catches light and makes the arch readable at a distance.
+	var accent_surface := SurfaceTool.new()
+	accent_surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var accent_radius := 0.535
+	var accent_x := side * 1.082
+	for i in range(segments):
+		var a0 := PI * float(i) / float(segments)
+		var a1 := PI * float(i + 1) / float(segments)
+		var p0 := Vector3(accent_x, center_y + sin(a0) * accent_radius, center_z + cos(a0) * accent_radius)
+		var p1 := Vector3(accent_x, center_y + sin(a1) * accent_radius, center_z + cos(a1) * accent_radius)
+		var q0 := p0 + Vector3(0, -0.018, 0)
+		var q1 := p1 + Vector3(0, -0.018, 0)
+		accent_surface.add_vertex(p0)
+		accent_surface.add_vertex(q0)
+		accent_surface.add_vertex(p1)
+		accent_surface.add_vertex(p1)
+		accent_surface.add_vertex(q0)
+		accent_surface.add_vertex(q1)
+	accent_surface.generate_normals()
+	var accent_lip := MeshInstance3D.new()
+	accent_lip.name = node_name + "Accent" + ("Left" if side < 0.0 else "Right")
+	accent_lip.mesh = accent_surface.commit()
+	accent_lip.material_override = accent
+	add_child(accent_lip)
 
 func _add_section_mesh(node_name: String, sections: Array[Dictionary], material: Material) -> void:
 	var surface := SurfaceTool.new()
