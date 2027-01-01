@@ -189,7 +189,8 @@ func _read_controls(delta: float) -> void:
 	else:
 		forward_speed = move_toward(forward_speed, 0.0, engine_drag * delta)
 	if handbrake_pressed and not parking_brake_engaged:
-		forward_speed = move_toward(forward_speed, 0.0, braking * 0.62 * delta)
+		throttle = 0.0
+		forward_speed = move_toward(forward_speed, 0.0, braking * 0.85 * delta)
 
 func _apply_motion(delta: float) -> void:
 	var speed_factor := clampf(absf(forward_speed) / 12.0, 0.0, 1.0)
