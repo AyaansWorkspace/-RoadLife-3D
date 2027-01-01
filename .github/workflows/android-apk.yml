@@ -59,6 +59,7 @@ jobs:
           godot --headless --path . --editor --quit
           python -m pip install pytest
           python -m pytest -q
+          godot --headless --path . --script res://tests/smoke_test.gd
       - name: Export Android debug APK
         run: |
           mkdir -p build
