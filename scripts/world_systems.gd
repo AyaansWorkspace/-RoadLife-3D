@@ -137,6 +137,7 @@ func _build_chunk(key: Vector2i) -> Node3D:
 				_add_box(chunk, "StreetLightHead", Vector3(0.48, 0.13, 0.30), Vector3(side * 10.9, 5.05, lamp_z), Color(0.86, 0.78, 0.56), false)
 	_build_region_props(chunk, key)
 	RoadLifeWorldDetailPass.apply(chunk, key)
+	RoadLifeVisualOverhaul.apply_chunk(chunk, key)
 	return chunk
 
 func _build_regional_landmark(chunk: Node3D, key: Vector2i) -> void:
