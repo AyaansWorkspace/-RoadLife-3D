@@ -53,7 +53,7 @@ func _build() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_root)
 	_shade = ColorRect.new()
-	_shade.color = Color(0.008, 0.015, 0.025, 0.88)
+	_shade.color = Color(0.008, 0.015, 0.025, 0.70)
 	_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(_shade)
 	_panel = PanelContainer.new()
@@ -61,6 +61,18 @@ func _build() -> void:
 	_panel.size = Vector2(440, 420)
 	_panel.set_anchors_preset(Control.PRESET_CENTER)
 	_panel.position = Vector2(-220, -210)
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.025, 0.045, 0.065, 0.97)
+	panel_style.border_color = Color(0.20, 0.58, 0.68, 0.95)
+	panel_style.set_border_width_all(2)
+	panel_style.set_corner_radius_all(18)
+	panel_style.shadow_color = Color(0.0, 0.0, 0.0, 0.48)
+	panel_style.shadow_size = 18
+	panel_style.content_margin_left = 24.0
+	panel_style.content_margin_right = 24.0
+	panel_style.content_margin_top = 20.0
+	panel_style.content_margin_bottom = 20.0
+	_panel.add_theme_stylebox_override("panel", panel_style)
 	_root.add_child(_panel)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -95,7 +107,25 @@ func _heading(text_value: String, subtitle: String = "") -> void:
 func _button(caption: String, callback: Callable) -> void:
 	var button := Button.new()
 	button.text = caption
-	button.custom_minimum_size = Vector2(0, 48)
+	button.custom_minimum_size = Vector2(0, 50)
+	button.add_theme_font_size_override("font_size", 17)
+	button.add_theme_color_override("font_color", Color(0.88, 0.95, 0.98))
+	button.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0))
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.055, 0.12, 0.15, 0.98)
+	normal.border_color = Color(0.12, 0.36, 0.43)
+	normal.set_border_width_all(1)
+	normal.set_corner_radius_all(9)
+	normal.content_margin_left = 14.0
+	normal.content_margin_right = 14.0
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = Color(0.08, 0.24, 0.29, 1.0)
+	hover.border_color = Color(0.28, 0.76, 0.84)
+	var pressed_style := normal.duplicate() as StyleBoxFlat
+	pressed_style.bg_color = Color(0.035, 0.075, 0.10, 1.0)
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", pressed_style)
 	button.pressed.connect(callback)
 	_body.add_child(button)
 
