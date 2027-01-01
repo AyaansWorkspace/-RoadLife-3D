@@ -431,8 +431,8 @@ static func _add_shell(parent: Node3D, node_name: String, stations: Array[Dictio
 		var p1: Dictionary = stations[i]
 		var p2: Dictionary = stations[i + 1]
 		var p3: Dictionary = stations[mini(i + 2, stations.size() - 1)]
-		for step in range(4):
-			var t := float(step) / 4.0
+		for step in range(8):
+			var t := float(step) / 8.0
 			var station: Dictionary = {}
 			for key in ["z", "w", "lo", "hi"]:
 				station[key] = _catmull_rom(float(p0[key]), float(p1[key]), float(p2[key]), float(p3[key]), t)
