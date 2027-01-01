@@ -323,3 +323,24 @@ def test_auction_exclusives_have_distinct_progression_gates():
         '"MYT-06": return distance >= 50.0 and drift >= 5000 and districts >= 4 and showroom_owned >= 35',
     ]:
         assert requirement in acquisition
+
+
+def test_all_catalogue_vehicles_receive_curved_fender_and_aero_detail_pass():
+    factory = (ROOT / "scripts/vehicle_visual_factory.gd").read_text()
+    enhancement = (ROOT / "scripts/vehicle_visual_enhancement.gd").read_text()
+    assert "RoadLifeVehicleEnhancement.apply(car, spec" in factory
+    assert "func _make_arch(" in enhancement
+    assert "FenderArchShell" in enhancement
+    assert "FenderArchHighlight" in enhancement
+    assert "FrontSplitterLower" in enhancement
+    assert "RearDiffuserLower" in enhancement
+
+
+def test_streamed_world_chunks_receive_regional_detail_dressing():
+    world = (ROOT / "scripts/world_systems.gd").read_text()
+    detail = (ROOT / "scripts/world_detail_pass.gd").read_text()
+    assert "RoadLifeWorldDetailPass.apply(chunk, key)" in world
+    assert "_add_vegetation_clusters(chunk, key, rng)" in detail
+    assert "_add_industrial_facade_pass(chunk, rng)" in detail
+    assert "_add_coastal_detail(chunk, rng)" in detail
+    assert "_add_mountain_detail(chunk, rng)" in detail
