@@ -24,6 +24,12 @@ func _run_smoke() -> void:
 	var world := instance.get_node_or_null("WorldSystems")
 	if world == null: failures += 1
 	elif world.get_child_count() < 10: failures += 1
+	if world != null:
+		var canopy_batches := world.find_children("BatchedTreeCanopies", "MultiMeshInstance3D", true, false)
+		var ground_batches := world.find_children("BatchedGroundCover", "MultiMeshInstance3D", true, false)
+		if canopy_batches.is_empty(): failures += 1
+		if ground_batches.is_empty(): failures += 1
+		if not world.has_method("set_quality"): failures += 1
 	if instance.get_node_or_null("GarageManager") == null: failures += 1
 	if instance.get_node_or_null("SettingsManager") == null: failures += 1
 	if instance.get_node_or_null("AudioManager") == null: failures += 1
