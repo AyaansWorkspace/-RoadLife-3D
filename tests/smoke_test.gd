@@ -30,6 +30,8 @@ func _run_smoke() -> void:
 		if canopy_batches.is_empty(): failures += 1
 		if ground_batches.is_empty(): failures += 1
 		if not world.has_method("set_quality"): failures += 1
+		var terrain_visual := world.find_child("Terrain", true, false) as MeshInstance3D
+		if terrain_visual == null or not (terrain_visual.mesh is PlaneMesh): failures += 1
 	if instance.get_node_or_null("GarageManager") == null: failures += 1
 	if instance.get_node_or_null("SettingsManager") == null: failures += 1
 	if instance.get_node_or_null("AudioManager") == null: failures += 1
