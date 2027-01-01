@@ -165,23 +165,16 @@ func _region_ground_color(key: Vector2i) -> Color:
 	return Color(0.18, 0.29, 0.20)
 
 func _build_region_props(chunk: Node3D, key: Vector2i) -> void:
+	# City blocks keep authored building silhouettes. Natural districts use batched
+	# vegetation/rock instances from RoadLifeVisualOverhaul instead of hundreds of nodes.
+	if key.x <= 1:
+		return
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(key)
-	var count := 5 if key.x == 0 else 8
-	for i in range(count):
+	rng.seed = int(hash(key) ^ 0x6C8E9CF5)
+	for i in range(7):
 		var x := rng.randf_range(-52.0, 52.0)
 		var z := rng.randf_range(-52.0, 52.0)
-		if key.x == 0 and absf(x) < 13.0:
-			continue
-		var world_z := float(key.y) * chunk_size + z
-		if world_z < -240.0:
-			_make_tree(chunk, x, z, true, rng)
-		elif key.x > 1:
-			_make_building(chunk, x, z, rng)
-		elif key.y > 2:
-			_make_rock(chunk, x, z, rng)
-		else:
-			_make_tree(chunk, x, z, false, rng)
+		_make_building(chunk, x, z, rng)
 
 func _make_tree(parent: Node3D, x: float, z: float, sakura: bool, rng: RandomNumberGenerator) -> void:
 	var trunk_color := Color(0.25, 0.16, 0.10)
