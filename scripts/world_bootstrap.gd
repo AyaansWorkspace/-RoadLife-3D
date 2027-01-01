@@ -76,18 +76,20 @@ func _build_environment() -> void:
 	sky_material.sun_curve = 0.18
 	sky.sky_material = sky_material
 	environment.sky = sky
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	environment.ambient_light_color = Color(0.66, 0.75, 0.86)
-	environment.ambient_light_energy = 0.72
+	environment.ambient_light_energy = 0.82
+	environment.ambient_light_sky_contribution = 0.78
+	environment.background_energy_multiplier = 1.0
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_BG
 	environment.glow_enabled = true
-	environment.glow_intensity = 0.16
-	environment.glow_strength = 0.38
-	environment.tonemap_exposure = 0.98
+	environment.glow_intensity = 0.12
+	environment.glow_strength = 0.30
+	environment.tonemap_exposure = 1.02
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.fog_enabled = true
 	environment.fog_light_color = Color(0.62, 0.72, 0.79)
-	environment.fog_density = 0.0018
+	environment.fog_density = 0.00125
 	world_environment.environment = environment
 	add_child(world_environment)
 	var sun := DirectionalLight3D.new()
@@ -97,8 +99,9 @@ func _build_environment() -> void:
 	sun.light_energy = 1.28
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_max_distance = 95.0
-	sun.shadow_bias = 0.045
+	sun.directional_shadow_max_distance = 125.0
+	sun.shadow_bias = 0.035
+	sun.shadow_blur = 1.1
 	add_child(sun)
 
 func _build_world() -> void:
