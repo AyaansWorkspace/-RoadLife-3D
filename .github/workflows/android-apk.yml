@@ -21,8 +21,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
+      - name: Download exact source snapshot
+        run: |
+          curl --fail --location --retry 3 -H "Accept: application/vnd.github+json" -o source.tar.gz "https://api.github.com/repos/AyaansWorkspace/-RoadLife-3D/tarball/${GITHUB_SHA}"
+          tar -xzf source.tar.gz --strip-components=1 -C "$GITHUB_WORKSPACE"
+          rm source.tar.gz
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
