@@ -60,8 +60,8 @@ func _process(_delta: float) -> void:
 			fps_label.text = "FPS %d" % Engine.get_frames_per_second()
 	_update_vehicle_panel()
 	if is_instance_valid(instrument_cluster):
-		var current_spec: RoadLifeVehicleSpec = player.get("vehicle_spec")
-		var redline := current_spec.engine_redline_rpm if current_spec != null else 7600.0
+		var cluster_spec: RoadLifeVehicleSpec = player.get("vehicle_spec")
+		var redline := cluster_spec.engine_redline_rpm if cluster_spec != null else 7600.0
 		var unit := str(player.get("speed_unit"))
 		var displayed_speed := absf(float(player.get("forward_speed"))) * (2.236936 if unit == "mph" else 3.6)
 		var current_gear := "R" if float(player.get("forward_speed")) < -0.2 else str(int(player.get("gear")))
