@@ -14,6 +14,7 @@ var telemetry_label: Label
 var indicator_label: Label
 var vehicle_panel: PanelContainer
 var vehicle_status_label: Label
+var instrument_cluster: Control
 var vehicle_panel_open := false
 var _hud_buttons: Dictionary = {}
 var _hud_panel: ColorRect
@@ -58,6 +59,13 @@ func _process(_delta: float) -> void:
 			fps_label.visible = bool(settings.get("show_fps"))
 			fps_label.text = "FPS %d" % Engine.get_frames_per_second()
 	_update_vehicle_panel()
+	if is_instance_valid(instrument_cluster):
+		var current_spec: RoadLifeVehicleSpec = player.get("vehicle_spec")
+		var redline := current_spec.engine_redline_rpm if current_spec != null else 7600.0
+		var unit := str(player.get("speed_unit"))
+		var displayed_speed := absf(float(player.get("forward_speed"))) * (2.236936 if unit == "mph" else 3.6)
+		var current_gear := "R" if float(player.get("forward_speed")) < -0.2 else str(int(player.get("gear")))
+		instrument_cluster.call("set_values", displayed_speed, float(player.get("rpm")), redline, current_gear, "mph" if unit == "mph" else "km/h", int(player.get("camera_mode")) != 0)
 	if is_instance_valid(indicator_label):
 		var signal_mode := int(player.get("indicator_mode"))
 		var signal_lit := signal_mode != 0 and bool(player.get("_indicator_lit"))
@@ -92,6 +100,18 @@ func _build_hud() -> void:
 	telemetry_label = _label("G 0.00 | DAMAGE 0% | DRIFT 0", Vector2(350, 130), 14)
 	indicator_label = _label("SIGNALS OFF", Vector2(350, 154), 14)
 	indicator_label.name = "IndicatorStatus"
+	# The vehicle model owns its cockpit instruments; the circular cluster is exterior-only.
+	_hud_panel.visible = false
+	speed_label.visible = false
+	gear_label.visible = false
+	rpm_label.visible = false
+	fuel_label.visible = false
+	instrument_cluster = Control.new()
+	instrument_cluster.name = "ExteriorInstrumentCluster"
+	instrument_cluster.set_script(load("res://scripts/instrument_cluster.gd"))
+	instrument_cluster.position = Vector2(430, 570)
+	instrument_cluster.size = Vector2(236, 112)
+	add_child(instrument_cluster)
 	_add_action_button("ACCEL", Vector2(1080, 548), Vector2(174, 126), "accelerate")
 	_add_action_button("BRAKE / REV", Vector2(890, 548), Vector2(174, 126), "brake")
 	_add_action_button("LEFT", Vector2(24, 548), Vector2(132, 116), "steer_left")
@@ -146,8 +166,16 @@ func _add_action_button(caption: String, at: Vector2, button_size: Vector2, acti
 	button.position = at
 	button.size = button_size
 	button.add_theme_font_size_override("font_size", 20)
-	button.button_down.connect(func(): Input.action_press(action))
-	button.button_up.connect(func(): Input.action_release(action))
+	if action == "handbrake":
+		button.button_down.connect(func(): player.call("set_handbrake_input", true))
+		button.button_up.connect(func(): player.call("set_handbrake_input", false))
+		button.tree_exiting.connect(func():
+			if is_instance_valid(player):
+				player.call("set_handbrake_input", false)
+		)
+	else:
+		button.button_down.connect(func(): Input.action_press(action))
+		button.button_up.connect(func(): Input.action_release(action))
 	add_child(button)
 
 func _add_button(at: Vector2, caption: String, callback: Callable) -> void:
