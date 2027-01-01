@@ -25,6 +25,9 @@ var damage := 0.0
 var gear := 1
 var rpm := 850.0
 var headlights_on := false
+var high_beams_on := false
+var hazard_lights_on := false
+var parking_brake_engaged := false
 var camera_mode := 0
 var engine_on := true
 var speed_unit := "kmh"
@@ -184,7 +187,7 @@ func _read_controls(delta: float) -> void:
 func _apply_motion(delta: float) -> void:
 	var speed_factor := clampf(absf(forward_speed) / 12.0, 0.0, 1.0)
 	var direction_sign := -1.0 if forward_speed < -0.15 else 1.0
-	var handbrake_active := Input.is_action_pressed("handbrake")
+	var handbrake_active := Input.is_action_pressed("handbrake") or parking_brake_engaged
 	var steering_scale := lerpf(1.0, 0.62, speed_factor)
 	rotate_y(-steering_input * steering_rate * steering_scale * speed_factor * delta * direction_sign)
 	var forward := -global_transform.basis.z
@@ -412,6 +415,7 @@ func toggle_engine() -> void:
 		forward_speed = move_toward(forward_speed, 0.0, 3.0)
 
 func set_indicator(direction: int) -> void:
+	hazard_lights_on = false
 	indicator_mode = 0 if indicator_mode == direction else direction
 	_indicator_timer = 0.0
 	_indicator_lit = indicator_mode != 0
@@ -446,9 +450,62 @@ func set_photo_mode(enabled: bool) -> void:
 
 func toggle_lights() -> void:
 	headlights_on = not headlights_on
+	if not headlights_on:
+		high_beams_on = false
+	_apply_headlight_state()
+
+func toggle_high_beams() -> void:
+	if not headlights_on:
+		headlights_on = true
+	high_beams_on = not high_beams_on
+	_apply_headlight_state()
+
+func _apply_headlight_state() -> void:
 	for light in _headlights:
 		if is_instance_valid(light):
 			light.visible = headlights_on
+			light.light_energy = 2.8 if high_beams_on else 1.5
+			light.spot_range = 42.0 if high_beams_on else 26.0
+
+func toggle_hazard_lights() -> void:
+	hazard_lights_on = not hazard_lights_on
+	if hazard_lights_on:
+		indicator_mode = 2
+		_indicator_timer = 0.0
+		_indicator_lit = true
+		_update_indicator_visibility(true)
+	elif indicator_mode == 2:
+		indicator_mode = 0
+		_indicator_lit = false
+		_update_indicator_visibility(true)
+
+func toggle_gear_mode() -> void:
+	if vehicle_spec != null and vehicle_spec.transmission == "Single Speed":
+		manual_shift_mode = false
+	else:
+		manual_shift_mode = not manual_shift_mode
+		if not manual_shift_mode:
+			gear = clampi(gear, 1, maxi(gear_ratios.size(), 1))
+
+func toggle_parking_brake() -> void:
+	if absf(forward_speed) < 2.0:
+		parking_brake_engaged = not parking_brake_engaged
+	else:
+		parking_brake_engaged = false
+
+func get_vehicle_system_status() -> Dictionary:
+	return {
+		"ignition": engine_on,
+		"lights": headlights_on,
+		"high_beams": high_beams_on,
+		"abs": abs_enabled,
+		"tcs": traction_control_enabled,
+		"gear_mode": "MANUAL" if manual_shift_mode else "AUTOMATIC",
+		"launch_control": launch_control_enabled,
+		"parking_brake": parking_brake_engaged,
+		"hazards": hazard_lights_on,
+		"fuel_percent": fuel / maxf(fuel_capacity, 0.1) * 100.0
+	}
 
 func recover_vehicle() -> void:
 	global_position = Vector3(0, 1.2, 18)

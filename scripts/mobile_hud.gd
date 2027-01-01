@@ -12,6 +12,10 @@ var district_label: Label
 var fps_label: Label
 var telemetry_label: Label
 var indicator_label: Label
+var vehicle_panel: PanelContainer
+var vehicle_status_label: Label
+var vehicle_panel_open := false
+var _hud_buttons: Dictionary = {}
 var _hud_panel: ColorRect
 var world_systems: Node
 var garage: Node
@@ -53,6 +57,7 @@ func _process(_delta: float) -> void:
 		if is_instance_valid(fps_label):
 			fps_label.visible = bool(settings.get("show_fps"))
 			fps_label.text = "FPS %d" % Engine.get_frames_per_second()
+	_update_vehicle_panel()
 	if is_instance_valid(indicator_label):
 		var signal_mode := int(player.get("indicator_mode"))
 		var signal_lit := signal_mode != 0 and bool(player.get("_indicator_lit"))
@@ -87,16 +92,15 @@ func _build_hud() -> void:
 	telemetry_label = _label("G 0.00 | DAMAGE 0% | DRIFT 0", Vector2(350, 130), 14)
 	indicator_label = _label("SIGNALS OFF", Vector2(350, 154), 14)
 	indicator_label.name = "IndicatorStatus"
-	_add_action_button("ACCEL", Vector2(1090, 570), Vector2(150, 90), "accelerate")
-	_add_action_button("BRAKE / REV", Vector2(920, 570), Vector2(150, 90), "brake")
-	_add_action_button("LEFT", Vector2(26, 570), Vector2(110, 90), "steer_left")
-	_add_action_button("RIGHT", Vector2(146, 570), Vector2(110, 90), "steer_right")
-	_add_action_button("HANDBRAKE", Vector2(760, 590), Vector2(145, 65), "handbrake")
+	_add_action_button("ACCEL", Vector2(1080, 548), Vector2(174, 126), "accelerate")
+	_add_action_button("BRAKE / REV", Vector2(890, 548), Vector2(174, 126), "brake")
+	_add_action_button("LEFT", Vector2(24, 548), Vector2(132, 116), "steer_left")
+	_add_action_button("RIGHT", Vector2(168, 548), Vector2(132, 116), "steer_right")
+	_add_action_button("HANDBRAKE", Vector2(720, 612), Vector2(154, 62), "handbrake")
 	_add_button(Vector2(1080, 22), "CAM", func(): player.call("toggle_camera"))
-	_add_button(Vector2(1160, 22), "LIGHTS", func(): player.call("toggle_lights"))
+	_add_button(Vector2(1160, 22), "VEHICLE", func(): _toggle_vehicle_panel())
 	_add_button(Vector2(1080, 72), "WEATHER", func(): director.call("cycle_weather"))
 	_add_button(Vector2(1160, 72), "RECOVER", func(): player.call("recover_vehicle"))
-	_add_button(Vector2(1080, 122), "ENGINE", func(): player.call("toggle_engine"))
 	_add_button(Vector2(1160, 122), "EVENT", func(): world_systems.call("start_checkpoint_event") if is_instance_valid(world_systems) else null)
 	_add_button(Vector2(1080, 172), "DRIFT", func(): world_systems.call("start_drift_event") if is_instance_valid(world_systems) else null)
 	_add_button(Vector2(1160, 172), "PHOTO", func(): world_systems.call("toggle_photo_mode") if is_instance_valid(world_systems) else null)
@@ -117,6 +121,7 @@ func _build_hud() -> void:
 	_add_button(Vector2(1000, 522), "ABS", func(): player.call("toggle_abs"))
 	_add_button(Vector2(1080, 522), "PANELS", func(): player.call("toggle_vehicle_panels"))
 	_add_button(Vector2(1160, 522), "LAUNCH", func(): player.call("toggle_launch_control"))
+	_build_vehicle_panel()
 	_add_button(Vector2(1160, 472), "PAUSE", func():
 		var frontend := get_parent().get_node_or_null("GameFrontend")
 		if is_instance_valid(frontend): frontend.call("open_pause")
@@ -140,6 +145,7 @@ func _add_action_button(caption: String, at: Vector2, button_size: Vector2, acti
 	button.text = caption
 	button.position = at
 	button.size = button_size
+	button.add_theme_font_size_override("font_size", 20)
 	button.button_down.connect(func(): Input.action_press(action))
 	button.button_up.connect(func(): Input.action_release(action))
 	add_child(button)
@@ -148,6 +154,78 @@ func _add_button(at: Vector2, caption: String, callback: Callable) -> void:
 	var button := Button.new()
 	button.text = caption
 	button.position = at
-	button.size = Vector2(76, 40)
+	button.size = Vector2(88, 44)
 	button.pressed.connect(callback)
 	add_child(button)
+
+
+func _toggle_vehicle_panel() -> void:
+	vehicle_panel_open = not vehicle_panel_open
+	if is_instance_valid(vehicle_panel):
+		vehicle_panel.visible = vehicle_panel_open
+
+func _build_vehicle_panel() -> void:
+	vehicle_panel = PanelContainer.new()
+	vehicle_panel.name = "VehicleControlPanel"
+	vehicle_panel.position = Vector2(790, 78)
+	vehicle_panel.size = Vector2(450, 390)
+	vehicle_panel.visible = false
+	add_child(vehicle_panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	vehicle_panel.add_child(column)
+	var heading := Label.new()
+	heading.text = "VEHICLE SYSTEMS"
+	heading.add_theme_font_size_override("font_size", 22)
+	column.add_child(heading)
+	vehicle_status_label = Label.new()
+	vehicle_status_label.name = "VehicleSystemStatus"
+	vehicle_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(vehicle_status_label)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	column.add_child(grid)
+	_add_vehicle_panel_button(grid, "IGNITION", func(): player.call("toggle_engine"))
+	_add_vehicle_panel_button(grid, "LIGHTS", func(): player.call("toggle_lights"))
+	_add_vehicle_panel_button(grid, "HIGH BEAMS", func(): player.call("toggle_high_beams"))
+	_add_vehicle_panel_button(grid, "ABS", func(): player.call("toggle_abs"))
+	_add_vehicle_panel_button(grid, "TRACTION", func(): player.call("toggle_traction_control"))
+	_add_vehicle_panel_button(grid, "GEAR MODE", func(): player.call("toggle_gear_mode"))
+	_add_vehicle_panel_button(grid, "LAUNCH CTRL", func(): player.call("toggle_launch_control"))
+	_add_vehicle_panel_button(grid, "PARKING BRAKE", func(): player.call("toggle_parking_brake"))
+	_add_vehicle_panel_button(grid, "HAZARD LIGHTS", func(): player.call("toggle_hazard_lights"))
+	_add_vehicle_panel_button(grid, "BODY PANELS", func(): player.call("toggle_vehicle_panels"))
+	_add_vehicle_panel_button(grid, "LEFT SIGNAL", func(): player.call("set_indicator", -1))
+	_add_vehicle_panel_button(grid, "RIGHT SIGNAL", func(): player.call("set_indicator", 1))
+	var close := Button.new()
+	close.text = "CLOSE"
+	close.custom_minimum_size = Vector2(0, 42)
+	close.pressed.connect(_toggle_vehicle_panel)
+	column.add_child(close)
+
+func _add_vehicle_panel_button(parent: GridContainer, caption: String, callback: Callable) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(0, 48)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.pressed.connect(callback)
+	parent.add_child(button)
+
+func _update_vehicle_panel() -> void:
+	if not is_instance_valid(vehicle_status_label) or not is_instance_valid(player):
+		return
+	var state: Dictionary = player.call("get_vehicle_system_status")
+	vehicle_status_label.text = "IGN %s   LIGHTS %s   HIGH %s   ABS %s   TCS %s   GEAR %s   LAUNCH %s   PARK %s   HAZARD %s   FUEL %.0f%%" % [
+		"ON" if state["ignition"] else "OFF",
+		"ON" if state["lights"] else "OFF",
+		"ON" if state["high_beams"] else "OFF",
+		"ON" if state["abs"] else "OFF",
+		"ON" if state["tcs"] else "OFF",
+		state["gear_mode"],
+		"ON" if state["launch_control"] else "OFF",
+		"ON" if state["parking_brake"] else "OFF",
+		"ON" if state["hazards"] else "OFF",
+		float(state["fuel_percent"])
+	]

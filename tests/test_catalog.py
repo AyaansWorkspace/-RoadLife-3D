@@ -376,3 +376,15 @@ def test_indicator_lights_have_a_real_alternating_blink_phase():
     assert "var _indicator_lit := false" in vehicle
     assert "_indicator_lit = not _indicator_lit" in vehicle
     assert "var lit := indicator_mode != 0 and _indicator_lit" in vehicle
+
+
+
+def test_vehicle_panel_controls_and_status_are_wired():
+    hud = (ROOT / "scripts/mobile_hud.gd").read_text()
+    vehicle = (ROOT / "scripts/vehicle_controller.gd").read_text()
+    for feature in ["IGNITION", "LIGHTS", "HIGH BEAMS", "ABS", "TRACTION", "GEAR MODE", "LAUNCH CTRL", "PARKING BRAKE", "HAZARD LIGHTS"]:
+        assert feature in hud
+    for method in ["toggle_high_beams", "toggle_gear_mode", "toggle_parking_brake", "toggle_hazard_lights", "get_vehicle_system_status"]:
+        assert f"func {method}" in vehicle
+    assert 'Vector2(174, 126)' in hud
+    assert 'Vector2(132, 116)' in hud
