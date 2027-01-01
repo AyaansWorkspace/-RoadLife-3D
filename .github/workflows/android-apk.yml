@@ -1,0 +1,68 @@
+name: RoadLife Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [roadlife-vortex-bespoke-model]
+    paths:
+      - 'scripts/**'
+      - 'scenes/**'
+      - 'assets/**'
+      - 'data/**'
+      - 'shaders/**'
+      - 'project.godot'
+      - 'export_presets.cfg'
+      - '.github/workflows/android-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  android-debug-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "cmdline-tools;latest"
+      - name: Install Godot 4.8 and export templates
+        shell: bash
+        run: |
+          set -euxo pipefail
+          curl --fail --location --retry 3 -o godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip -q godot.zip -d godot-bin
+          chmod +x godot-bin/Godot_v4.8-stable_linux.x86_64
+          echo "$PWD/godot-bin" >> "$GITHUB_PATH"
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.8.stable"
+          curl --fail --location --retry 3 -o templates.tpz https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz
+          unzip -q templates.tpz -d templates
+          if [ -d templates/templates ]; then cp -a templates/templates/. "$HOME/.local/share/godot/export_templates/4.8.stable/"; else cp -a templates/. "$HOME/.local/share/godot/export_templates/4.8.stable/"; fi
+      - name: Configure Android SDK paths
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+      - name: Import and validate project
+        run: |
+          godot --headless --path . --editor --quit
+          python -m pip install pytest
+          python -m pytest -q
+      - name: Export Android debug APK
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/RoadLife-debug.apk
+          test -s build/RoadLife-debug.apk
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: RoadLife-Android-debug
+          path: build/RoadLife-debug.apk
+          if-no-files-found: error
+          retention-days: 30
