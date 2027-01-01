@@ -343,7 +343,7 @@ static func _add_surface_detail_pass(car: Node3D, spec: RoadLifeVehicleSpec, pai
 	_add_box(car, "RearValanceAccent", Vector3(width * 0.42, 0.035, 0.035), Vector3(0, 0.48, length * 0.49), accent)
 	# A subtle roof centre rib and rear deck strakes vary by design ID.
 	if design_id % 4 != 0:
-		_add_box(car, "RoofCenterRib", Vector3(0.035, 0.025, length * 0.16), Vector3(0, spec.cabin_height_m + 0.015, 0.02), accent)
+		_add_box(car, "RoofCenterRib", Vector3(0.035, 0.025, length * 0.16), Vector3(0, (spec.cabin_height_m if spec != null else 1.43) + 0.015, 0.02), accent)
 	for side in [-1.0, 1.0]:
 		_add_box(car, "RearDeckStrake", Vector3(0.035, 0.035, length * 0.10), Vector3(side * width * 0.29, 0.80, length * 0.34), dark_trim)
 	# Add brake discs, calipers and restrained spoke bars to the four wheel pivots.
