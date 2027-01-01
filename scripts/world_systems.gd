@@ -199,13 +199,38 @@ func _make_building(parent: Node3D, x: float, z: float, rng: RandomNumberGenerat
 	var height := rng.randf_range(5.0, 18.0)
 	var width := rng.randf_range(7.0, 13.0)
 	var depth := rng.randf_range(7.0, 12.0)
-	_add_box(parent, "IndustrialBuilding", Vector3(width, height, depth), Vector3(x, height * 0.5, z), Color(0.30, 0.34, 0.37), false)
-	_add_box(parent, "BuildingRoof", Vector3(width + 0.35, 0.22, depth + 0.35), Vector3(x, height + 0.1, z), Color(0.18, 0.21, 0.24), false)
-	for floor_index in range(maxi(1, int(height / 3.0))):
+	var facade_palette := [Color(0.31, 0.34, 0.35), Color(0.39, 0.37, 0.33), Color(0.27, 0.31, 0.34), Color(0.43, 0.42, 0.38)]
+	var facade := facade_palette[rng.randi_range(0, facade_palette.size() - 1)]
+	_add_box(parent, "IndustrialBuilding", Vector3(width, height, depth), Vector3(x, height * 0.5, z), facade, false)
+	_add_box(parent, "BuildingRoof", Vector3(width + 0.35, 0.22, depth + 0.35), Vector3(x, height + 0.1, z), Color(0.15, 0.18, 0.20), false)
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.035, 0.085, 0.12)
+	glass.metallic = 0.42
+	glass.roughness = 0.16
+	glass.emission_enabled = true
+	glass.emission = Color(0.025, 0.045, 0.055)
+	glass.emission_energy_multiplier = 0.32
+	var frame_color := Color(0.57, 0.59, 0.58)
+	var floors := maxi(1, int(height / 3.0))
+	for floor_index in range(floors):
+		var wy := 1.65 + float(floor_index) * 2.7
+		_add_box(parent, "FacadeFloorBand", Vector3(width + 0.10, 0.10, 0.08), Vector3(x, wy - 0.78, z - depth * 0.505), Color(0.19, 0.22, 0.24), false)
 		for column in range(3):
 			var wx := x - width * 0.31 + float(column) * width * 0.31
-			var wy := 1.7 + float(floor_index) * 2.7
-			_add_box(parent, "BuildingWindow", Vector3(0.9, 1.15, 0.035), Vector3(wx, wy, z - depth * 0.5 - 0.025), Color(0.16, 0.24, 0.29), false)
+			_add_box(parent, "BuildingWindow", Vector3(width * 0.19, 1.20, 0.045), Vector3(wx, wy, z - depth * 0.505), glass.albedo_color, false)
+			_add_box(parent, "WindowSill", Vector3(width * 0.22, 0.075, 0.09), Vector3(wx, wy - 0.64, z - depth * 0.51), frame_color, false)
+			_add_box(parent, "WindowHeader", Vector3(width * 0.22, 0.065, 0.09), Vector3(wx, wy + 0.64, z - depth * 0.51), frame_color, false)
+		# Side-facing windows break up the repeated blank cube silhouette.
+		for side_column in range(2):
+			var side_z := z - depth * 0.25 + float(side_column) * depth * 0.50
+			_add_box(parent, "SideBuildingWindow", Vector3(0.045, 1.12, depth * 0.20), Vector3(x + width * 0.505, wy, side_z), Color(0.045, 0.095, 0.13), false)
+		_add_box(parent, "FacadeVerticalPier", Vector3(0.12, 2.55, 0.11), Vector3(x - width * 0.48, wy, z - depth * 0.51), frame_color, false)
+	# A parapet, rooftop plant and service housings create a more believable roofline.
+	_add_box(parent, "RoofParapetFront", Vector3(width + 0.12, 0.48, 0.16), Vector3(x, height + 0.34, z - depth * 0.48), facade.lightened(0.10), false)
+	_add_box(parent, "RoofParapetSide", Vector3(0.16, 0.48, depth), Vector3(x + width * 0.48, height + 0.34, z), facade.lightened(0.06), false)
+	for unit in range(2):
+		var unit_x := x - width * 0.22 + float(unit) * width * 0.44
+		_add_box(parent, "RooftopHVAC", Vector3(1.25, 0.62, 0.95), Vector3(unit_x, height + 0.52, z + depth * 0.12), Color(0.25, 0.29, 0.31), false)
 
 func _make_rock(parent: Node3D, x: float, z: float, rng: RandomNumberGenerator) -> void:
 	var size := rng.randf_range(2.0, 7.0)
