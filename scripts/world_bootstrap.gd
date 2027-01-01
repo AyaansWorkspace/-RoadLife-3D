@@ -138,7 +138,7 @@ func _build_vehicle() -> CharacterBody3D:
 	camera.fov = 76.0
 	camera.near = 0.08
 	camera.far = 1600.0
-	camera.position = Vector3(0, 3.0, 7.2)
+	camera.position = Vector3(0, 3.1, 7.5) # Clear rearward view over the vehicle on mobile
 	camera.rotation_degrees.x = -12
 	pivot.add_child(camera)
 	for side in [-1.0, 1.0]:
