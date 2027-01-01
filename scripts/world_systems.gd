@@ -659,7 +659,7 @@ func _update_drift_visuals(delta: float) -> void:
 		add_child(mark)
 		_skidmarks.append(mark)
 	while _skidmarks.size() > _max_skidmarks:
-		var oldest := _skidmarks.pop_front()
+		var oldest: MeshInstance3D = _skidmarks.pop_front()
 		if is_instance_valid(oldest):
 			oldest.queue_free()
 
