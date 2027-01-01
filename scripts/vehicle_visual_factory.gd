@@ -527,7 +527,7 @@ static func _add_cylinder(parent: Node3D, node_name: String, radius: float, leng
 	instance.material_override = material
 	parent.add_child(instance)
 
-static func _add_torus(parent: Node3D, node_name: String, inner_radius: float, outer_radius: float, at: Vector3, material: Material, rotation_degrees: Vector3) -> void:
+static func _add_torus(parent: Node3D, node_name: String, inner_radius: float, outer_radius: float, at: Vector3, material: Material, rotation_degrees: Vector3) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
 	instance.name = node_name
 	var mesh := TorusMesh.new()
@@ -538,6 +538,7 @@ static func _add_torus(parent: Node3D, node_name: String, inner_radius: float, o
 	instance.rotation_degrees = rotation_degrees
 	instance.material_override = material
 	parent.add_child(instance)
+	return instance
 
 static func _material(color: Color, metallic: float, roughness: float) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
