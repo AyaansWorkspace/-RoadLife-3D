@@ -18,6 +18,14 @@ float value_noise(vec2 p) {
                mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
+void vertex() {
+    // Gentle low-frequency undulation gives the terrain a real silhouette without
+    // changing the collision plane or pushing ground above the road deck.
+    float broad = value_noise(UV * 5.0);
+    float medium = value_noise(UV * 17.0);
+    VERTEX.y += (broad - 0.5) * 0.34 + (medium - 0.5) * 0.09;
+}
+
 void fragment() {
     float macro = value_noise(UV * detail_scale * 0.18);
     float micro = value_noise(UV * detail_scale);
