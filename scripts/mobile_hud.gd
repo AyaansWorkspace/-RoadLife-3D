@@ -11,6 +11,7 @@ var waypoint_label: Label
 var district_label: Label
 var fps_label: Label
 var telemetry_label: Label
+var indicator_label: Label
 var _hud_panel: ColorRect
 var world_systems: Node
 var garage: Node
@@ -52,6 +53,11 @@ func _process(_delta: float) -> void:
 		if is_instance_valid(fps_label):
 			fps_label.visible = bool(settings.get("show_fps"))
 			fps_label.text = "FPS %d" % Engine.get_frames_per_second()
+	if is_instance_valid(indicator_label):
+		var signal_mode := int(player.get("indicator_mode"))
+		var signal_lit := signal_mode != 0 and float(player.get("_indicator_timer")) < 0.22
+		indicator_label.text = "◀ LEFT" if signal_mode < 0 else ("RIGHT ▶" if signal_mode > 0 else "SIGNALS OFF")
+		indicator_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.16) if signal_lit else Color(0.52, 0.59, 0.65))
 	if is_instance_valid(garage):
 		var stats: Dictionary = player.call("get_vehicle_stats")
 		garage_label.text = "%s | %d HP | %d Nm | %d km/h" % [str(stats.get("name", "Vehicle")), int(stats.get("horsepower", 0)), int(stats.get("torque_nm", 0)), int(stats.get("max_speed_kmh", 0))]
@@ -79,6 +85,8 @@ func _build_hud() -> void:
 	fps_label = _label("FPS 60", Vector2(980, 22), 14)
 	fps_label.visible = false
 	telemetry_label = _label("G 0.00 | DAMAGE 0% | DRIFT 0", Vector2(350, 130), 14)
+	indicator_label = _label("SIGNALS OFF", Vector2(350, 154), 14)
+	indicator_label.name = "IndicatorStatus"
 	_add_action_button("ACCEL", Vector2(1090, 570), Vector2(150, 90), "accelerate")
 	_add_action_button("BRAKE / REV", Vector2(920, 570), Vector2(150, 90), "brake")
 	_add_action_button("LEFT", Vector2(26, 570), Vector2(110, 90), "steer_left")

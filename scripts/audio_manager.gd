@@ -13,6 +13,8 @@ var _shift_envelope := 0.0
 var _sample_rate := 22050.0
 var _audio_profile := "sport_engine"
 var _engine_character := "balanced_sport"
+var _indicator_click_envelope := 0.0
+var _indicator_click_phase := 0.0
 
 func setup(parent: Node, vehicle: Node) -> void:
 	_ensure_audio_buses()
@@ -32,6 +34,8 @@ func setup(parent: Node, vehicle: Node) -> void:
 		settings_node.call("apply_audio")
 	set_process(true)
 	_vehicle = vehicle
+	if _vehicle.has_signal("indicator_state_changed"):
+		_vehicle.indicator_state_changed.connect(_on_indicator_state_changed)
 
 func _ensure_audio_buses() -> void:
 	for bus_name in ["Music", "SFX"]:
@@ -118,7 +122,12 @@ func _process(delta: float) -> void:
 		var road_noise := sin(_phase * 17.0) * clampf(_speed / 70.0, 0.0, 1.0) * 0.002
 		var tyre_noise := sin(_phase * 31.0) * 0.008 if handbrake and _speed > 8.0 else 0.0
 		var shift_pop := sin(_phase * 5.0) * _shift_envelope * 0.035
-		var sample := fundamental + harmonic + exhaust + upper_harmonic + low_pulse + road_noise + tyre_noise + shift_pop
+		var indicator_click := 0.0
+		if _indicator_click_envelope > 0.0:
+			_indicator_click_phase += TAU * 1450.0 / _sample_rate
+			indicator_click = sin(_indicator_click_phase) * _indicator_click_envelope * 0.055
+			_indicator_click_envelope = maxf(0.0, _indicator_click_envelope - 1.0 / (_sample_rate * 0.055))
+		var sample := fundamental + harmonic + exhaust + upper_harmonic + low_pulse + road_noise + tyre_noise + shift_pop + indicator_click
 		_playback.push_frame(Vector2(sample, sample))
 
 func toggle_audio() -> void:
@@ -128,3 +137,9 @@ func set_audio_enabled(enabled: bool) -> void:
 	_enabled = enabled
 	if is_instance_valid(_player):
 		_player.stream_paused = not enabled
+
+
+func _on_indicator_state_changed(direction: int, illuminated: bool) -> void:
+	if direction != 0 and illuminated:
+		_indicator_click_envelope = 1.0
+		_indicator_click_phase = 0.0

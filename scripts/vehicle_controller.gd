@@ -1,6 +1,8 @@
 
 extends CharacterBody3D
 
+signal indicator_state_changed(direction: int, illuminated: bool)
+
 @export_group("Vehicle data")
 @export var vehicle_spec: RoadLifeVehicleSpec
 @export_group("Fallback tuning")
@@ -422,12 +424,15 @@ func _update_indicators(delta: float) -> void:
 		_update_indicator_visibility(false)
 
 func _update_indicator_visibility(force_on: bool) -> void:
-	var lit := force_on or _indicator_timer < 0.22
+	var lit := indicator_mode != 0 and (force_on or _indicator_timer < 0.22)
 	for lamp in _indicator_lights:
 		if not is_instance_valid(lamp):
 			continue
-		var is_left := lamp.name.contains("Left")
-		lamp.visible = lit and ((indicator_mode < 0 and is_left) or (indicator_mode > 0 and not is_left))
+		var lamp_name := str(lamp.name).to_lower()
+		var is_left := lamp_name.contains("left") or lamp_name.ends_with("_l")
+		var is_right := lamp_name.contains("right") or lamp_name.ends_with("_r")
+		lamp.visible = lit and ((indicator_mode < 0 and is_left) or (indicator_mode > 0 and is_right))
+	indicator_state_changed.emit(indicator_mode, lit)
 
 func set_photo_mode(enabled: bool) -> void:
 	_photo_mode = enabled

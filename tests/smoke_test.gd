@@ -54,6 +54,20 @@ func _run_smoke() -> void:
 	if hud != null:
 		var touch_buttons := hud.find_children("*", "Button", true, false)
 		if touch_buttons.size() < 20: failures += 1
+	var player_vehicle := instance.get_node_or_null("PlayerVehicle")
+	if player_vehicle != null:
+		if not player_vehicle.has_signal("indicator_state_changed"): failures += 1
+		if not player_vehicle.has_method("set_indicator"): failures += 1
+		player_vehicle.call("set_indicator", -1)
+		if int(player_vehicle.get("indicator_mode")) != -1: failures += 1
+		player_vehicle.call("set_indicator", 1)
+		if int(player_vehicle.get("indicator_mode")) != 1: failures += 1
+		player_vehicle.call("set_indicator", 1)
+		if int(player_vehicle.get("indicator_mode")) != 0: failures += 1
+	var audio_service := instance.get_node_or_null("AudioManager")
+	if audio_service == null or not audio_service.has_method("_on_indicator_state_changed"): failures += 1
+	var indicator_status := hud.find_child("IndicatorStatus", true, false) if hud != null else null
+	if indicator_status == null: failures += 1
 	for action in ["accelerate", "brake", "steer_left", "steer_right", "handbrake", "toggle_camera", "toggle_lights", "recover_vehicle", "toggle_engine", "indicator_left", "indicator_right"]:
 		if not InputMap.has_action(action): failures += 1
 	var garage := instance.get_node_or_null("GarageManager")

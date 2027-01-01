@@ -344,3 +344,15 @@ def test_streamed_world_chunks_receive_regional_detail_dressing():
     assert "_add_industrial_facade_pass(chunk, rng)" in detail
     assert "_add_coastal_detail(chunk, rng)" in detail
     assert "_add_mountain_detail(chunk, rng)" in detail
+
+
+def test_turn_signal_audio_and_hud_feedback_are_connected():
+    vehicle = (ROOT / "scripts/vehicle_controller.gd").read_text()
+    audio = (ROOT / "scripts/audio_manager.gd").read_text()
+    hud = (ROOT / "scripts/mobile_hud.gd").read_text()
+    assert "signal indicator_state_changed(direction: int, illuminated: bool)" in vehicle
+    assert "indicator_state_changed.emit(indicator_mode, lit)" in vehicle
+    assert "_on_indicator_state_changed" in audio
+    assert "_indicator_click_envelope" in audio
+    assert "IndicatorStatus" in hud
+    assert "set_indicator(-1)" in hud and "set_indicator(1)" in hud
