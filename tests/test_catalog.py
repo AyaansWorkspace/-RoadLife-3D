@@ -388,3 +388,32 @@ def test_vehicle_panel_controls_and_status_are_wired():
         assert f"func {method}" in vehicle
     assert 'Vector2(174, 126)' in hud
     assert 'Vector2(132, 116)' in hud
+
+
+
+def test_exterior_instrument_cluster_is_compact_and_camera_aware():
+    hud = (ROOT / "scripts/mobile_hud.gd").read_text()
+    cluster = (ROOT / "scripts/instrument_cluster.gd").read_text()
+    assert 'name = "ExteriorInstrumentCluster"' in hud
+    assert 'Vector2(430, 570)' in hud
+    assert 'int(player.get("camera_mode")) != 0' in hud
+    assert 'speed_label.visible = false' in hud
+    assert 'rpm_label.visible = false' in hud
+    assert "draw_arc(" in cluster
+    assert "draw_line(center, needle_end" in cluster
+    assert '"RPM" if is_rpm else speed_unit' in cluster
+    assert "redline_value" in cluster
+
+
+def test_handbrake_button_directly_controls_vehicle_and_applies_braking():
+    hud = (ROOT / "scripts/mobile_hud.gd").read_text()
+    vehicle = (ROOT / "scripts/vehicle_controller.gd").read_text()
+    project = (ROOT / "project.godot").read_text()
+    assert 'button_down.connect(func(): player.call("set_handbrake_input", true))' in hud
+    assert 'button_up.connect(func(): player.call("set_handbrake_input", false))' in hud
+    assert 'handbrake={"deadzone":0.2' in project
+    assert "func set_handbrake_input(pressed: bool)" in vehicle
+    assert "handbrake_pressed and not parking_brake_engaged" in vehicle
+    assert "braking * 0.62 * delta" in vehicle
+    assert "handbrake_grip_factor" in vehicle
+    assert "elif not parking_brake_engaged:" in vehicle
