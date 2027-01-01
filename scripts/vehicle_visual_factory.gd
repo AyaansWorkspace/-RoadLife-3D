@@ -370,21 +370,36 @@ static func _add_surface_detail_pass(car: Node3D, spec: RoadLifeVehicleSpec, pai
 			spoke_node.rotation.x = angle
 
 static func _add_shell(parent: Node3D, node_name: String, stations: Array[Dictionary], material: Material) -> void:
+	# Catmull-Rom interpolation adds longitudinal curvature instead of a seven-section angular shell.
+	var smooth_stations: Array[Dictionary] = []
+	for i in range(stations.size() - 1):
+		var p0: Dictionary = stations[maxi(i - 1, 0)]
+		var p1: Dictionary = stations[i]
+		var p2: Dictionary = stations[i + 1]
+		var p3: Dictionary = stations[mini(i + 2, stations.size() - 1)]
+		for step in range(4):
+			var t := float(step) / 4.0
+			var station: Dictionary = {}
+			for key in ["z", "w", "lo", "hi"]:
+				station[key] = _catmull_rom(float(p0[key]), float(p1[key]), float(p2[key]), float(p3[key]), t)
+			station["w"] = maxf(float(station["w"]), 0.05)
+			smooth_stations.append(station)
+	smooth_stations.append(stations[stations.size() - 1])
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in range(stations.size() - 1):
-		var pa := _station_points(stations[i])
-		var pb := _station_points(stations[i + 1])
+	for i in range(smooth_stations.size() - 1):
+		var pa := _station_points(smooth_stations[i])
+		var pb := _station_points(smooth_stations[i + 1])
 		for side in range(pa.size()):
 			var next := (side + 1) % pa.size()
 			_add_quad(tool, pa[side], pb[side], pb[next], pa[next])
-	var first: Dictionary = stations[0]
+	var first: Dictionary = smooth_stations[0]
 	var first_points := _station_points(first)
 	var first_center := Vector3(0.0, (float(first.lo) + float(first.hi)) * 0.5, float(first.z))
 	for i in range(first_points.size()):
 		var next := (i + 1) % first_points.size()
 		_add_triangle(tool, first_center, first_points[next], first_points[i])
-	var last: Dictionary = stations[stations.size() - 1]
+	var last: Dictionary = smooth_stations[smooth_stations.size() - 1]
 	var last_points := _station_points(last)
 	var last_center := Vector3(0.0, (float(last.lo) + float(last.hi)) * 0.5, float(last.z))
 	for i in range(last_points.size()):
@@ -396,6 +411,11 @@ static func _add_shell(parent: Node3D, node_name: String, stations: Array[Dictio
 	instance.mesh = tool.commit()
 	instance.material_override = material
 	parent.add_child(instance)
+
+static func _catmull_rom(p0: float, p1: float, p2: float, p3: float, t: float) -> float:
+	var t2 := t * t
+	var t3 := t2 * t
+	return 0.5 * ((2.0 * p1) + (-p0 + p2) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2 + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3)
 
 static func _station_points(station: Dictionary) -> Array[Vector3]:
 	var width := float(station.w)
