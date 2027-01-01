@@ -106,7 +106,7 @@ func claim_daily_checkin() -> int:
 	else:
 		daily_streak = 1
 	last_daily_date = today
-	var reward := DAILY_REWARDS[daily_streak - 1]
+	var reward: int = int(DAILY_REWARDS[daily_streak - 1])
 	director.call("award_credits", reward)
 	_save()
 	notification_requested.emit("Daily reward claimed: %d credits." % reward)
