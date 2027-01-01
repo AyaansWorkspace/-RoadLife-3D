@@ -356,3 +356,23 @@ def test_turn_signal_audio_and_hud_feedback_are_connected():
     assert "_indicator_click_envelope" in audio
     assert "IndicatorStatus" in hud
     assert "set_indicator(-1)" in hud and "set_indicator(1)" in hud
+
+ 
+def test_hud_buttons_call_existing_runtime_methods():
+    hud = (ROOT / "scripts/mobile_hud.gd").read_text()
+    targets = {
+        "player": (ROOT / "scripts/vehicle_controller.gd").read_text(),
+        "world_systems": (ROOT / "scripts/world_systems.gd").read_text(),
+        "garage": (ROOT / "scripts/garage_manager.gd").read_text(),
+        "settings": (ROOT / "scripts/settings_manager.gd").read_text(),
+        "audio_manager": (ROOT / "scripts/audio_manager.gd").read_text(),
+    }
+    for target, method in re.findall(r'(player|world_systems|garage|settings|audio_manager)\.call\("([A-Za-z0-9_]+)"', hud):
+        assert re.search(rf"func\s+{re.escape(method)}\s*\(", targets[target]), f"HUD calls missing {target}.{method}"
+
+
+def test_indicator_lights_have_a_real_alternating_blink_phase():
+    vehicle = (ROOT / "scripts/vehicle_controller.gd").read_text()
+    assert "var _indicator_lit := false" in vehicle
+    assert "_indicator_lit = not _indicator_lit" in vehicle
+    assert "var lit := indicator_mode != 0 and _indicator_lit" in vehicle

@@ -55,6 +55,7 @@ var _rpm_label: Label
 var _fuel_label: Label
 var _indicator_lights: Array[MeshInstance3D] = []
 var _indicator_timer := 0.0
+var _indicator_lit := false
 var _body_visual: MeshInstance3D
 var _steering_wheel: MeshInstance3D
 var _gear_lever: Node3D
@@ -413,6 +414,7 @@ func toggle_engine() -> void:
 func set_indicator(direction: int) -> void:
 	indicator_mode = 0 if indicator_mode == direction else direction
 	_indicator_timer = 0.0
+	_indicator_lit = indicator_mode != 0
 	_update_indicator_visibility(true)
 
 func _update_indicators(delta: float) -> void:
@@ -420,11 +422,14 @@ func _update_indicators(delta: float) -> void:
 		return
 	_indicator_timer += delta
 	if _indicator_timer >= 0.45:
-		_indicator_timer = 0.0
+		_indicator_timer -= 0.45
+		_indicator_lit = not _indicator_lit
 		_update_indicator_visibility(false)
 
 func _update_indicator_visibility(force_on: bool) -> void:
-	var lit := indicator_mode != 0 and (force_on or _indicator_timer < 0.22)
+	if force_on:
+		_indicator_lit = indicator_mode != 0
+	var lit := indicator_mode != 0 and _indicator_lit
 	for lamp in _indicator_lights:
 		if not is_instance_valid(lamp):
 			continue

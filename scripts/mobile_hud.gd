@@ -55,7 +55,7 @@ func _process(_delta: float) -> void:
 			fps_label.text = "FPS %d" % Engine.get_frames_per_second()
 	if is_instance_valid(indicator_label):
 		var signal_mode := int(player.get("indicator_mode"))
-		var signal_lit := signal_mode != 0 and float(player.get("_indicator_timer")) < 0.22
+		var signal_lit := signal_mode != 0 and bool(player.get("_indicator_lit"))
 		indicator_label.text = "◀ LEFT" if signal_mode < 0 else ("RIGHT ▶" if signal_mode > 0 else "SIGNALS OFF")
 		indicator_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.16) if signal_lit else Color(0.52, 0.59, 0.65))
 	if is_instance_valid(garage):
