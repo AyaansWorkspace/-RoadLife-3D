@@ -226,9 +226,18 @@ func _make_rock(parent: Node3D, x: float, z: float, rng: RandomNumberGenerator) 
 func _add_box(parent: Node3D, node_name: String, size: Vector3, at: Vector3, color: Color, collision: bool) -> void:
 	var visual := MeshInstance3D.new()
 	visual.name = node_name
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	visual.mesh = mesh
+	if node_name == "Terrain":
+		var terrain_mesh := PlaneMesh.new()
+		terrain_mesh.size = Vector2(size.x, size.z)
+		terrain_mesh.subdivide_width = 32
+		terrain_mesh.subdivide_depth = 32
+		visual.mesh = terrain_mesh
+		visual.position = Vector3(at.x, at.y + size.y * 0.5, at.z)
+	else:
+		var mesh := BoxMesh.new()
+		mesh.size = size
+		visual.mesh = mesh
+		visual.position = at
 	if node_name == "Highway" or node_name == "CrossRoad":
 		var asphalt := ShaderMaterial.new()
 		asphalt.shader = load("res://shaders/asphalt.gdshader")
@@ -244,7 +253,6 @@ func _add_box(parent: Node3D, node_name: String, size: Vector3, at: Vector3, col
 		material.albedo_color = color
 		material.roughness = 0.86
 		visual.material_override = material
-	visual.position = at
 	parent.add_child(visual)
 	if collision:
 		var body := StaticBody3D.new()
