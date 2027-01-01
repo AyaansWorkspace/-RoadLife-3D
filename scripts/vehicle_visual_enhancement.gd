@@ -20,6 +20,7 @@ static func apply(car: Node3D, spec: RoadLifeVehicleSpec, paint_color: Color) ->
 			var arch := _make_arch(radius * 1.24, radius * 1.06, 22, arch_outer, arch_edge)
 			arch.name = "CurvedFenderArch_%s_%s" % ["L" if side < 0.0 else "R", "F" if axle < 0.0 else "R"]
 			arch.position = Vector3(side * track * 0.5, radius + 0.02, axle * wheelbase * 0.5)
+			arch.rotation.y = PI * 0.5
 			car.add_child(arch)
 		_add_box(car, "LowerDoorShadowLine", Vector3(0.025, 0.035, body_length * 0.36), Vector3(side * width * 0.498, 0.675, 0.05), panel_dark)
 		_add_box(car, "LowerSillHighlight", Vector3(0.045, 0.055, body_length * 0.43), Vector3(side * width * 0.505, 0.43, 0.04), paint_edge)
@@ -38,8 +39,8 @@ static func _make_arch(outer_radius: float, inner_radius: float, segments: int, 
 	var root := Node3D.new()
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var start := PI
-	var finish := TAU
+	var start := 0.0
+	var finish := PI
 	for i in range(segments):
 		var a0 := lerpf(start, finish, float(i) / float(segments))
 		var a1 := lerpf(start, finish, float(i + 1) / float(segments))
