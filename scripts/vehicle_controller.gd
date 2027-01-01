@@ -28,6 +28,7 @@ var headlights_on := false
 var high_beams_on := false
 var hazard_lights_on := false
 var parking_brake_engaged := false
+var handbrake_button_held := false
 var camera_mode := 0
 var engine_on := true
 var speed_unit := "kmh"
@@ -152,6 +153,10 @@ func _physics_process(delta: float) -> void:
 func _read_controls(delta: float) -> void:
 	var throttle := Input.get_action_strength("accelerate") if engine_on else 0.0
 	var brake_input := Input.get_action_strength("brake")
+	var handbrake_pressed := Input.is_action_pressed("handbrake") or handbrake_button_held
+	if parking_brake_engaged:
+		throttle = 0.0
+		brake_input = 1.0
 	steering_input = Input.get_axis("steer_left", "steer_right")
 	var damage_factor := 1.0 - clampf(damage * 0.25, 0.0, 0.25)
 	var gear_factor := 1.0
@@ -176,18 +181,20 @@ func _read_controls(delta: float) -> void:
 	if throttle > 0.0 and fuel > 0.0:
 		forward_speed = move_toward(forward_speed, max_speed * damage_factor, engine_acceleration * damage_factor * throttle * delta)
 	elif brake_input > 0.0:
-		if forward_speed > 0.35:
+		if absf(forward_speed) > 0.35:
 			var abs_factor := 0.88 if abs_enabled and absf(velocity.dot(global_transform.basis.x)) > 3.5 else 1.0
 			forward_speed = move_toward(forward_speed, 0.0, braking * brake_input * abs_factor * delta)
-		else:
+		elif not parking_brake_engaged:
 			forward_speed = move_toward(forward_speed, -reverse_speed, acceleration * brake_input * delta)
 	else:
 		forward_speed = move_toward(forward_speed, 0.0, engine_drag * delta)
+	if handbrake_pressed and not parking_brake_engaged:
+		forward_speed = move_toward(forward_speed, 0.0, braking * 0.62 * delta)
 
 func _apply_motion(delta: float) -> void:
 	var speed_factor := clampf(absf(forward_speed) / 12.0, 0.0, 1.0)
 	var direction_sign := -1.0 if forward_speed < -0.15 else 1.0
-	var handbrake_active := Input.is_action_pressed("handbrake") or parking_brake_engaged
+	var handbrake_active := Input.is_action_pressed("handbrake") or handbrake_button_held or parking_brake_engaged
 	var steering_scale := lerpf(1.0, 0.62, speed_factor)
 	rotate_y(-steering_input * steering_rate * steering_scale * speed_factor * delta * direction_sign)
 	var forward := -global_transform.basis.z
@@ -204,7 +211,8 @@ func _apply_motion(delta: float) -> void:
 	if vehicle_spec != null:
 		downforce_factor += clampf(speed_factor * speed_factor * vehicle_spec.aerodynamic_downforce * 0.12, 0.0, 0.28)
 		steering_bias += (0.52 - vehicle_spec.front_weight_bias) * 0.18
-	var active_grip := grip * downforce_factor * (0.34 if handbrake_active else grip_multiplier)
+	var handbrake_grip_factor := clampf(handbrake_grip / maxf(grip, 0.1), 0.16, 0.62)
+	var active_grip := grip * downforce_factor * (handbrake_grip_factor if handbrake_active else grip_multiplier)
 	lateral_speed = move_toward(lateral_speed, target_lateral, active_grip * steering_bias * delta * 2.5)
 	velocity.x = forward.x * forward_speed + right.x * lateral_speed
 	velocity.z = forward.z * forward_speed + right.z * lateral_speed
@@ -310,6 +318,9 @@ func shift_up() -> void:
 func shift_down() -> void:
 	if manual_shift_mode and gear > 1:
 		gear -= 1
+
+func set_handbrake_input(pressed: bool) -> void:
+	handbrake_button_held = pressed
 
 func toggle_traction_control() -> void:
 	traction_control_enabled = not traction_control_enabled
@@ -508,6 +519,8 @@ func get_vehicle_system_status() -> Dictionary:
 	}
 
 func recover_vehicle() -> void:
+	handbrake_button_held = false
+	parking_brake_engaged = false
 	global_position = Vector3(0, 1.2, 18)
 	rotation = Vector3.ZERO
 	velocity = Vector3.ZERO
