@@ -43,6 +43,7 @@ jobs:
           curl --fail --location --retry 3 -o godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
           unzip -q godot.zip -d godot-bin
           chmod +x godot-bin/Godot_v4.8-stable_linux.x86_64
+          ln -sf "$PWD/Godot_v4.8-stable_linux.x86_64" "$PWD/godot-bin/godot"
           echo "$PWD/godot-bin" >> "$GITHUB_PATH"
           mkdir -p "$HOME/.local/share/godot/export_templates/4.8.stable"
           curl --fail --location --retry 3 -o templates.tpz https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz
